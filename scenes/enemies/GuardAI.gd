@@ -1,0 +1,164 @@
+class_name GuardAI
+extends CharacterBody3D
+
+enum GuardState { PATROL, SUSPICIOUS, COMBAT, DEAD }
+
+@export var patrol_points: Array[Vector3] = [Vector3(-12, 0, -6), Vector3(-3, 0, -8)]
+@export var vision_range: float = 18.0
+@export var vision_angle_degrees: float = 75.0
+@export var detection_rate: float = 0.55
+@export var suspicion_threshold: float = 0.25
+@export var combat_threshold: float = 1.0
+@export var movement_speed: float = 2.4
+@export var takedown_range: float = 2.0
+
+@onready var navigation: NavigationAgent3D = $NavigationAgent3D
+@onready var vision_ray: RayCast3D = $VisionRay
+@onready var combat: CombatComponent = $CombatComponent
+
+var state: GuardState = GuardState.PATROL
+var suspicion: float = 0.0
+var _patrol_index: int = 0
+var _attack_ready_at: float = 0.0
+var _player: CharacterBody3D
+var _reported_alert: bool = false
+
+
+func _ready() -> void:
+	add_to_group("guards")
+	navigation.path_desired_distance = 0.6
+	navigation.target_desired_distance = 1.0
+	_player = get_tree().get_first_node_in_group("player") as CharacterBody3D
+
+
+func _physics_process(delta: float) -> void:
+	if state == GuardState.DEAD:
+		return
+	if not is_instance_valid(_player):
+		_player = get_tree().get_first_node_in_group("player") as CharacterBody3D
+		_patrol(delta)
+		return
+	var visible: bool = _can_see_player()
+	if visible:
+		var rate: float = detection_rate * (0.3 if _is_hidden_player() else 1.0)
+		suspicion = minf(suspicion + rate * delta, combat_threshold)
+		if suspicion >= suspicion_threshold and state == GuardState.PATROL:
+			_set_state(GuardState.SUSPICIOUS)
+		if suspicion >= combat_threshold:
+			_set_state(GuardState.COMBAT)
+	else:
+		suspicion = maxf(suspicion - delta * 0.2, 0.0)
+		if suspicion < suspicion_threshold and state == GuardState.SUSPICIOUS:
+			_set_state(GuardState.PATROL)
+	match state:
+		GuardState.PATROL:
+			_patrol(delta)
+		GuardState.SUSPICIOUS:
+			_face_player(delta)
+		GuardState.COMBAT:
+			_combat_step(delta)
+
+
+func _can_see_player() -> bool:
+	var offset: Vector3 = _player.global_position + Vector3.UP - global_position - Vector3.UP
+	if offset.length() > vision_range:
+		return false
+	var facing: Vector3 = -global_transform.basis.z
+	if facing.dot(offset.normalized()) < cos(deg_to_rad(vision_angle_degrees * 0.5)):
+		return false
+	vision_ray.target_position = vision_ray.to_local(_player.global_position + Vector3.UP)
+	vision_ray.force_raycast_update()
+	return vision_ray.is_colliding() and vision_ray.get_collider() == _player
+
+
+func _is_hidden_player() -> bool:
+	if not bool(_player.get("is_crouching")):
+		return false
+	for node: Node in get_tree().get_nodes_in_group("tall_grass"):
+		var grass: Area3D = node as Area3D
+		if is_instance_valid(grass) and grass.overlaps_body(_player):
+			return true
+	return false
+
+
+func _patrol(delta: float) -> void:
+	if patrol_points.is_empty():
+		return
+	var point: Vector3 = patrol_points[_patrol_index]
+	if global_position.distance_to(point) < 1.0:
+		_patrol_index = (_patrol_index + 1) % patrol_points.size()
+		point = patrol_points[_patrol_index]
+	navigation.target_position = point
+	_move_to_navigation_point(delta)
+
+
+func _move_to_navigation_point(_delta: float) -> void:
+	var next_point: Vector3 = navigation.get_next_path_position()
+	var direction: Vector3 = next_point - global_position
+	direction.y = 0.0
+	if direction.length_squared() < 0.04:
+		velocity.x = 0.0
+		velocity.z = 0.0
+	else:
+		direction = direction.normalized()
+		velocity.x = direction.x * movement_speed
+		velocity.z = direction.z * movement_speed
+		rotation.y = lerp_angle(rotation.y, atan2(direction.x, direction.z), 0.1)
+	move_and_slide()
+
+
+func _face_player(delta: float) -> void:
+	var direction: Vector3 = _player.global_position - global_position
+	direction.y = 0.0
+	if direction.length_squared() > 0.01:
+		rotation.y = lerp_angle(rotation.y, atan2(direction.x, direction.z), 6.0 * delta)
+
+
+func _combat_step(delta: float) -> void:
+	var direction: Vector3 = _player.global_position - global_position
+	direction.y = 0.0
+	var distance: float = direction.length()
+	if distance > 1.7:
+		navigation.target_position = _player.global_position
+		_move_to_navigation_point(delta)
+	else:
+		_face_player(delta)
+		velocity = Vector3.ZERO
+		if Time.get_ticks_msec() >= _attack_ready_at:
+			var target: CombatComponent = _player.get_node_or_null("CombatComponent") as CombatComponent
+			combat.attack_target(target)
+			_attack_ready_at = Time.get_ticks_msec() + 1400
+
+
+func can_player_takedown(player: CharacterBody3D) -> bool:
+	if state == GuardState.DEAD or not is_instance_valid(player):
+		return false
+	var offset: Vector3 = player.global_position - global_position
+	if offset.length() > takedown_range:
+		return false
+	var guard_forward: Vector3 = -global_transform.basis.z
+	var player_forward: Vector3 = -player.global_transform.basis.z
+	return guard_forward.dot(offset.normalized()) < -0.5 and player_forward.dot(-offset.normalized()) > 0.1
+
+
+func perform_takedown() -> void:
+	if state == GuardState.DEAD:
+		return
+	state = GuardState.DEAD
+	velocity = Vector3.ZERO
+	combat.health = 0.0
+	combat.publish_stats()
+	Events.stealth_alert_changed.emit(self, false, "")
+	queue_free()
+
+
+func _set_state(new_state: GuardState) -> void:
+	if state == new_state:
+		return
+	state = new_state
+	if new_state == GuardState.SUSPICIOUS or new_state == GuardState.COMBAT:
+		_reported_alert = true
+		Events.stealth_alert_changed.emit(self, true, "GUARD " + ("SUSPICIOUS" if new_state == GuardState.SUSPICIOUS else "ALERT"))
+	elif new_state == GuardState.PATROL and _reported_alert:
+		_reported_alert = false
+		Events.stealth_alert_changed.emit(self, false, "")

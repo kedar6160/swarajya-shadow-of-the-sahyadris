@@ -1,0 +1,51 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scenes/enemies/GuardAI.gd" id="1_ai"]
+[ext_resource type="Script" path="res://scenes/player/CombatComponent.gd" id="2_combat"]
+
+[sub_resource type="CapsuleShape3D" id="GuardCollision"]
+radius = 0.38
+height = 1.8
+
+[sub_resource type="StandardMaterial3D" id="GuardMaterial"]
+albedo_color = Color(0.27, 0.22, 0.18, 1)
+roughness = 0.92
+
+[sub_resource type="CapsuleMesh" id="GuardMesh"]
+radius = 0.38
+height = 1.8
+
+[node name="Guard" type="CharacterBody3D"]
+script = ExtResource("1_ai")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.9, 0)
+shape = SubResource("GuardCollision")
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="Body" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0, 0.95, 0)
+mesh = SubResource("GuardMesh")
+surface_material_override/0 = SubResource("GuardMaterial")
+
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]
+path_desired_distance = 0.6
+target_desired_distance = 1.0
+avoidance_enabled = false
+
+[node name="VisionRay" type="RayCast3D" parent="."]
+position = Vector3(0, 1.45, 0)
+target_position = Vector3(0, 0, -18)
+collision_mask = 1
+
+[node name="CombatComponent" type="Node" parent="."]
+script = ExtResource("2_combat")
+player_controlled = false
+faction = 1
+max_health = 70.0
+max_posture = 70.0
+max_stamina = 70.0
+attack_range = 1.8
+light_damage = 12.0
+posture_damage = 16.0

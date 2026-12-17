@@ -5,7 +5,8 @@ A modular Godot 4 third-person open-world action-stealth RPG prototype.
 ## Project structure
 
 - `autoload/` - global event bus and stage loader
-- `scenes/player/` - player controller and combat component
+- `scenes/player/` - player controller, animation driver, and combat component
+- `scenes/enemies/` - guard scene and patrol/stealth AI
 - `scenes/stages/` - four stage entry scenes with a shared stage foundation
 - `ui/` - main menu and in-game HUD
 - `assets/characters/` - stage-specific GLB character rigs
@@ -33,5 +34,15 @@ The player scene automatically loads the stage 1 or fort-era Ragho rig when the 
 - Four playable stage shells
 - Character model hook for stage-specific GLB rigs
 - World environment, ground, lighting, and collision scaffold
+- Talwar combo, Dandpatta sweep, directional blocks, deflect parries, and posture breaks
+- Stage 1 patrol guards, crouched tall-grass concealment, and silent takedowns
+
+## Combat and stealth controls
+
+- `LMB` - three-hit Talwar combo (or Dandpatta sweep after selecting weapon 2)
+- `1` / `2` - select Talwar / Dandpatta
+- `RMB` - directional block; time the press within 0.25 seconds of impact to deflect
+- `E` - reclaim the anvil or silently takedown a guard from behind
+- `C` - crouch; detection builds at 30% of its normal rate while inside tall grass
 
 The current terrain and player collision are development scaffolding, not final visual assets. Replace them with PBR models and authored maps before release.

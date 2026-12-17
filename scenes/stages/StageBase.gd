@@ -7,10 +7,7 @@ extends Node3D
 const PLAYER_SCENE: PackedScene = preload("res://scenes/player/Player.tscn")
 const HUD_SCENE: PackedScene = preload("res://ui/HUD.tscn")
 
-var _anvil: Area3D
 var _cliff: StaticBody3D
-var _anvil_claimed: bool = false
-var _stage1_player: CharacterBody3D
 
 
 func _ready() -> void:
@@ -23,23 +20,6 @@ func _ready() -> void:
 
 	if stage_id == &"stage1":
 		_create_stage1_features()
-
-
-func _process(_delta: float) -> void:
-	if stage_id == &"stage1" and is_instance_valid(_anvil) and is_instance_valid(_stage1_player):
-		if is_instance_valid(_cliff):
-			var cliff_distance: float = _stage1_player.global_position.distance_to(_cliff.global_position)
-			if cliff_distance < 6.0 and _stage1_player.state != 2:
-				Events.context_prompt_changed.emit("Hold [X] to Climb Ledge")
-		var distance: float = _stage1_player.global_position.distance_to(_anvil.global_position)
-		if not _anvil_claimed and distance < 2.5:
-			Events.context_prompt_changed.emit("[E] Reclaim Father's Anvil")
-			if Input.is_action_just_pressed("interact_takedown"):
-				_anvil_claimed = true
-				Events.context_prompt_changed.emit("ANVIL RECOVERED")
-				Events.objective_changed.emit("Climb the basalt ledge toward Torna foothills")
-		elif not _anvil_claimed and not _stage1_player.state == 2:
-			Events.context_prompt_changed.emit("")
 
 
 func _create_world() -> void:
@@ -99,8 +79,6 @@ func _create_player() -> void:
 	var player: CharacterBody3D = PLAYER_SCENE.instantiate()
 	player.position = Vector3(0.0, 1.0, 8.0)
 	player.add_to_group("player")
-	if stage_id == &"stage1":
-		_stage1_player = player
 	add_child(player)
 
 
@@ -113,7 +91,6 @@ func _create_stage1_features() -> void:
 	_create_sloped_trail()
 	_create_climbable_cliff()
 	_create_fort_silhouette()
-	_create_anvil()
 
 
 func _create_sloped_trail() -> void:
@@ -192,26 +169,3 @@ func _create_fort_silhouette() -> void:
 		mesh_instance.mesh = mesh
 		tower.add_child(mesh_instance)
 		add_child(tower)
-
-
-func _create_anvil() -> void:
-	_anvil = Area3D.new()
-	_anvil.position = Vector3(-8.0, 1.1, -4.0)
-
-	var collision := CollisionShape3D.new()
-	var shape := SphereShape3D.new()
-	shape.radius = 2.5
-	collision.shape = shape
-	_anvil.add_child(collision)
-
-	var anvil_body := MeshInstance3D.new()
-	var anvil_mesh := BoxMesh.new()
-	anvil_mesh.size = Vector3(1.5, 0.35, 0.55)
-	var anvil_material := StandardMaterial3D.new()
-	anvil_material.albedo_color = Color(0.12, 0.12, 0.11)
-	anvil_material.metallic = 0.85
-	anvil_material.roughness = 0.38
-	anvil_mesh.material = anvil_material
-	anvil_body.mesh = anvil_mesh
-	_anvil.add_child(anvil_body)
-	add_child(_anvil)

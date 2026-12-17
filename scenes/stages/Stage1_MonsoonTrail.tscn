@@ -1,9 +1,13 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scenes/stages/StageBase.gd" id="1_stage"]
+[ext_resource type="Script" path="res://scenes/stages/Stage1CombatSetup.gd" id="2_combat_setup"]
 
 [node name="Stage1_MonsoonTrail" type="Node3D"]
 script = ExtResource("1_stage")
 stage_id = &"stage1"
 objective_text = "Find Stray Cattle / Talk to Village Patil"
 stage_tone = Color(0.24, 0.38, 0.31, 1)
+
+[node name="CombatSetup" type="Node3D" parent="."]
+script = ExtResource("2_combat_setup")
