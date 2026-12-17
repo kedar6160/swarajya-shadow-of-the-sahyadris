@@ -4,3 +4,8 @@
 *.translation
 *.log
 export/
+build/
+builds/
+*.pck
+*.pck.tmp
+*.zip
