@@ -22,12 +22,17 @@ config/features=PackedStringArray("4.8", "Forward Plus")
 
 Events="*res://autoload/Events.gd"
 GameManager="*res://autoload/GameManager.gd"
+MCPRuntimeServer="*res://addons/godot_mcp_toolkit/runtime/mcp_runtime_server.gd"
 
 [display]
 
 window/size/viewport_width=1280
 window/size/viewport_height=720
 window/stretch/mode="canvas_items"
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/godot_mcp_toolkit/plugin.cfg")
 
 [input]
 
