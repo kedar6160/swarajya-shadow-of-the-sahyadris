@@ -70,39 +70,30 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	camera_pivot.rotation.y = lerp_angle(
-		camera_pivot.rotation.y,
-		_target_camera_yaw,
-		1.0 - exp(-camera_damping * delta)
-	)
-	camera_pivot.rotation.x = lerp(
-		camera_pivot.rotation.x,
-		_target_camera_pitch,
-		1.0 - exp(-camera_damping * delta)
-	)
+	camera_pivot.rotation.y = lerp_angle(camera_pivot.rotation.y, _target_camera_yaw, 1.0 - exp(-camera_damping * delta))
+	camera_pivot.rotation.x = lerp(camera_pivot.rotation.x, _target_camera_pitch, 1.0 - exp(-camera_damping * delta))
 
-	if state == PlayerState.DODGE:
-		_process_dodge(delta)
+	if state == PlayerState.DODGE or state == PlayerState.CLIMB:
+		if state == PlayerState.DODGE:
+			_process_dodge(delta)
+		else:
+			_process_climb(delta)
 		move_and_slide()
 		return
-
-	if state == PlayerState.CLIMB:
-		_process_climb(delta)
-		move_and_slide()
-		return
-
 	if state == PlayerState.ATTACK or state == PlayerState.PARRY:
 		velocity.x = 0.0
 		velocity.z = 0.0
 		move_and_slide()
 		return
-
 	if not is_on_floor():
 		velocity.y -= ProjectSettings.get_setting("physics/3d/default_gravity") * gravity_scale * delta
-	else:
-		if Input.is_action_just_pressed("jump_climb") and not _try_begin_climb():
-			velocity.y = jump_velocity
+	elif Input.is_action_just_pressed("jump_climb") and not _try_begin_climb():
+		velocity.y = jump_velocity
 
+	if state == PlayerState.CLIMB:
+		_process_climb(delta)
+		move_and_slide()
+		return
 	var input_vector: Vector2 = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	var camera_forward: Vector3 = -camera_pivot.global_transform.basis.z
 	camera_forward.y = 0.0
@@ -172,6 +163,13 @@ func _try_begin_climb() -> bool:
 	if not wall_ray.is_colliding() and not ledge_ray.is_colliding():
 		return false
 	_climb_target = global_position + Vector3(0.0, 2.2, 0.0)
+	var ray: RayCast3D = wall_ray if wall_ray.is_colliding() else ledge_ray
+	var ledge: Node3D = ray.get_collider() as Node3D
+	if is_instance_valid(ledge) and ledge.has_meta("climb_top_y"):
+		_climb_target = ray.get_collision_point() - ray.get_collision_normal() * (
+			float(ledge.get_meta("climb_depth")) + 0.42
+		)
+		_climb_target.y = float(ledge.get_meta("climb_top_y")) + 0.05
 	state = PlayerState.CLIMB
 	animation_driver.set_state("Climb")
 	Events.context_prompt_changed.emit("CLIMBING")
@@ -186,7 +184,9 @@ func _process_climb(delta: float) -> void:
 		Events.context_prompt_changed.emit("")
 		velocity.y = 0.0
 		return
-	var climb_direction: Vector3 = (_climb_target - global_position).normalized()
+	var climb_direction: Vector3 = Vector3.UP
+	if global_position.y >= _climb_target.y - 0.01:
+		climb_direction = (_climb_target - global_position).normalized()
 	velocity = climb_direction * climb_speed
 	if global_position.distance_to(_climb_target) < 0.25:
 		global_position = _climb_target
