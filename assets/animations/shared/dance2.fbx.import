@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://c2hktjr78lch2"
-path="res://.godot/imported/walk.fbx-f50d849f8bb350d063a06276135d6832.scn"
+uid="uid://draqdpov6l0js"
+path="res://.godot/imported/dance2.fbx-ca2a284a398dbbf5a5006ba99d067572.scn"
 
 [deps]
 
-source_file="res://assets/characters/anims/walk.fbx"
-dest_files=["res://.godot/imported/walk.fbx-f50d849f8bb350d063a06276135d6832.scn"]
+source_file="res://assets/animations/shared/dance2.fbx"
+dest_files=["res://.godot/imported/dance2.fbx-ca2a284a398dbbf5a5006ba99d067572.scn"]
 
 [params]
 

@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://cmx4x66vfoacw"
-path="res://.godot/imported/climb.fbx-fce806e7b4923b33179a5bb5fbcdda7c.scn"
+uid="uid://8p0vlyufycsv"
+path="res://.godot/imported/idle.fbx-cb74121c930b99184351ff55105f7e56.scn"
 
 [deps]
 
-source_file="res://assets/characters/anims/climb.fbx"
-dest_files=["res://.godot/imported/climb.fbx-fce806e7b4923b33179a5bb5fbcdda7c.scn"]
+source_file="res://assets/animations/shared/idle.fbx"
+dest_files=["res://.godot/imported/idle.fbx-cb74121c930b99184351ff55105f7e56.scn"]
 
 [params]
 

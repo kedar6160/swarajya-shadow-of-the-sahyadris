@@ -11,7 +11,7 @@ func _ready() -> void:
 
 
 func _on_defeated() -> void:
-	animation_driver.set_state("Death")
+	animation_driver.play_random_death()
 	body.set_physics_process(false)
 	body.velocity = Vector3.ZERO
 	body.collision_layer = 0

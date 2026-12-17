@@ -55,6 +55,7 @@ collision_mask = 1
 
 [node name="AnimationTree" type="AnimationTree" parent="."]
 script = ExtResource("4_animation_driver")
+crossfade_seconds = 0.15
 tree_root = SubResource("AnimationNodeStateMachine_skeleton")
 anim_player = NodePath("../AnimationPlayer")
 active = true

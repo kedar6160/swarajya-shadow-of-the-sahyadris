@@ -2,6 +2,7 @@ class_name CombatComponent
 extends Node
 
 signal defeated
+signal animation_requested(state_name: StringName)
 
 @export var player_controlled: bool = false
 @export var faction: int = 0
@@ -18,6 +19,7 @@ var posture: float
 var stamina: float
 var combo_step: int = 0
 var weapon_dandpatta: bool = false
+var weapon_drawn: bool = true
 var blocking: bool = false
 var posture_broken: bool = false
 var _parry_until: float = 0.0
@@ -33,14 +35,17 @@ func _ready() -> void:
 	get_parent().add_to_group("combatant")
 	publish_stats()
 
-
 func _unhandled_input(event: InputEvent) -> void:
 	if not player_controlled:
 		return
 	if event.is_action_pressed("weapon_1"):
+		weapon_drawn = true
 		weapon_dandpatta = false
 	elif event.is_action_pressed("weapon_2"):
+		weapon_drawn = true
 		weapon_dandpatta = true
+	elif event.is_action_pressed("weapon_0"):
+		weapon_drawn = false
 	elif event.is_action_pressed("attack_light"):
 		attack()
 	elif event.is_action_pressed("parry_block"):
@@ -49,7 +54,6 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_released("parry_block"):
 		blocking = false
 
-
 func attack() -> void:
 	if _now() < _attack_ready_at or health <= 0.0 or posture_broken:
 		return
@@ -57,11 +61,11 @@ func attack() -> void:
 	if stamina < (28.0 if sweep else 8.0):
 		return
 	stamina -= 28.0 if sweep else 8.0
-	if not sweep:
-		if _now() > _combo_reset_at:
-			combo_step = 0
-		combo_step = combo_step % 3 + 1
-		_combo_reset_at = _now() + 0.9
+	if _now() > _combo_reset_at:
+		combo_step = 0
+	combo_step = combo_step % 3 + 1
+	_combo_reset_at = _now() + 0.9
+	animation_requested.emit(_attack_animation())
 	_attack_ready_at = _now() + (0.85 if sweep else 0.42)
 	var hit_count: int = 0
 	for node: Node in get_tree().get_nodes_in_group("combatant"):
@@ -85,11 +89,9 @@ func attack() -> void:
 			break
 	publish_stats()
 
-
 func attack_target(target: CombatComponent) -> void:
 	if is_instance_valid(target):
 		target.receive_attack(self, light_damage, posture_damage)
-
 
 func receive_attack(attacker: CombatComponent, damage: float, impact: float) -> void:
 	if health <= 0.0 or not is_instance_valid(attacker):
@@ -102,12 +104,14 @@ func receive_attack(attacker: CombatComponent, damage: float, impact: float) -> 
 	if directional_block and _now() <= _parry_until:
 		_spawn_parry_sparks()
 		attacker.break_posture()
+		attacker.animation_requested.emit(&"impact")
 		_trigger_hitstop()
 		publish_stats()
 		return
 	if directional_block:
 		damage *= 0.25
 		impact *= 0.4
+	animation_requested.emit(&"impact")
 	health = maxf(health - damage, 0.0)
 	posture = maxf(posture - impact, 0.0)
 	if posture <= 0.0:
@@ -118,7 +122,6 @@ func receive_attack(attacker: CombatComponent, damage: float, impact: float) -> 
 	publish_stats()
 	if health <= 0.0:
 		defeated.emit()
-
 
 func break_posture() -> void:
 	if posture_broken:
@@ -131,7 +134,6 @@ func break_posture() -> void:
 		posture = max_posture * 0.5
 		posture_broken = false
 		publish_stats()
-
 
 func _spawn_parry_sparks() -> void:
 	var sparks := GPUParticles3D.new()
@@ -160,7 +162,6 @@ func _spawn_parry_sparks() -> void:
 	sparks.emitting = true
 	get_tree().create_timer(0.5).timeout.connect(sparks.queue_free)
 
-
 func _trigger_hitstop() -> void:
 	_hitstop_id += 1
 	var id: int = _hitstop_id
@@ -185,3 +186,12 @@ func sync_stamina(value: float) -> void:
 
 func _now() -> float:
 	return float(Time.get_ticks_msec()) / 1000.0
+
+
+func _attack_animation() -> StringName:
+	if not weapon_drawn:
+		return &"punch_combo" if combo_step % 2 == 1 else &"knee_fly"
+	match combo_step:
+		1: return &"attack_1"
+		2: return &"attack_2"
+		_: return &"heavy_combo"

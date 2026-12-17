@@ -22,6 +22,7 @@ var state: GuardState = GuardState.PATROL
 var suspicion: float = 0.0
 var _patrol_index: int = 0
 var _attack_ready_at: float = 0.0
+var _attack_combo_step: int = 0
 var _player: CharacterBody3D
 var _reported_alert: bool = false
 
@@ -89,7 +90,7 @@ func _is_hidden_player() -> bool:
 
 
 func _patrol(delta: float) -> void:
-	animation_driver.set_state("Walk")
+	animation_driver.set_state(&"walk")
 	if patrol_points.is_empty():
 		return
 	var point: Vector3 = patrol_points[_patrol_index]
@@ -116,6 +117,7 @@ func _move_to_navigation_point(_delta: float) -> void:
 
 
 func _face_player(delta: float) -> void:
+	animation_driver.set_state(&"idle")
 	var direction: Vector3 = _player.global_position - global_position
 	direction.y = 0.0
 	if direction.length_squared() > 0.01:
@@ -127,14 +129,15 @@ func _combat_step(delta: float) -> void:
 	direction.y = 0.0
 	var distance: float = direction.length()
 	if distance > 1.7:
-		animation_driver.set_state("Run")
+		animation_driver.set_state(&"run")
 		navigation.target_position = _player.global_position
 		_move_to_navigation_point(delta)
 	else:
 		_face_player(delta)
 		velocity = Vector3.ZERO
 		if Time.get_ticks_msec() >= _attack_ready_at:
-			animation_driver.set_state("Attack")
+			_attack_combo_step = _attack_combo_step % 2 + 1
+			animation_driver.set_state(&"attack_1" if _attack_combo_step == 1 else &"attack_2")
 			var target: CombatComponent = _player.get_node_or_null("CombatComponent") as CombatComponent
 			combat.attack_target(target)
 			_attack_ready_at = Time.get_ticks_msec() + 1400
@@ -162,7 +165,7 @@ func die() -> void:
 		return
 	state = GuardState.DEAD
 	remove_from_group("guards")
-	animation_driver.set_state("Death")
+	animation_driver.play_random_death()
 	velocity = Vector3.ZERO
 	collision_layer = 0
 	collision_mask = 0

@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://374dslmonusk"
-path="res://.godot/imported/crouch.fbx-db7d0e34d704679b01e86094ac545bbe.scn"
+path="res://.godot/imported/crouch.fbx-b1a6d6d23ff8d18a86d38994515fefe6.scn"
 
 [deps]
 
-source_file="res://assets/characters/anims/crouch.fbx"
-dest_files=["res://.godot/imported/crouch.fbx-db7d0e34d704679b01e86094ac545bbe.scn"]
+source_file="res://assets/animations/shared/crouch.fbx"
+dest_files=["res://.godot/imported/crouch.fbx-b1a6d6d23ff8d18a86d38994515fefe6.scn"]
 
 [params]
 

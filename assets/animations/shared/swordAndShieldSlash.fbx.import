@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://bvyg65j83nj1t"
-path="res://.godot/imported/run.fbx-af994d9c468ab969847b6d75ba40dccb.scn"
+uid="uid://br8f227lhxcth"
+path="res://.godot/imported/swordAndShieldSlash.fbx-dfde91df8df22c2c33a5650756c984db.scn"
 
 [deps]
 
-source_file="res://assets/characters/anims/run.fbx"
-dest_files=["res://.godot/imported/run.fbx-af994d9c468ab969847b6d75ba40dccb.scn"]
+source_file="res://assets/animations/shared/swordAndShieldSlash.fbx"
+dest_files=["res://.godot/imported/swordAndShieldSlash.fbx-dfde91df8df22c2c33a5650756c984db.scn"]
 
 [params]
 

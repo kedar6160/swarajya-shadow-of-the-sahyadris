@@ -52,13 +52,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		_start_dodge()
 	if event.is_action_pressed("attack_light") and state == PlayerState.GROUND:
 		state = PlayerState.ATTACK
-		animation_driver.set_state("Attack")
 		await get_tree().create_timer(0.35).timeout
 		if state == PlayerState.ATTACK:
 			state = PlayerState.GROUND
 	if event.is_action_pressed("parry_block") and state == PlayerState.GROUND:
 		state = PlayerState.PARRY
-		animation_driver.set_state("Parry")
+		animation_driver.set_state(&"combat_idle")
 	if event.is_action_released("parry_block") and state == PlayerState.PARRY:
 		state = PlayerState.GROUND
 	if event.is_action_pressed("ui_cancel"):
@@ -89,6 +88,8 @@ func _physics_process(delta: float) -> void:
 		velocity.y -= ProjectSettings.get_setting("physics/3d/default_gravity") * gravity_scale * delta
 	elif Input.is_action_just_pressed("jump_climb") and not _try_begin_climb():
 		velocity.y = jump_velocity
+		var running_jump: bool = Input.is_action_pressed("sprint") and stamina > 0.0 and not Input.is_action_pressed("crouch")
+		animation_driver.set_state(&"run_jump" if running_jump else &"jump")
 
 	if state == PlayerState.CLIMB:
 		_process_climb(delta)
@@ -111,19 +112,19 @@ func _physics_process(delta: float) -> void:
 	if is_crouching:
 		speed = crouch_speed
 		state = PlayerState.CROUCH
-		animation_driver.set_state("Crouch")
+		animation_driver.set_state(&"crouch")
 	elif sprinting:
 		speed = sprint_speed
 		stamina = maxf(stamina - 18.0 * delta, 0.0)
 		state = PlayerState.GROUND
-		animation_driver.set_state("Run")
+		animation_driver.set_state(&"run")
 	else:
 		state = PlayerState.GROUND
 		stamina = minf(stamina + 12.0 * delta, 100.0)
 		if move_direction.length_squared() > 0.01:
-			animation_driver.set_state("Walk")
+			animation_driver.set_state(&"walk")
 		else:
-			animation_driver.set_state("Idle")
+			animation_driver.set_state(&"idle")
 
 	velocity.x = move_direction.x * speed
 	velocity.z = move_direction.z * speed
@@ -145,7 +146,7 @@ func _start_dodge() -> void:
 	stamina = maxf(stamina - 20.0, 0.0)
 	combat_component.sync_stamina(stamina)
 	state = PlayerState.DODGE
-	animation_driver.set_state("Walk")
+	animation_driver.set_state(&"walk")
 
 
 func _process_dodge(delta: float) -> void:
@@ -171,7 +172,7 @@ func _try_begin_climb() -> bool:
 		)
 		_climb_target.y = float(ledge.get_meta("climb_top_y")) + 0.05
 	state = PlayerState.CLIMB
-	animation_driver.set_state("Climb")
+	animation_driver.set_state(&"climb")
 	Events.context_prompt_changed.emit("CLIMBING")
 	return true
 

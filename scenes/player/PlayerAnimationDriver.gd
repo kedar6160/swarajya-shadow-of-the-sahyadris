@@ -1,7 +1,24 @@
 class_name PlayerAnimationDriver
 extends AnimationTree
 
+const ACTION_STATES: Array[StringName] = [
+	&"jump", &"run_jump", &"attack", &"attack_1", &"attack_2", &"heavy_combo",
+	&"punch_combo", &"knee_fly", &"impact", &"death_1", &"death_2",
+	&"dance_1", &"dance_2", &"dance_3", &"dance_4",
+]
+const LOOP_STATES: Array[StringName] = [&"idle", &"combat_idle", &"walk", &"run", &"crouch", &"climb"]
+
 @onready var fallback_player: AnimationPlayer = get_node("../AnimationPlayer") as AnimationPlayer
+
+@export_range(0.0, 1.0, 0.01) var crossfade_seconds: float = 0.15
+var _combat: CombatComponent
+var _playback: AnimationNodeStateMachinePlayback
+var _action_state: StringName = &""
+var _resume_state: StringName = &"idle"
+var _action_elapsed: float = 0.0
+var _action_duration: float = 0.0
+var _death_locked: bool = false
+var _dance_index: int = 0
 
 
 func _ready() -> void:
@@ -9,66 +26,106 @@ func _ready() -> void:
 
 
 func bind_model(model_root: Node3D, source_player: AnimationPlayer) -> void:
-	if not is_instance_valid(source_player):
-		source_player = fallback_player
-	var names: Array[String] = ["Idle", "Walk", "Run", "Crouch", "Climb", "Attack", "Parry", "Death"]
+	var active_player: AnimationPlayer = source_player if is_instance_valid(source_player) else fallback_player
+	if not is_instance_valid(active_player):
+		return
 	var fallback_library := AnimationLibrary.new()
 	var machine := AnimationNodeStateMachine.new()
-	tree_root = machine
-	for animation_name: String in names:
-		var clip := StringName("Ragho/" + animation_name)
-		if not source_player.has_animation(clip):
-			clip = _find_clip(source_player, _keywords(animation_name))
-		if clip.is_empty():
-			var placeholder := Animation.new()
-			placeholder.length = 0.001
-			fallback_library.add_animation(animation_name, placeholder)
-			clip = StringName("Fallback/" + animation_name)
+	for state: StringName in HumanoidAnimBinder.state_names():
+		var clip: StringName = StringName("shared/" + String(state))
+		if not active_player.has_animation(clip):
+			var fallback := Animation.new()
+			fallback.length = 0.1
+			fallback_library.add_animation(String(state), fallback)
+			clip = StringName("Fallback/" + String(state))
 		var animation_node := AnimationNodeAnimation.new()
 		animation_node.animation = clip
-		machine.add_node(animation_name, animation_node)
-	machine.add_transition("Start", "Idle", AnimationNodeStateMachineTransition.new())
-	for source: String in names:
-		for destination: String in names:
-			if source != destination:
-				var transition := AnimationNodeStateMachineTransition.new()
-				transition.xfade_time = 0.15
-				machine.add_transition(source, destination, transition)
+		machine.add_node(String(state), animation_node)
+	machine.add_transition("Start", "idle", AnimationNodeStateMachineTransition.new())
+	for source: StringName in HumanoidAnimBinder.state_names():
+		for destination: StringName in HumanoidAnimBinder.state_names():
+			if source == destination:
+				continue
+			var transition := AnimationNodeStateMachineTransition.new()
+			transition.xfade_time = crossfade_seconds
+			machine.add_transition(String(source), String(destination), transition)
 	if fallback_library.get_animation_list().size() > 0:
-		if source_player.has_animation_library("Fallback"):
-			source_player.remove_animation_library("Fallback")
-		source_player.add_animation_library("Fallback", fallback_library)
-	anim_player = get_path_to(source_player)
+		if active_player.has_animation_library(&"Fallback"):
+			active_player.remove_animation_library(&"Fallback")
+		active_player.add_animation_library(&"Fallback", fallback_library)
+	tree_root = machine
+	anim_player = get_path_to(active_player)
 	root_node = get_path_to(model_root) if is_instance_valid(model_root) else NodePath("..")
 	active = true
-	set_state("Idle")
+	_playback = get("parameters/playback") as AnimationNodeStateMachinePlayback
+	_bind_combat()
+	set_state(&"idle")
 
 
-func _find_clip(source_player: AnimationPlayer, keywords: PackedStringArray) -> StringName:
-	if not is_instance_valid(source_player):
-		return &""
-	for clip: StringName in source_player.get_animation_list():
-		var clip_name: String = String(clip).to_lower()
-		for keyword: String in keywords:
-			if clip_name.contains(keyword):
-				return clip
-	return &""
+func set_state(state_name: StringName) -> void:
+	if _death_locked or not is_instance_valid(_playback):
+		return
+	if _action_state != &"" and LOOP_STATES.has(state_name):
+		_resume_state = _combat_idle_or(state_name)
+		return
+	var requested: StringName = _combat_idle_or(state_name)
+	if ACTION_STATES.has(requested):
+		_play_action(requested)
+	else:
+		_playback.travel(String(requested))
 
 
-func _keywords(state_name: String) -> PackedStringArray:
-	match state_name:
-		"Idle": return PackedStringArray(["idle", "stand"])
-		"Walk": return PackedStringArray(["walk"])
-		"Run": return PackedStringArray(["run", "sprint"])
-		"Crouch": return PackedStringArray(["crouch", "sneak"])
-		"Climb": return PackedStringArray(["climb"])
-		"Attack": return PackedStringArray(["attack", "slash", "sword"])
-		"Parry": return PackedStringArray(["parry", "block", "defend"])
-		"Death": return PackedStringArray(["death", "die"])
-	return PackedStringArray()
+func play_random_death() -> void:
+	_play_action(&"death_1" if randi_range(0, 1) == 0 else &"death_2")
 
 
-func set_state(animation_name: String) -> void:
-	var playback: AnimationNodeStateMachinePlayback = get("parameters/playback")
-	if is_instance_valid(playback):
-		playback.travel(animation_name)
+func _play_action(state_name: StringName) -> void:
+	if not is_instance_valid(_playback):
+		return
+	if _action_state == &"" and _playback.get_current_node() != "":
+		_resume_state = StringName(_playback.get_current_node())
+	_action_state = state_name
+	_action_elapsed = 0.0
+	var player: AnimationPlayer = get_node_or_null(anim_player) as AnimationPlayer
+	var clip_name := StringName("shared/" + String(state_name))
+	_action_duration = player.get_animation(clip_name).length if is_instance_valid(player) and player.has_animation(clip_name) else 0.5
+	_death_locked = state_name == &"death_1" or state_name == &"death_2"
+	_playback.travel(String(state_name))
+
+
+func _process(delta: float) -> void:
+	if _action_state == &"" or _death_locked:
+		return
+	_action_elapsed += delta
+	if _action_elapsed >= _action_duration:
+		_action_state = &""
+		set_state(_resume_state)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not event is InputEventKey or not (event as InputEventKey).pressed or (event as InputEventKey).echo:
+		return
+	var key: InputEventKey = event as InputEventKey
+	if (key.physical_keycode != KEY_G and key.keycode != KEY_G) or _action_state != &"":
+		return
+	var current_state: StringName = StringName(_playback.get_current_node()) if is_instance_valid(_playback) else &""
+	if current_state != &"idle" and current_state != &"combat_idle":
+		return
+	_dance_index = _dance_index % 4 + 1
+	_play_action(StringName("dance_%d" % _dance_index))
+
+
+func _bind_combat() -> void:
+	_combat = get_node_or_null("../CombatComponent") as CombatComponent
+	if is_instance_valid(_combat) and not _combat.animation_requested.is_connected(_on_combat_animation_requested):
+		_combat.animation_requested.connect(_on_combat_animation_requested)
+
+
+func _on_combat_animation_requested(state_name: StringName) -> void:
+	_play_action(state_name)
+
+
+func _combat_idle_or(state_name: StringName) -> StringName:
+	if state_name == &"idle" and is_instance_valid(_combat) and _combat.weapon_drawn:
+		return &"combat_idle"
+	return state_name

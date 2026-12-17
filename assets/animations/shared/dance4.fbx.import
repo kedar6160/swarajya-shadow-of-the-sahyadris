@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://cbmmg8k0q7llj"
-path="res://.godot/imported/attack.fbx-a96ef608c0d41fa59dc0e81d92048c38.scn"
+uid="uid://cbb4imfrlrhwu"
+path="res://.godot/imported/dance4.fbx-776ef3a7b338894066055cbca0b227af.scn"
 
 [deps]
 
-source_file="res://assets/characters/anims/attack.fbx"
-dest_files=["res://.godot/imported/attack.fbx-a96ef608c0d41fa59dc0e81d92048c38.scn"]
+source_file="res://assets/animations/shared/dance4.fbx"
+dest_files=["res://.godot/imported/dance4.fbx-776ef3a7b338894066055cbca0b227af.scn"]
 
 [params]
 

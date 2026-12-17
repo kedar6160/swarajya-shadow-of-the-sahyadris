@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://8p0vlyufycsv"
-path="res://.godot/imported/idle.fbx-a8bd041255b42e9596ec28fae05013e4.scn"
+uid="uid://dmngjjak6c4pt"
+path="res://.godot/imported/runJump.fbx-9a5d324c402a19726c341deef55a170e.scn"
 
 [deps]
 
-source_file="res://assets/characters/anims/idle.fbx"
-dest_files=["res://.godot/imported/idle.fbx-a8bd041255b42e9596ec28fae05013e4.scn"]
+source_file="res://assets/animations/shared/runJump.fbx"
+dest_files=["res://.godot/imported/runJump.fbx-9a5d324c402a19726c341deef55a170e.scn"]
 
 [params]
 
