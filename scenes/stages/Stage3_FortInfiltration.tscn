@@ -1,0 +1,9 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scenes/stages/StageBase.gd" id="1_stage"]
+
+[node name="Stage3_FortInfiltration" type="Node3D"]
+script = ExtResource("1_stage")
+stage_id = &"stage3"
+objective_text = "INFILTRATE: Reach the Bastion Arsenal Undetected"
+stage_tone = Color(0.08, 0.13, 0.22, 1)
