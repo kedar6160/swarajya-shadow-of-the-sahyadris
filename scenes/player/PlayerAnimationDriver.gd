@@ -16,7 +16,9 @@ func bind_model(model_root: Node3D, source_player: AnimationPlayer) -> void:
 	var machine := AnimationNodeStateMachine.new()
 	tree_root = machine
 	for animation_name: String in names:
-		var clip: StringName = _find_clip(source_player, _keywords(animation_name))
+		var clip := StringName("Ragho/" + animation_name)
+		if not source_player.has_animation(clip):
+			clip = _find_clip(source_player, _keywords(animation_name))
 		if clip.is_empty():
 			var placeholder := Animation.new()
 			placeholder.length = 0.001

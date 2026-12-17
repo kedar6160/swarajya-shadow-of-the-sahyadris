@@ -68,10 +68,11 @@ func _create_world() -> void:
 	var ground_mesh := BoxMesh.new()
 	ground_mesh.size = Vector3(120.0, 1.0, 120.0)
 	var ground_material := StandardMaterial3D.new()
-	ground_material.albedo_color = stage_tone
+	ground_material.albedo_color = Color.WHITE if stage_id == &"stage1" else stage_tone
 	ground_material.roughness = 0.92
 	if stage_id == &"stage1":
-		_apply_pbr_textures(ground_material, "ground")
+		_apply_pbr_textures(ground_material, "muddy_ground")
+		ground_material.uv1_scale = Vector3(36.0, 36.0, 1.0)
 	ground_mesh.material = ground_material
 	ground_mesh_instance.mesh = ground_mesh
 	ground_mesh_instance.position.y = -0.5
@@ -115,9 +116,10 @@ func _create_sloped_trail() -> void:
 		var mesh := BoxMesh.new()
 		mesh.size = Vector3(12.0, 0.6, 4.2)
 		var material := StandardMaterial3D.new()
-		material.albedo_color = Color(0.30, 0.28, 0.23)
+		material.albedo_color = Color.WHITE
 		material.roughness = 0.88
-		_apply_pbr_textures(material, "ground")
+		_apply_pbr_textures(material, "muddy_ground")
+		material.uv1_scale = Vector3(6.0, 3.0, 1.0)
 		mesh.material = material
 		step.mesh = mesh
 		add_child(step)
@@ -139,9 +141,10 @@ func _create_climbable_cliff() -> void:
 	var mesh := BoxMesh.new()
 	mesh.size = shape.size
 	var material := StandardMaterial3D.new()
-	material.albedo_color = Color(0.20, 0.21, 0.20)
+	material.albedo_color = Color.WHITE
 	material.roughness = 0.95
-	_apply_pbr_textures(material, "basalt")
+	_apply_pbr_textures(material, "mossy_rock")
+	material.uv1_scale = Vector3(6.0, 3.0, 1.0)
 	mesh.material = material
 	mesh_instance.mesh = mesh
 	cliff.add_child(mesh_instance)
@@ -170,28 +173,39 @@ func _create_fort_silhouette() -> void:
 		var mesh := BoxMesh.new()
 		mesh.size = shape.size
 		var material := StandardMaterial3D.new()
-		material.albedo_color = Color(0.34, 0.31, 0.27)
+		material.albedo_color = Color.WHITE
 		material.roughness = 1.0
-		_apply_pbr_textures(material, "basalt")
+		_apply_pbr_textures(material, "mossy_rock")
+		material.uv1_scale = Vector3(4.0, 4.0, 1.0)
 		mesh.material = material
 		mesh_instance.mesh = mesh
 		tower.add_child(mesh_instance)
 		add_child(tower)
 
 
-func _apply_pbr_textures(material: StandardMaterial3D, category: String) -> void:
-	var texture_files: PackedStringArray = DirAccess.get_files_at("res://assets/textures")
-	for filename: String in texture_files:
-		var normalized_name: String = filename.to_lower()
-		if not normalized_name.contains(category):
-			continue
-		var texture: Texture2D = load("res://assets/textures/" + filename) as Texture2D
-		if not is_instance_valid(texture):
-			continue
-		if normalized_name.contains("normal"):
-			material.normal_enabled = true
-			material.normal_texture = texture
-		elif normalized_name.contains("rough"):
-			material.roughness_texture = texture
-		elif normalized_name.contains("albedo") or normalized_name.contains("basecolor"):
-			material.albedo_texture = texture
+func _apply_pbr_textures(material: StandardMaterial3D, material_set: String) -> void:
+	var maps: Dictionary
+	match material_set:
+		"muddy_ground":
+			maps = {
+				"albedo": "res://assets/textures/muddy_ground/brown_mud_03_diff_2k.png",
+				"normal": "res://assets/textures/muddy_ground/brown_mud_03_nor_gl_2k.png",
+				"roughness": "res://assets/textures/muddy_ground/brown_mud_03_rough_2k.png",
+			}
+		"mossy_rock":
+			maps = {
+				"albedo": "res://assets/textures/mossy_rock/mossy_rock_diff_2k.jpg",
+				"normal": "res://assets/textures/mossy_rock/mossy_rock_nor_gl_2k.png",
+				"roughness": "res://assets/textures/mossy_rock/mossy_rock_rough_2k.png",
+				"ao": "res://assets/textures/mossy_rock/mossy_rock_ao_2k.jpg",
+			}
+		_:
+			push_warning("Unknown Stage 1 PBR material set: %s" % material_set)
+			return
+	material.albedo_texture = load(maps["albedo"]) as Texture2D
+	material.normal_enabled = true
+	material.normal_texture = load(maps["normal"]) as Texture2D
+	material.roughness_texture = load(maps["roughness"]) as Texture2D
+	if maps.has("ao"):
+		material.ao_enabled = true
+		material.ao_texture = load(maps["ao"]) as Texture2D
