@@ -34,7 +34,8 @@ var _target_camera_pitch: float = deg_to_rad(-12.0)
 
 func _ready() -> void:
 	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
-	model_root.load_for_stage(GameManager.current_stage)
+	var model_animation_player: AnimationPlayer = model_root.load_for_stage(GameManager.current_stage)
+	animation_driver.bind_model(model_root.model_instance, model_animation_player)
 	stamina = combat_component.stamina
 	Events.stamina_changed.emit(stamina, 100.0)
 

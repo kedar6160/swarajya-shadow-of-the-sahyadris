@@ -15,16 +15,15 @@ A modular Godot 4 third-person open-world action-stealth RPG prototype.
 
 ## Run
 
-Open this directory with Godot 4.3 or newer and run the project. The stage select menu is the entry point.
+Open this directory with Godot 4.8 or newer and run the project. The stage select menu is the entry point.
 
 ## Character asset contract
 
-- `assets/characters/ragho_s1.glb`
-- `assets/characters/ragho_s3.glb`
+- `assets/characters/ragho.glb`
 - `assets/characters/guard.glb`
 - `assets/characters/horse.glb`
 
-The player scene automatically loads the stage 1 or fort-era Ragho rig when the corresponding GLB exists.
+The player scene loads `ragho.glb`; it accepts the older `ragho_s1.glb` and `ragho_s3.glb` names as fallbacks. Guard visuals load `guard.glb` when present. Put terrain/rock texture maps in `assets/textures/` with `ground` or `basalt` and `albedo`, `normal`, or `roughness` in their filenames for automatic material assignment.
 
 ## Current foundation
 

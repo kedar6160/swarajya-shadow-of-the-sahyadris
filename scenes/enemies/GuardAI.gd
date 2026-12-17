@@ -15,6 +15,8 @@ enum GuardState { PATROL, SUSPICIOUS, COMBAT, DEAD }
 @onready var navigation: NavigationAgent3D = $NavigationAgent3D
 @onready var vision_ray: RayCast3D = $VisionRay
 @onready var combat: CombatComponent = $CombatComponent
+@onready var model_root: PlayerModelLoader = $Visual
+@onready var animation_driver: PlayerAnimationDriver = $AnimationTree
 
 var state: GuardState = GuardState.PATROL
 var suspicion: float = 0.0
@@ -26,6 +28,11 @@ var _reported_alert: bool = false
 
 func _ready() -> void:
 	add_to_group("guards")
+	var model_animation_player: AnimationPlayer = model_root.load_for_stage(&"stage1")
+	animation_driver.bind_model(model_root.model_instance, model_animation_player)
+	if is_instance_valid(model_root.model_instance):
+		$Visual/Body.hide()
+	combat.defeated.connect(die)
 	navigation.path_desired_distance = 0.6
 	navigation.target_desired_distance = 1.0
 	_player = get_tree().get_first_node_in_group("player") as CharacterBody3D
@@ -82,6 +89,7 @@ func _is_hidden_player() -> bool:
 
 
 func _patrol(delta: float) -> void:
+	animation_driver.set_state("Walk")
 	if patrol_points.is_empty():
 		return
 	var point: Vector3 = patrol_points[_patrol_index]
@@ -119,12 +127,14 @@ func _combat_step(delta: float) -> void:
 	direction.y = 0.0
 	var distance: float = direction.length()
 	if distance > 1.7:
+		animation_driver.set_state("Run")
 		navigation.target_position = _player.global_position
 		_move_to_navigation_point(delta)
 	else:
 		_face_player(delta)
 		velocity = Vector3.ZERO
 		if Time.get_ticks_msec() >= _attack_ready_at:
+			animation_driver.set_state("Attack")
 			var target: CombatComponent = _player.get_node_or_null("CombatComponent") as CombatComponent
 			combat.attack_target(target)
 			_attack_ready_at = Time.get_ticks_msec() + 1400
@@ -144,12 +154,22 @@ func can_player_takedown(player: CharacterBody3D) -> bool:
 func perform_takedown() -> void:
 	if state == GuardState.DEAD:
 		return
+	die()
+
+
+func die() -> void:
+	if state == GuardState.DEAD:
+		return
 	state = GuardState.DEAD
+	remove_from_group("guards")
+	animation_driver.set_state("Death")
 	velocity = Vector3.ZERO
+	collision_layer = 0
+	collision_mask = 0
+	$CollisionShape3D.set_deferred("disabled", true)
 	combat.health = 0.0
 	combat.publish_stats()
 	Events.stealth_alert_changed.emit(self, false, "")
-	queue_free()
 
 
 func _set_state(new_state: GuardState) -> void:

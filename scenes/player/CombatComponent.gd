@@ -1,6 +1,8 @@
 class_name CombatComponent
 extends Node
 
+signal defeated
+
 @export var player_controlled: bool = false
 @export var faction: int = 0
 @export var max_health: float = 100.0
@@ -115,7 +117,7 @@ func receive_attack(attacker: CombatComponent, damage: float, impact: float) -> 
 		posture_broken = false
 	publish_stats()
 	if health <= 0.0:
-		get_parent().queue_free()
+		defeated.emit()
 
 
 func break_posture() -> void:

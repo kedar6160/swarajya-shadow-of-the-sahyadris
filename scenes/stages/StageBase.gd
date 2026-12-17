@@ -43,6 +43,10 @@ func _create_world() -> void:
 		environment_resource.volumetric_fog_density = 0.025
 		environment_resource.volumetric_fog_albedo = Color(0.74, 0.78, 0.78)
 		environment_resource.volumetric_fog_length = 96.0
+		environment_resource.tonemap_mode = Environment.TONE_MAPPER_ACES
+		environment_resource.glow_enabled = true
+		environment_resource.glow_intensity = 0.18
+		environment_resource.glow_bloom = 0.06
 	environment.environment = environment_resource
 	add_child(environment)
 
@@ -51,6 +55,7 @@ func _create_world() -> void:
 	sun.light_energy = 0.72 if stage_id == &"stage1" else 1.25
 	sun.shadow_enabled = true
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+	sun.shadow_blur = 1.2
 	sun.light_color = Color(0.78, 0.82, 0.82) if stage_id == &"stage1" else Color.WHITE
 	add_child(sun)
 
@@ -68,6 +73,8 @@ func _create_world() -> void:
 	var ground_material := StandardMaterial3D.new()
 	ground_material.albedo_color = stage_tone
 	ground_material.roughness = 0.92
+	if stage_id == &"stage1":
+		_apply_pbr_textures(ground_material, "ground")
 	ground_mesh.material = ground_material
 	ground_mesh_instance.mesh = ground_mesh
 	ground_mesh_instance.position.y = -0.5
@@ -112,6 +119,7 @@ func _create_sloped_trail() -> void:
 		var material := StandardMaterial3D.new()
 		material.albedo_color = Color(0.30, 0.28, 0.23)
 		material.roughness = 0.88
+		_apply_pbr_textures(material, "ground")
 		mesh.material = material
 		mesh_instance.mesh = mesh
 		step.add_child(mesh_instance)
@@ -137,6 +145,7 @@ func _create_climbable_cliff() -> void:
 	var material := StandardMaterial3D.new()
 	material.albedo_color = Color(0.20, 0.21, 0.20)
 	material.roughness = 0.95
+	_apply_pbr_textures(material, "basalt")
 	mesh.material = material
 	mesh_instance.mesh = mesh
 	cliff.add_child(mesh_instance)
@@ -165,7 +174,26 @@ func _create_fort_silhouette() -> void:
 		var material := StandardMaterial3D.new()
 		material.albedo_color = Color(0.34, 0.31, 0.27)
 		material.roughness = 1.0
+		_apply_pbr_textures(material, "basalt")
 		mesh.material = material
 		mesh_instance.mesh = mesh
 		tower.add_child(mesh_instance)
 		add_child(tower)
+
+
+func _apply_pbr_textures(material: StandardMaterial3D, category: String) -> void:
+	var texture_files: PackedStringArray = DirAccess.get_files_at("res://assets/textures")
+	for filename: String in texture_files:
+		var normalized_name: String = filename.to_lower()
+		if not normalized_name.contains(category):
+			continue
+		var texture: Texture2D = load("res://assets/textures/" + filename) as Texture2D
+		if not is_instance_valid(texture):
+			continue
+		if normalized_name.contains("normal"):
+			material.normal_enabled = true
+			material.normal_texture = texture
+		elif normalized_name.contains("rough"):
+			material.roughness_texture = texture
+		elif normalized_name.contains("albedo") or normalized_name.contains("basecolor"):
+			material.albedo_texture = texture
