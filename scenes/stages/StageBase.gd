@@ -7,9 +7,6 @@ extends Node3D
 const PLAYER_SCENE: PackedScene = preload("res://scenes/player/Player.tscn")
 const HUD_SCENE: PackedScene = preload("res://ui/HUD.tscn")
 
-var _cliff: StaticBody3D
-
-
 func _ready() -> void:
 	GameManager.current_stage = stage_id
 	_create_world()
@@ -101,41 +98,40 @@ func _create_stage1_features() -> void:
 
 
 func _create_sloped_trail() -> void:
+	var trail := StaticBody3D.new()
+	trail.position = Vector3(-1.0, 1.4325, -24.375)
+	trail.rotation.x = atan(2.94 / 21.0)
+	var trail_collision := CollisionShape3D.new()
+	var trail_shape := BoxShape3D.new()
+	trail_shape.size = Vector3(12.0, 0.6, 24.75)
+	trail_collision.shape = trail_shape
+	trail.add_child(trail_collision)
+	add_child(trail)
+
 	for index in range(8):
-		var step := StaticBody3D.new()
+		var step := MeshInstance3D.new()
 		var height: float = float(index) * 0.42
-		var depth: float = float(index) * 3.0
-		step.position = Vector3(-2.0 + float(index % 3), height - 0.35, -12.0 - depth)
-
-		var collision := CollisionShape3D.new()
-		var shape := BoxShape3D.new()
-		shape.size = Vector3(12.0, 0.6, 4.2)
-		collision.shape = shape
-		step.add_child(collision)
-
-		var mesh_instance := MeshInstance3D.new()
+		step.position = Vector3(-2.0 + float(index % 3), height - 0.3, -12.0 - float(index) * 3.0)
 		var mesh := BoxMesh.new()
-		mesh.size = shape.size
+		mesh.size = Vector3(12.0, 0.6, 4.2)
 		var material := StandardMaterial3D.new()
 		material.albedo_color = Color(0.30, 0.28, 0.23)
 		material.roughness = 0.88
 		_apply_pbr_textures(material, "ground")
 		mesh.material = material
-		mesh_instance.mesh = mesh
-		step.add_child(mesh_instance)
+		step.mesh = mesh
 		add_child(step)
 
 
 func _create_climbable_cliff() -> void:
 	var cliff := StaticBody3D.new()
-	_cliff = cliff
-	cliff.position = Vector3(10.0, 4.8, -38.0)
+	cliff.position = Vector3(-1.0, 2.5, -38.0)
 	cliff.set_meta("ledge", true)
 	cliff.add_to_group("climbable_ledge")
 
 	var collision := CollisionShape3D.new()
 	var shape := BoxShape3D.new()
-	shape.size = Vector3(11.0, 5.0, 2.5)
+	shape.size = Vector3(12.0, 5.0, 2.5)
 	collision.shape = shape
 	cliff.add_child(collision)
 
@@ -150,6 +146,8 @@ func _create_climbable_cliff() -> void:
 	mesh_instance.mesh = mesh
 	cliff.add_child(mesh_instance)
 	add_child(cliff)
+	cliff.set_meta("climb_top_y", cliff.global_position.y + shape.size.y * 0.5)
+	cliff.set_meta("climb_depth", shape.size.z)
 
 
 func _create_fort_silhouette() -> void:
