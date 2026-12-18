@@ -27,7 +27,6 @@ var _attack_ready_at: float = 0.0
 var _combo_reset_at: float = 0.0
 var _hitstop_id: int = 0
 
-
 func _ready() -> void:
 	health = max_health
 	posture = max_posture
@@ -38,7 +37,7 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not player_controlled:
 		return
-	if event.is_action_pressed("weapon_1"):
+	if event.is_action_pressed("weapon_1") or event.is_action_pressed("weapon_3") or event.is_action_pressed("weapon_4") or event.is_action_pressed("weapon_5"):
 		weapon_drawn = true
 		weapon_dandpatta = false
 	elif event.is_action_pressed("weapon_2"):
@@ -92,7 +91,6 @@ func attack() -> void:
 func attack_target(target: CombatComponent) -> void:
 	if is_instance_valid(target):
 		target.receive_attack(self, light_damage, posture_damage)
-
 func receive_attack(attacker: CombatComponent, damage: float, impact: float) -> void:
 	if health <= 0.0 or not is_instance_valid(attacker):
 		return
@@ -114,14 +112,18 @@ func receive_attack(attacker: CombatComponent, damage: float, impact: float) -> 
 	animation_requested.emit(&"impact")
 	health = maxf(health - damage, 0.0)
 	posture = maxf(posture - impact, 0.0)
-	if posture <= 0.0:
+	if posture <= 0.0 and health > 0.0:
 		posture_broken = true
-		await get_tree().create_timer(1.6).timeout
-		posture = max_posture * 0.5
-		posture_broken = false
 	publish_stats()
 	if health <= 0.0:
 		defeated.emit()
+		return
+	if posture_broken:
+		await get_tree().create_timer(1.6).timeout
+		if is_instance_valid(self) and health > 0.0:
+			posture = max_posture * 0.5
+			posture_broken = false
+			publish_stats()
 
 func break_posture() -> void:
 	if posture_broken:

@@ -11,6 +11,7 @@ const LOOP_STATES: Array[StringName] = [&"idle", &"combat_idle", &"walk", &"run"
 @onready var fallback_player: AnimationPlayer = get_node("../AnimationPlayer") as AnimationPlayer
 
 @export_range(0.0, 1.0, 0.01) var crossfade_seconds: float = 0.15
+@export var player_emotes_enabled: bool = false
 var _combat: CombatComponent
 var _playback: AnimationNodeStateMachinePlayback
 var _action_state: StringName = &""
@@ -103,6 +104,8 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if not player_emotes_enabled:
+		return
 	if not event is InputEventKey or not (event as InputEventKey).pressed or (event as InputEventKey).echo:
 		return
 	var key: InputEventKey = event as InputEventKey

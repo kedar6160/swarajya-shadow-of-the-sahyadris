@@ -14,46 +14,34 @@ func _ready() -> void:
 	_create_hud()
 	Events.objective_changed.emit(objective_text)
 	Events.context_prompt_changed.emit("")
-
 	if stage_id == &"stage1":
 		_create_stage1_features()
 
 
 func _create_world() -> void:
 	var environment := WorldEnvironment.new()
-	var environment_resource := Environment.new()
-	environment_resource.background_mode = Environment.BG_COLOR
-	environment_resource.background_color = stage_tone
-	environment_resource.fog_enabled = true
-	environment_resource.fog_light_color = stage_tone.lightened(0.25)
-	environment_resource.fog_density = 0.012
-	if stage_id == &"stage1":
-		environment_resource.background_color = Color(0.46, 0.54, 0.58)
-		environment_resource.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-		environment_resource.ambient_light_color = Color(0.58, 0.64, 0.66)
-		environment_resource.ambient_light_energy = 0.55
-		environment_resource.fog_enabled = true
-		environment_resource.fog_light_color = Color(0.52, 0.60, 0.62)
-		environment_resource.fog_density = 0.018
-		environment_resource.fog_sky_affect = 0.72
-		environment_resource.volumetric_fog_enabled = true
-		environment_resource.volumetric_fog_density = 0.025
-		environment_resource.volumetric_fog_albedo = Color(0.74, 0.78, 0.78)
-		environment_resource.volumetric_fog_length = 96.0
-		environment_resource.tonemap_mode = Environment.TONE_MAPPER_ACES
-		environment_resource.glow_enabled = true
-		environment_resource.glow_intensity = 0.18
-		environment_resource.glow_bloom = 0.06
-	environment.environment = environment_resource
+	var env := Environment.new()
+	env.background_mode = Environment.BG_COLOR
+	env.background_color = Color(0.46, 0.54, 0.58) if stage_id == &"stage1" else stage_tone
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color(0.42, 0.48, 0.50) if stage_id == &"stage1" else stage_tone
+	env.ambient_light_energy = 0.35
+	env.fog_enabled = true
+	env.fog_light_color = Color(0.52, 0.60, 0.62) if stage_id == &"stage1" else stage_tone.lightened(0.25)
+	env.fog_density = 0.008 if stage_id == &"stage1" else 0.012
+	env.fog_sky_affect = 0.35
+	env.tonemap_mode = Environment.TONE_MAPPER_ACES
+	env.tonemap_exposure = 0.7
+	environment.environment = env
 	add_child(environment)
 
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-42.0, -28.0, 0.0)
-	sun.light_energy = 0.72 if stage_id == &"stage1" else 1.25
+	sun.light_energy = 0.45 if stage_id == &"stage1" else 0.9
 	sun.shadow_enabled = true
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
 	sun.shadow_blur = 1.2
-	sun.light_color = Color(0.78, 0.82, 0.82) if stage_id == &"stage1" else Color.WHITE
+	sun.light_color = Color(0.82, 0.86, 0.88) if stage_id == &"stage1" else Color.WHITE
 	add_child(sun)
 
 	var ground_body := StaticBody3D.new()
@@ -68,8 +56,9 @@ func _create_world() -> void:
 	var ground_mesh := BoxMesh.new()
 	ground_mesh.size = Vector3(120.0, 1.0, 120.0)
 	var ground_material := StandardMaterial3D.new()
-	ground_material.albedo_color = Color.WHITE if stage_id == &"stage1" else stage_tone
+	ground_material.albedo_color = Color(0.75, 0.72, 0.68) if stage_id == &"stage1" else stage_tone
 	ground_material.roughness = 0.92
+	ground_material.metallic_specular = 0.15
 	if stage_id == &"stage1":
 		_apply_pbr_textures(ground_material, "muddy_ground")
 		ground_material.uv1_scale = Vector3(36.0, 36.0, 1.0)
@@ -85,8 +74,6 @@ func _create_player() -> void:
 	player.position = Vector3(0.0, 1.0, 8.0)
 	player.add_to_group("player")
 	add_child(player)
-
-
 func _create_hud() -> void:
 	var hud: CanvasLayer = HUD_SCENE.instantiate()
 	add_child(hud)

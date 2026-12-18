@@ -17,6 +17,29 @@ A modular Godot 4 third-person open-world action-stealth RPG prototype.
 
 Open this directory with Godot 4.8 or newer and run the project. The stage select menu is the entry point.
 
+## Assistant handovers
+
+Claude Code and Antigravity can use the shared instructions in `AGENTS.md` and
+record active work in `HANDOVER.md`. Before switching assistants, ask the
+current assistant to update the handover and stop editing. Ask the next one
+to read both files and inspect the working tree before continuing. Update the
+checkpoint at milestones, not just at the end, in case a session stops early.
+
+Chat histories are not shared, and handovers are not automatic locks or
+automatic failover. Separate worktrees and machines do not share uncommitted
+changes. Review handovers before committing or sharing them, and keep secrets
+out of them.
+
+### Continue a milestone
+
+In Claude Code or Antigravity, invoke `/swarajya-continue`, optionally followed
+by the task or module to work on. The skill reads the handover and Git state,
+continues one manageable milestone, verifies it, and commits and pushes the
+authorized work when safe. It asks when task priority, existing changes, or
+the push destination are unclear. It records blockers rather than claiming
+untested work is complete. Open a new assistant session if the skill is not
+listed yet.
+
 ## Character asset contract
 
 - `assets/characters/ragho.glb`

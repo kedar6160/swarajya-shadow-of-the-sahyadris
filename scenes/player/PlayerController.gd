@@ -129,7 +129,7 @@ func _physics_process(delta: float) -> void:
 	velocity.x = move_direction.x * speed
 	velocity.z = move_direction.z * speed
 	if move_direction.length_squared() > 0.01:
-		var target_yaw: float = atan2(move_direction.x, move_direction.z)
+		var target_yaw: float = atan2(-move_direction.x, -move_direction.z)
 		model_root.rotation.y = lerp_angle(model_root.rotation.y, target_yaw, 1.0 - exp(-model_turn_speed * delta))
 	move_and_slide()
 	combat_component.sync_stamina(stamina)

@@ -13,6 +13,8 @@ var animation_player: AnimationPlayer
 func load_for_stage(stage_id: StringName) -> AnimationPlayer:
 	var model_path: String = model_fort if stage_id in [&"stage3", &"stage4"] else model_stage_1
 	if not ResourceLoader.exists(model_path):
+		if not model_path.contains("ragho"):
+			return null
 		var legacy_path: String = (
 			"res://assets/characters/ragho_s3.glb"
 			if stage_id in [&"stage3", &"stage4"]
@@ -31,7 +33,16 @@ func load_for_stage(stage_id: StringName) -> AnimationPlayer:
 	model_instance.rotation_degrees.y = model_y_rotation_degrees
 	add_child(model_instance)
 	animation_player = model_instance.find_child("AnimationPlayer", true, false) as AnimationPlayer
-	var skeleton: Skeleton3D = model_instance.find_child("Skeleton3D", true, false) as Skeleton3D
+	var skeleton: Skeleton3D = null
+	var skeletons: Array[Node] = model_instance.find_children("*", "Skeleton3D", true, false)
+	if not skeletons.is_empty():
+		skeleton = skeletons[0] as Skeleton3D
+	else:
+		push_warning("Character model has no Skeleton3D; shared animations unavailable: " + model_path)
+	if is_instance_valid(skeleton) and not is_instance_valid(animation_player):
+		animation_player = AnimationPlayer.new()
+		animation_player.name = "AnimationPlayer"
+		model_instance.add_child(animation_player)
 	if is_instance_valid(animation_player) and is_instance_valid(skeleton):
 		HumanoidAnimBinder.bind_shared(animation_player, skeleton)
 	return animation_player

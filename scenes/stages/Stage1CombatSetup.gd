@@ -60,8 +60,12 @@ func _create_navigation_region() -> void:
 
 func _create_guards() -> void:
 	var positions: Array[Vector3] = [Vector3(-12, 0, -6), Vector3(-3, 0, -8)]
+	var models: Array[String] = ["res://assets/characters/npc_male_1/npcNormalMaleIdle.fbx", "res://assets/characters/npc_male_1/npcNormalMaleIdle.fbx"]
 	for index: int in range(positions.size()):
 		var guard: GuardAI = GUARD_SCENE.instantiate() as GuardAI
+		var visual: PlayerModelLoader = guard.get_node("Visual") as PlayerModelLoader
+		visual.model_stage_1 = models[index]
+		visual.model_fort = models[index]
 		guard.position = positions[index]
 		guard.rotation.y = 0.0
 		guard.patrol_points = [

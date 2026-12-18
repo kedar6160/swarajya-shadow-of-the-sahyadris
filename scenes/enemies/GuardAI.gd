@@ -28,7 +28,8 @@ var _reported_alert: bool = false
 
 
 func _ready() -> void:
-	add_to_group("guards")
+	if combat.faction == 1:
+		add_to_group("guards")
 	var model_animation_player: AnimationPlayer = model_root.load_for_stage(&"stage1")
 	animation_driver.bind_model(model_root.model_instance, model_animation_player)
 	if is_instance_valid(model_root.model_instance):
@@ -41,6 +42,9 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	if state == GuardState.DEAD:
+		return
+	if combat.faction != 1:
+		_patrol(delta)
 		return
 	if not is_instance_valid(_player):
 		_player = get_tree().get_first_node_in_group("player") as CharacterBody3D
@@ -112,7 +116,7 @@ func _move_to_navigation_point(_delta: float) -> void:
 		direction = direction.normalized()
 		velocity.x = direction.x * movement_speed
 		velocity.z = direction.z * movement_speed
-		rotation.y = lerp_angle(rotation.y, atan2(direction.x, direction.z), 0.1)
+		rotation.y = lerp_angle(rotation.y, atan2(-direction.x, -direction.z), 0.1)
 	move_and_slide()
 
 
@@ -121,7 +125,7 @@ func _face_player(delta: float) -> void:
 	var direction: Vector3 = _player.global_position - global_position
 	direction.y = 0.0
 	if direction.length_squared() > 0.01:
-		rotation.y = lerp_angle(rotation.y, atan2(direction.x, direction.z), 6.0 * delta)
+		rotation.y = lerp_angle(rotation.y, atan2(-direction.x, -direction.z), 6.0 * delta)
 
 
 func _combat_step(delta: float) -> void:
