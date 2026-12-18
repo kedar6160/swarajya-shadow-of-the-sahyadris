@@ -8,6 +8,7 @@ extends CanvasLayer
 @onready var stealth_label: Label = $Root/StealthAlert
 @onready var controls_bar: PanelContainer = $Root/ControlsBar
 @onready var controls_label: Label = $Root/ControlsBar/ControlsLabel
+@onready var target_status_label: Label = $Root/TargetStatus
 
 var _alerted_guards: Dictionary[Node, bool] = {}
 
@@ -19,6 +20,8 @@ func _ready() -> void:
 	Events.stamina_changed.connect(_on_stamina_changed)
 	Events.posture_changed.connect(_on_posture_changed)
 	Events.stealth_alert_changed.connect(_on_stealth_alert_changed)
+	Events.combat_stats_changed.connect(_on_target_stats_changed)
+	_ignore_mouse($Root)
 	var bar_style := StyleBoxFlat.new()
 	bar_style.bg_color = Color(0.05, 0.07, 0.09, 0.72)
 	bar_style.set_corner_radius_all(6)
@@ -60,3 +63,23 @@ func _on_stealth_alert_changed(actor: Node, alerted: bool, text: String) -> void
 		_alerted_guards.erase(actor)
 	stealth_label.text = text if not _alerted_guards.is_empty() else ""
 	stealth_label.visible = not _alerted_guards.is_empty()
+
+func _on_target_stats_changed(actor: Node, health: float, _posture: float, stamina: float) -> void:
+	if not is_instance_valid(actor) or actor.is_in_group("player"):
+		return
+	var comp: CombatComponent = actor.get_node_or_null("CombatComponent") as CombatComponent
+	if not is_instance_valid(comp) or not comp.player_targeted:
+		return
+	var max_hp: float = comp.max_health if is_instance_valid(comp) else 100.0
+	var max_stam: float = comp.max_stamina if is_instance_valid(comp) else 100.0
+	var title_val: Variant = actor.get("display_name")
+	var comp_title: String = comp.display_name if is_instance_valid(comp) else ""
+	var label_name: String = str(title_val) if title_val != null and not str(title_val).is_empty() else (comp_title if not comp_title.is_empty() else actor.name)
+	target_status_label.text = "%s: HP %d/%d | Stamina %d/%d" % [label_name, int(ceilf(health)), int(max_hp), int(ceilf(stamina)), int(max_stam)] if health > 0.0 else "%s: DEFEATED" % label_name
+	target_status_label.visible = true
+
+func _ignore_mouse(node: Node) -> void:
+	if node is Control:
+		(node as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for child: Node in node.get_children():
+		_ignore_mouse(child)

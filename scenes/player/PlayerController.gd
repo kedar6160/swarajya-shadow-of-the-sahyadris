@@ -30,7 +30,7 @@ var _dodge_remaining: float = 0.0
 var _climb_target: Vector3 = Vector3.ZERO
 var _target_camera_yaw: float = 0.0
 var _target_camera_pitch: float = deg_to_rad(-12.0)
-
+var _cursor_released: bool = false
 
 func _ready() -> void:
 	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
@@ -41,15 +41,18 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and (event as InputEventMouseButton).pressed and Input.get_mouse_mode() != Input.MOUSE_MODE_CAPTURED:
-		Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
-	if event is InputEventMouseMotion and Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED:
+	if event is InputEventMouseButton and (event as InputEventMouseButton).pressed:
+		_cursor_released = false
+		if Input.get_mouse_mode() != Input.MOUSE_MODE_CAPTURED:
+			Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
+	if event is InputEventMouseMotion and (not _cursor_released or Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED):
 		_target_camera_yaw -= event.relative.x * mouse_sensitivity
 		_target_camera_pitch = clamp(_target_camera_pitch - event.relative.y * mouse_sensitivity, deg_to_rad(-70.0), deg_to_rad(35.0))
 	if event.is_action_pressed("dodge_roll") and state != PlayerState.CLIMB and stamina >= 20.0:
 		_start_dodge()
 	if event.is_action_pressed("attack_light") and state == PlayerState.GROUND:
 		model_root.rotation.y = camera_pivot.rotation.y
+		combat_component.attack()
 		state = PlayerState.ATTACK
 		await get_tree().create_timer(0.35).timeout
 		if state == PlayerState.ATTACK:
@@ -61,11 +64,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_released("parry_block") and state == PlayerState.PARRY:
 		state = PlayerState.GROUND
 	if event.is_action_pressed("ui_cancel"):
-		Input.set_mouse_mode(
-			Input.MOUSE_MODE_VISIBLE
-			if Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED
-			else Input.MOUSE_MODE_CAPTURED
-		)
+		_cursor_released = not _cursor_released
+		Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE if _cursor_released else Input.MOUSE_MODE_CAPTURED)
 
 
 func _physics_process(delta: float) -> void:

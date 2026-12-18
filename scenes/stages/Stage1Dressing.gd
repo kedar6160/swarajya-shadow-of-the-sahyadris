@@ -1,25 +1,18 @@
 extends Node3D
 
 const VILLAGER_SCENE: PackedScene = preload("res://scenes/villagers/Villager.tscn")
-const TREES: Array[String] = ["bananaTree.fbx", "coconutTree.fbx", "mediumTree.fbx", "smallTree.fbx", "tallPineTree.fbx"]
-const VILLAGERS: Array[String] = [
-	"res://assets/characters/npc_female_1/base_basic_pbr.fbx",
-	"res://assets/characters/npc_male_1/npcNormalMaleIdle.fbx",
-	"res://assets/characters/npc_old_male_1/base_basic_pbr.fbx",
-	"res://assets/characters/npc_sadhu/base_basic_pbr.fbx",
-]
-const VILLAGER_TINTS: Array[Color] = [
-	Color.WHITE,
-	Color(0.58, 0.74, 0.52),
-	Color.WHITE,
-	Color.WHITE,
+const TREES: Array[String] = ["mediumTree.fbx", "smallTree.fbx", "tallPineTree.fbx"]
+const VILLAGER_SPECS: Array[Dictionary] = [
+	{"id": "NM_VIL_R3_01", "model": "res://assets/characters/NM_VIL_R0_01/base_basic_pbr.fbx", "pos": Vector3(-7.0, 0.0, 3.0)},
+	{"id": "NF_VIL_R0_01", "model": "res://assets/characters/NF_VIL_R0_01/base_basic_pbr.fbx", "pos": Vector3(-3.5, 0.0, 3.5)},
+	{"id": "NM_VIL_R0_02", "model": "res://assets/characters/NM_VIL_R0_02/base_basic_pbr.fbx", "pos": Vector3(0.5, 0.0, 3.2)},
 ]
 
 const TREE_GREENS: Array[Color] = [
-	Color(0.14, 0.27, 0.11),
-	Color(0.18, 0.31, 0.13),
-	Color(0.11, 0.23, 0.10),
-	Color(0.21, 0.33, 0.14),
+	Color(0.18, 0.34, 0.14),
+	Color(0.22, 0.38, 0.16),
+	Color(0.15, 0.30, 0.13),
+	Color(0.25, 0.40, 0.18),
 ]
 var _bark_noise: NoiseTexture2D
 var _foliage_noise: NoiseTexture2D
@@ -27,15 +20,18 @@ var _foliage_noise: NoiseTexture2D
 func _ready() -> void:
 	_init_nature_noises()
 	_place_trees()
-	_place_prop("drum_converted.glb", Vector3(-6.0, 0.0, 3.0), 0.0, 0.35)
+	_place_prop("drum_converted.glb", Vector3(-9.5, 0.0, 5.5), 0.0, 0.35)
 	_place_prop("Small_Cannon.FBX", Vector3(1.0, 5.0, -40.0), 180.0)
 	_place_prop("Round_shot.FBX", Vector3(3.0, 5.0, -40.0), 0.0)
-	for index: int in range(VILLAGERS.size()):
+	for spec: Dictionary in VILLAGER_SPECS:
 		var villager: Villager = VILLAGER_SCENE.instantiate() as Villager
-		villager.model_path = VILLAGERS[index]
-		villager.model_tint = VILLAGER_TINTS[index]
-		villager.position = Vector3(-8.0 + index * 3.0, 0.0, 3.0)
-		villager.behavior = Villager.Behavior.WANDER if index >= 1 else Villager.Behavior.IDLE
+		villager.npc_id = String(spec["id"])
+		villager.model_path = String(spec["model"])
+		villager.model_tint = Color.WHITE
+		villager.position = spec["pos"] as Vector3
+		villager.behavior = Villager.Behavior.WANDER
+		villager.wander_speed = 1.3
+		villager.wander_radius = 2.8
 		add_child(villager)
 
 func _place_trees() -> void:
@@ -70,12 +66,19 @@ func _init_nature_noises() -> void:
 	_foliage_noise.bump_strength = 2.5
 
 func _sanitize_tree_materials(root_node: Node3D, tint_untextured: bool = true, variant_index: int = 0) -> void:
+	for extra: Node in root_node.find_children("*", "Light3D", true, false) + root_node.find_children("*", "Camera3D", true, false):
+		if extra.get_parent() != null:
+			extra.get_parent().remove_child(extra)
+		extra.free()
 	for node: Node in root_node.find_children("*", "MeshInstance3D", true, false):
 		var mesh_inst: MeshInstance3D = node as MeshInstance3D
 		if mesh_inst == null or mesh_inst.mesh == null:
 			continue
 		var lower_name: String = mesh_inst.name.to_lower()
-		if lower_name.begins_with("ucx_") or lower_name.contains("ground"):
+		var aabb: AABB = mesh_inst.get_aabb()
+		var is_tree_plane: bool = tint_untextured and (mesh_inst.scale.x > 50.0 or (aabb.size.z < 0.002 and aabb.size.x >= 0.01))
+		if lower_name.begins_with("ucx_") or lower_name.contains("ground") or lower_name.contains("plane") or lower_name.contains("floor") or lower_name.contains("base") or is_tree_plane:
+			mesh_inst.visible = false
 			mesh_inst.hide()
 			continue
 		for surface: int in range(mesh_inst.mesh.get_surface_count()):
@@ -83,20 +86,21 @@ func _sanitize_tree_materials(root_node: Node3D, tint_untextured: bool = true, v
 			if mat is StandardMaterial3D:
 				var std: StandardMaterial3D = (mat as StandardMaterial3D).duplicate() as StandardMaterial3D
 				std.emission_enabled = false
-				std.metallic_specular = 0.12
+				std.metallic_specular = 0.05
 				var mat_name: String = (mesh_inst.name + " " + std.resource_name).to_lower()
-				var is_bark: bool = mat_name.contains("trunk") or mat_name.contains("bark") or mat_name.contains("stem") or mat_name.contains("tree") and not mat_name.contains("leaf") and not mat_name.contains("leaves")
+				var is_bark: bool = mat_name.contains("trunk") or mat_name.contains("bark") or mat_name.contains("stem") or (mat_name.contains("tree") and not mat_name.contains("leaf") and not mat_name.contains("leaves"))
 				if std.albedo_texture == null:
 					if tint_untextured:
-						std.albedo_color = Color(0.22, 0.16, 0.11) if is_bark else TREE_GREENS[variant_index % TREE_GREENS.size()]
-						std.roughness = 0.9 if is_bark else 0.75
+						std.albedo_color = Color(0.26, 0.18, 0.12) if is_bark else TREE_GREENS[variant_index % TREE_GREENS.size()]
+						std.roughness = 0.90 if is_bark else 0.78
 						std.normal_enabled = true
 						std.normal_texture = _bark_noise if is_bark else _foliage_noise
 					else:
-						std.albedo_color = Color(0.32, 0.20, 0.12)
+						std.albedo_color = Color(0.38, 0.28, 0.20)
 						std.roughness = 0.85
 				else:
-					std.roughness = maxf(std.roughness, 0.75)
+					std.albedo_color = Color(0.75, 0.73, 0.70)
+					std.roughness = 0.88
 				mesh_inst.set_surface_override_material(surface, std)
 
 func _place_prop(filename: String, location: Vector3, yaw_degrees: float, prop_scale: float = 1.0) -> void:

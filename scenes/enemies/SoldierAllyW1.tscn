@@ -3,10 +3,11 @@
 [ext_resource type="PackedScene" path="res://scenes/enemies/Guard.tscn" id="1"]
 
 [node name="SoldierAllyW1" instance=ExtResource("1")]
+npc_id = "FM_INF_R0_01"
 
 [node name="Visual" parent="." index="1"]
-model_stage_1 = "res://assets/characters/soldier_w1/base_basic_pbr.fbx"
-model_fort = "res://assets/characters/soldier_w1/base_basic_pbr.fbx"
+model_stage_1 = "res://assets/characters/FM_GRD_R1_V1/base_basic_pbr.fbx"
+model_fort = "res://assets/characters/FM_GRD_R1_V1/base_basic_pbr.fbx"
 model_tint = Color(1, 1, 1, 1)
 
 [node name="CombatComponent" parent="." index="6"]

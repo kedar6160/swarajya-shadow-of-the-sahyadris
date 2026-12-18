@@ -2,16 +2,17 @@ class_name AutoSkinBinder
 extends RefCounted
 
 const SKIN_MAP: Dictionary[String, String] = {
-	"soldier_h1": "res://assets/characters/soldier_h1/soliderH1Idle.fbx",
-	"soldier_h2": "res://assets/characters/soldier_h2/soliderH2Idle.fbx",
-	"soldier_w1": "res://assets/characters/soldier_w1/soliderW1Idle.fbx",
-	"soldier_w2": "res://assets/characters/soldier_w1/soliderW1Idle.fbx",
-	"high_rank_male_w1": "res://assets/characters/high_rank_male_w1/highRankMaleW1Idle.fbx",
-	"high_rank_male_h1": "res://assets/characters/high_rank_male_h1/highRankMale3Idle.fbx",
-	"npc_female_1": "res://assets/characters/npc_female_1/npcNormalFemale1Standing.fbx",
-	"npc_female_2": "res://assets/characters/npc_female_2/npcNormalFemale2Standing.fbx",
-	"npc_old_male_1": "res://assets/characters/npc_old_male_1/npcOldNormalMaleIdle.fbx",
-	"npc_sadhu": "res://assets/characters/npc_sadhu/npcSadhuIdle.fbx",
+	"EM_GRD_R1_V1": "res://assets/characters/EM_GRD_R1_V1/soliderW1Idle.fbx",
+	"EM_GRD_R1_V2": "res://assets/characters/EM_GRD_R1_V1/soliderW1Idle.fbx",
+	"EM_INF_R3_V1": "res://assets/characters/EM_INF_R3_V1/highRankMaleW1Idle.fbx",
+	"FM_GRD_R1_V1": "res://assets/characters/FM_GRD_R1_V1/soliderH1Idle.fbx",
+	"FM_GRD_R1_V2": "res://assets/characters/FM_GRD_R1_V2/soliderH2Idle.fbx",
+	"FM_INF_R3_V1": "res://assets/characters/FM_INF_R3_V1/highRankMale3Idle.fbx",
+	"MF_SPY_R3_01": "res://assets/characters/MF_SPY_R3_01/npcSadhuIdle.fbx",
+	"NF_VIL_R0_01": "res://assets/characters/NF_VIL_R0_01/npcNormalFemale1Standing.fbx",
+	"NF_VIL_R0_02": "res://assets/characters/NF_VIL_R0_02/npcNormalFemale2Standing.fbx",
+	"NM_VIL_R0_01": "res://assets/characters/NM_VIL_R0_01/npcNormalMaleIdle.fbx",
+	"NM_VIL_R0_02": "res://assets/characters/NM_VIL_R0_02/npcOldNormalMaleIdle.fbx",
 }
 
 static func rig_from_companion(model_root: Node3D, model_path: String) -> Skeleton3D:
@@ -38,10 +39,11 @@ static func rig_from_companion(model_root: Node3D, model_path: String) -> Skelet
 	src_skel.transform = skel_xform
 	model_root.add_child(src_skel)
 	var rel_mesh: Transform3D = skel_xform.affine_inverse() * mesh_xform
-	var arm_angle: float = _detect_arm_angle(mi.mesh, rel_mesh, src_skel)
-	var a_pose: Array[Transform3D] = _compute_a_pose(src_skel, arm_angle)
+	var arm_tips: Array[Vector3] = _detect_arm_tips(mi.mesh, rel_mesh, src_skel)
+	var a_pose: Array[Transform3D] = _compute_a_pose(src_skel, arm_tips[0], arm_tips[1])
 	var skin: Skin = _build_skin(src_skel, a_pose, rel_mesh)
 	mi.mesh = _skin_mesh(mi.mesh, rel_mesh, src_skel, a_pose)
+	mi.owner = null
 	mi.get_parent().remove_child(mi)
 	src_skel.add_child(mi)
 	mi.transform = Transform3D.IDENTITY
@@ -64,41 +66,58 @@ static func _relative_transform(node: Node3D, ancestor: Node) -> Transform3D:
 		cur = cur.get_parent()
 	return xform
 
-static func _detect_arm_angle(mesh: Mesh, rel_mesh: Transform3D, skel: Skeleton3D) -> float:
-	var l_arm: int = _find_bone_suffix(skel, "leftarm")
-	var l_hand: int = _find_bone_suffix(skel, "lefthand")
-	if l_arm == -1 or l_hand == -1:
-		return deg_to_rad(50.0)
-	var arm_p: Vector3 = skel.get_bone_global_rest(l_arm).origin
-	var verts: PackedVector3Array = mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX] as PackedVector3Array
-	var best_v: Vector3 = arm_p
-	var best_x: float = arm_p.x
-	for v: Vector3 in verts:
-		var p: Vector3 = rel_mesh * v
-		if p.y > arm_p.y - 0.6 and p.y < arm_p.y + 0.15 and p.x > best_x:
-			best_x = p.x
-			best_v = p
-	var dx: float = maxf(best_v.x - arm_p.x, 0.15)
-	var dy: float = maxf(arm_p.y - best_v.y, 0.05)
-	return clampf(atan2(dy, dx), deg_to_rad(30.0), deg_to_rad(68.0))
-
-static func _compute_a_pose(skel: Skeleton3D, arm_angle: float) -> Array[Transform3D]:
+static func _detect_arm_tips(mesh: Mesh, rel_mesh: Transform3D, skel: Skeleton3D) -> Array[Vector3]:
 	var l_arm: int = _find_bone_suffix(skel, "leftarm")
 	var r_arm: int = _find_bone_suffix(skel, "rightarm")
-	if l_arm != -1:
-		skel.set_bone_pose_rotation(l_arm, Quaternion(Vector3.BACK, -arm_angle) * skel.get_bone_rest(l_arm).basis.get_rotation_quaternion())
-	if r_arm != -1:
-		skel.set_bone_pose_rotation(r_arm, Quaternion(Vector3.BACK, arm_angle) * skel.get_bone_rest(r_arm).basis.get_rotation_quaternion())
+	var l_ref: Vector3 = skel.get_bone_global_rest(l_arm).origin if l_arm != -1 else Vector3(0.18, 1.4, 0.0)
+	var r_ref: Vector3 = skel.get_bone_global_rest(r_arm).origin if r_arm != -1 else Vector3(-0.18, 1.4, 0.0)
+	var verts: PackedVector3Array = mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX] as PackedVector3Array
+	var best_l: Vector3 = l_ref + Vector3(0.35, -0.35, 0.0)
+	var best_r: Vector3 = r_ref + Vector3(-0.35, -0.35, 0.0)
+	var max_x: float = l_ref.x
+	var min_x: float = r_ref.x
+	for v: Vector3 in verts:
+		var p: Vector3 = rel_mesh * v
+		if p.y > l_ref.y - 0.75 and p.y < l_ref.y + 0.15:
+			if p.x > max_x: max_x = p.x; best_l = p
+			if p.x < min_x: min_x = p.x; best_r = p
+	return [best_l, best_r]
+
+static func _compute_a_pose(skel: Skeleton3D, l_tip: Vector3, r_tip: Vector3) -> Array[Transform3D]:
+	var l_arm: int = _find_bone_suffix(skel, "leftarm")
+	var r_arm: int = _find_bone_suffix(skel, "rightarm")
+	var l_delta: Quaternion = _arm_delta(skel, l_arm, _find_bone_suffix(skel, "lefthand"), l_tip)
+	var r_delta: Quaternion = _arm_delta(skel, r_arm, _find_bone_suffix(skel, "righthand"), r_tip)
 	var poses: Array[Transform3D] = []
 	for i: int in range(skel.get_bone_count()):
-		poses.append(skel.get_bone_global_pose(i))
-	skel.reset_bone_poses()
+		var g: Transform3D = skel.get_bone_global_rest(i)
+		if _is_or_child_of(skel, i, l_arm):
+			var piv: Vector3 = skel.get_bone_global_rest(l_arm).origin
+			g = Transform3D(Basis(l_delta) * g.basis, piv + l_delta * (g.origin - piv))
+		elif _is_or_child_of(skel, i, r_arm):
+			var piv: Vector3 = skel.get_bone_global_rest(r_arm).origin
+			g = Transform3D(Basis(r_delta) * g.basis, piv + r_delta * (g.origin - piv))
+		poses.append(g)
 	return poses
+
+static func _arm_delta(skel: Skeleton3D, arm_idx: int, hand_idx: int, tip: Vector3) -> Quaternion:
+	if arm_idx == -1 or hand_idx == -1:
+		return Quaternion.IDENTITY
+	var rest_dir: Vector3 = (skel.get_bone_global_rest(hand_idx).origin - skel.get_bone_global_rest(arm_idx).origin).normalized()
+	var target_dir: Vector3 = (tip - skel.get_bone_global_rest(arm_idx).origin).normalized()
+	return Quaternion(rest_dir, target_dir) if rest_dir.length_squared() > 0.5 and target_dir.length_squared() > 0.5 else Quaternion.IDENTITY
+
+static func _is_or_child_of(skel: Skeleton3D, bone: int, ancestor: int) -> bool:
+	var cur: int = bone
+	while cur != -1:
+		if cur == ancestor:
+			return true
+		cur = skel.get_bone_parent(cur)
+	return false
 
 static func _build_skin(skel: Skeleton3D, a_pose: Array[Transform3D], rel_mesh: Transform3D) -> Skin:
 	var skin := Skin.new()
-	for i: int in range(skel.get_bone_count()):
-		skin.add_bind(i, a_pose[i].affine_inverse() * rel_mesh)
+	for i: int in range(skel.get_bone_count()): skin.add_bind(i, a_pose[i].affine_inverse() * rel_mesh)
 	return skin
 
 static func _skin_mesh(src: Mesh, rel_mesh: Transform3D, skel: Skeleton3D, a_pose: Array[Transform3D]) -> ArrayMesh:
@@ -136,7 +155,7 @@ static func _collect_segments(skel: Skeleton3D, a_pose: Array[Transform3D]) -> A
 				b = a_pose[c].origin
 				break
 		var side: int = 1 if bn.contains("left") else (-1 if bn.contains("right") else 0)
-		var is_arm: bool = bn.contains("arm") or bn.contains("hand") or bn.contains("shoulder")
+		var is_arm: bool = (bn.contains("arm") or bn.contains("hand")) and not bn.contains("shoulder")
 		segs.append({"idx": i, "a": a, "b": b, "side": side, "is_arm": is_arm, "is_leg": bn.contains("leg") or bn.contains("foot"), "hips_y": hips_y})
 	return segs
 
@@ -165,19 +184,14 @@ static func _assign_weights(p: Vector3, segs: Array[Dictionary], base: int, bone
 		bones[base + k] = maxi(best_idx[k], 0)
 		total += w
 	if total > 0.0:
-		for k: int in range(4):
-			weights[base + k] /= total
+		for k: int in range(4): weights[base + k] /= total
 
 static func _seg_dist_sq(p: Vector3, a: Vector3, b: Vector3) -> float:
 	var ab: Vector3 = b - a
 	var len2: float = ab.length_squared()
-	if len2 < 1e-6:
-		return p.distance_squared_to(a)
-	var t: float = clampf((p - a).dot(ab) / len2, 0.0, 1.0)
-	return p.distance_squared_to(a + ab * t)
+	return p.distance_squared_to(a) if len2 < 1e-6 else p.distance_squared_to(a + ab * clampf((p - a).dot(ab) / len2, 0.0, 1.0))
 
 static func _find_bone_suffix(skel: Skeleton3D, suffix: String) -> int:
 	for i: int in range(skel.get_bone_count()):
-		if skel.get_bone_name(i).to_lower().ends_with(suffix):
-			return i
+		if skel.get_bone_name(i).to_lower().ends_with(suffix): return i
 	return -1

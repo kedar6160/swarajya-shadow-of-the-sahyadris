@@ -73,6 +73,9 @@ func set_speed_scale(scale_value: float) -> void:
 	set("parameters/TimeScale/scale", clampf(scale_value, 0.25, 2.5))
 
 
+func is_action_playing() -> bool:
+	return _action_state != &"" or _death_locked
+
 func set_state(state_name: StringName) -> void:
 	if _death_locked or not is_instance_valid(_playback):
 		return
@@ -83,7 +86,7 @@ func set_state(state_name: StringName) -> void:
 	if ACTION_STATES.has(requested):
 		set_speed_scale(1.0)
 		_play_action(requested)
-	else:
+	elif _playback.get_current_node() != String(requested):
 		_playback.travel(String(requested))
 
 
@@ -108,9 +111,10 @@ func _play_action(state_name: StringName) -> void:
 func _process(delta: float) -> void:
 	if _action_state == &"" or _death_locked:
 		return
+	set_speed_scale(1.0)
 	_action_elapsed += delta
 	if _action_elapsed >= _action_duration:
-		if player_emotes_enabled and String(_action_state).begins_with("dance_") and Input.is_key_pressed(KEY_G):
+		if player_emotes_enabled and String(_action_state).begins_with("dance_") and (Input.is_action_pressed("emote_dance") or Input.is_key_pressed(KEY_G)):
 			_action_elapsed = 0.0
 			return
 		_action_state = &""
@@ -122,15 +126,19 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("emote_idle"):
 		_action_state = &""
-		set_state(&"idle")
+		var idle_target: StringName = _combat_idle_or(&"idle")
+		if is_instance_valid(_playback):
+			_playback.start(String(idle_target))
+		return
+	if event.is_action_pressed("emote_dance"):
+		if _action_state == &"" and not _death_locked:
+			_dance_index = _dance_index % 4 + 1
+			_play_action(StringName("dance_%d" % _dance_index))
 		return
 	if not event is InputEventKey or not (event as InputEventKey).pressed or (event as InputEventKey).echo:
 		return
 	var key: InputEventKey = event as InputEventKey
-	if (key.physical_keycode != KEY_G and key.keycode != KEY_G) or _action_state != &"":
-		return
-	var current_state: StringName = StringName(_playback.get_current_node()) if is_instance_valid(_playback) else &""
-	if current_state != &"idle" and current_state != &"combat_idle":
+	if (key.physical_keycode != KEY_G and key.keycode != KEY_G) or _action_state != &"" or _death_locked:
 		return
 	_dance_index = _dance_index % 4 + 1
 	_play_action(StringName("dance_%d" % _dance_index))

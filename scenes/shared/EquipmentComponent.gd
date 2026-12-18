@@ -55,14 +55,46 @@ func equip(weapon_id: StringName) -> bool:
 	if instance == null:
 		return false
 	unequip()
+	_strip_lights_and_cameras(instance)
+	instance.scale = Vector3.ONE * 0.35
+	_polish_weapon_materials(instance)
 	weapon_instance = instance
-	weapon_instance.scale = Vector3.ONE * 0.35
 	attachment.add_child(weapon_instance)
 	equipped_weapon = weapon_id
 	return true
 
+func _strip_lights_and_cameras(root_node: Node) -> void:
+	for node: Node in root_node.find_children("*", "Light3D", true, false) + root_node.find_children("*", "Camera3D", true, false):
+		if node.get_parent() != null:
+			node.get_parent().remove_child(node)
+		node.free()
+
+func _polish_weapon_materials(root_node: Node3D) -> void:
+	var targets: Array[Node] = root_node.find_children("*", "MeshInstance3D", true, false)
+	if root_node is MeshInstance3D:
+		targets.append(root_node)
+	for node: Node in targets:
+		var mi: MeshInstance3D = node as MeshInstance3D
+		if mi == null or mi.mesh == null:
+			continue
+		for s: int in range(mi.mesh.get_surface_count()):
+			var mat: Material = mi.get_active_material(s)
+			if mat is StandardMaterial3D:
+				var std: StandardMaterial3D = (mat as StandardMaterial3D).duplicate() as StandardMaterial3D
+				std.emission_enabled = false
+				std.emission = Color.BLACK
+				std.emission_energy_multiplier = 0.0
+				std.vertex_color_use_as_albedo = false
+				std.albedo_color = Color(0.54, 0.42, 0.30) if std.albedo_texture == null else Color(0.75, 0.72, 0.68)
+				std.metallic = 0.42
+				std.roughness = 0.50
+				std.metallic_specular = 0.25
+				mi.set_surface_override_material(s, std)
+
 func unequip() -> void:
 	if is_instance_valid(weapon_instance):
+		if weapon_instance.get_parent() != null:
+			weapon_instance.get_parent().remove_child(weapon_instance)
 		weapon_instance.queue_free()
 	weapon_instance = null
 	equipped_weapon = &""

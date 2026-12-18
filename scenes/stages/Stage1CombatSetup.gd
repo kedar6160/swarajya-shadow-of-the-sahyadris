@@ -2,6 +2,7 @@ extends Node3D
 
 const GUARD_SCENE: PackedScene = preload("res://scenes/enemies/Guard.tscn")
 const ALLY_W1_SCENE: PackedScene = preload("res://scenes/enemies/SoldierAllyW1.tscn")
+const ALLY_W2_SCENE: PackedScene = preload("res://scenes/enemies/SoldierAllyW2.tscn")
 
 var _anvil: Area3D
 var _anvil_claimed: bool = false
@@ -60,36 +61,31 @@ func _create_navigation_region() -> void:
 
 
 func _create_guards() -> void:
-	var positions: Array[Vector3] = [Vector3(-12, 0, -6), Vector3(-3, 0, -8)]
-	var models: Array[String] = [
-		"res://assets/characters/soldier_h1/base_basic_pbr.fbx",
-		"res://assets/characters/soldier_h2/base_basic_pbr.fbx",
+	var configs: Array[Dictionary] = [
+		{"id": "EM_GRD_R0_01", "model": "res://assets/characters/EM_GRD_R1_V1/base_basic_pbr.fbx", "pos": Vector3(-12, 0, -6), "weapon": &"talwar"},
+		{"id": "EM_INF_R1_01", "model": "res://assets/characters/EM_GRD_R1_V2/base_basic_pbr.fbx", "pos": Vector3(-3, 0, -8), "weapon": &""},
 	]
-	for index: int in range(positions.size()):
+	for cfg: Dictionary in configs:
 		var guard: GuardAI = GUARD_SCENE.instantiate() as GuardAI
+		guard.npc_id = String(cfg["id"])
 		var visual: PlayerModelLoader = guard.get_node("Visual") as PlayerModelLoader
-		visual.model_stage_1 = models[index]
-		visual.model_fort = models[index]
+		visual.model_stage_1 = String(cfg["model"])
+		visual.model_fort = visual.model_stage_1
 		visual.model_tint = Color.WHITE
 		var equip: EquipmentComponent = guard.get_node_or_null("EquipmentComponent") as EquipmentComponent
-		if equip != null:
-			equip.initial_weapon = &"talwar" if index == 0 else &""
-		guard.position = positions[index]
-		guard.rotation.y = 0.0
-		guard.patrol_points = [
-			positions[index] + Vector3(-2.0, 0, -2.0),
-			positions[index] + Vector3(2.0, 0, 2.0),
-		]
+		if equip != null: equip.initial_weapon = cfg["weapon"] as StringName
+		var pos: Vector3 = cfg["pos"] as Vector3
+		guard.position = pos
+		guard.patrol_points = [pos + Vector3(-2.0, 0, -2.0), pos + Vector3(2.0, 0, 2.0)]
 		add_child(guard)
 	var ally: GuardAI = ALLY_W1_SCENE.instantiate() as GuardAI
+	ally.npc_id = "FM_INF_R0_01"
 	ally.position = Vector3(4.0, 0.0, 3.0)
 	ally.patrol_points = [Vector3(4.0, 0.0, 3.0), Vector3(6.5, 0.0, 1.5)]
 	add_child(ally)
-	var commander: GuardAI = ALLY_W1_SCENE.instantiate() as GuardAI
+	var commander: GuardAI = ALLY_W2_SCENE.instantiate() as GuardAI
+	commander.npc_id = "FM_INF_R4_01"
 	var cmd_visual: PlayerModelLoader = commander.get_node("Visual") as PlayerModelLoader
-	cmd_visual.model_stage_1 = "res://assets/characters/high_rank_male_w1/base_basic_pbr.fbx"
-	cmd_visual.model_fort = cmd_visual.model_stage_1
-	cmd_visual.model_tint = Color.WHITE
 	cmd_visual.model_scale = Vector3(1.04, 1.04, 1.04)
 	commander.position = Vector3(2.0, 0.0, 1.0)
 	commander.patrol_points = [Vector3(2.0, 0.0, 1.0), Vector3(0.0, 0.0, -2.0)]
@@ -108,17 +104,21 @@ func _create_tall_grass(position: Vector3) -> void:
 	shape.height = 2.2
 	collision.shape = shape
 	grass.add_child(collision)
-	var material := StandardMaterial3D.new()
-	material.albedo_color = Color(0.18, 0.29, 0.12)
-	material.roughness = 1.0
-	for index: int in range(18):
+	var mat_dark := StandardMaterial3D.new()
+	mat_dark.albedo_color = Color(0.14, 0.27, 0.09); mat_dark.roughness = 0.92; mat_dark.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var mat_mid := StandardMaterial3D.new()
+	mat_mid.albedo_color = Color(0.20, 0.34, 0.13); mat_mid.roughness = 0.90; mat_mid.cull_mode = BaseMaterial3D.CULL_DISABLED
+	for index: int in range(44):
 		var blade := MeshInstance3D.new()
 		var mesh := BoxMesh.new()
-		mesh.size = Vector3(0.12, 0.8 + float(index % 3) * 0.18, 0.12)
-		mesh.material = material
+		var h: float = 0.85 + float(index % 4) * 0.14
+		mesh.size = Vector3(0.36, h, 0.04)
+		mesh.material = mat_dark if index % 2 == 0 else mat_mid
 		blade.mesh = mesh
-		blade.position = Vector3(cos(float(index) * 2.4) * 2.3, 0.5, sin(float(index) * 2.4) * 2.3)
-		blade.rotation.z = 0.12 * float(index % 3)
+		var radius: float = sqrt((float(index) + 0.5) / 44.0) * 2.5
+		var angle: float = float(index) * 2.39996
+		blade.position = Vector3(cos(angle) * radius, h * 0.45, sin(angle) * radius)
+		blade.rotation = Vector3(0.18 + 0.06 * float(index % 3), angle, 0.14 * float((index % 3) - 1))
 		grass.add_child(blade)
 	add_child(grass)
 
