@@ -48,8 +48,11 @@ func _physics_process(delta: float) -> void:
 		visual.rotation.y = lerp_angle(visual.rotation.y, atan2(-direction.x, -direction.z), clampf(6.0 * delta, 0.0, 1.0))
 		animation_driver.set_speed_scale(Vector2(velocity.x, velocity.z).length() / 1.4)
 		animation_driver.set_state(&"walk")
+		if not is_instance_valid(visual.animation_player):
+			visual.position.y = absf(sin(float(Time.get_ticks_msec()) * 0.008)) * 0.04
 	else:
 		velocity = Vector3.ZERO
 		animation_driver.set_speed_scale(1.0)
 		animation_driver.set_state(&"idle")
+		visual.position.y = 0.0
 	move_and_slide()

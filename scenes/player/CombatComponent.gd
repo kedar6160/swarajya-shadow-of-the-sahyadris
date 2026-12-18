@@ -26,14 +26,12 @@ var _parry_until: float = 0.0
 var _attack_ready_at: float = 0.0
 var _combo_reset_at: float = 0.0
 var _hitstop_id: int = 0
-
 func _ready() -> void:
 	health = max_health
 	posture = max_posture
 	stamina = max_stamina
 	get_parent().add_to_group("combatant")
 	publish_stats()
-
 func _unhandled_input(event: InputEvent) -> void:
 	if not player_controlled:
 		return
@@ -54,6 +52,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("attack_knee"):
 		animation_requested.emit(&"knee_fly")
 	elif event.is_action_pressed("parry_block"):
+		weapon_drawn = true
+		weapon_dandpatta = false
 		blocking = true
 		_parry_until = _now() + 0.25
 	elif event.is_action_released("parry_block"):
@@ -82,7 +82,9 @@ func attack() -> void:
 		var offset: Vector3 = target_body.global_position - owner_body.global_position
 		if offset.length() > (attack_range * 1.7 if sweep else attack_range):
 			continue
-		var facing: float = (-owner_body.global_transform.basis.z).dot(offset.normalized())
+		var visual: Node3D = owner_body.get_node_or_null("Visual") as Node3D
+		var forward_dir: Vector3 = -(visual.global_transform.basis.z if visual != null else owner_body.global_transform.basis.z)
+		var facing: float = forward_dir.dot(offset.normalized())
 		if not sweep and facing < 0.15:
 			continue
 		var damage: float = sweep_damage if sweep else light_damage + float(combo_step - 1) * 4.0
@@ -169,7 +171,6 @@ func _spawn_parry_sparks() -> void:
 	sparks.global_position = (get_parent() as Node3D).global_position + Vector3.UP
 	sparks.emitting = true
 	get_tree().create_timer(0.5).timeout.connect(sparks.queue_free)
-
 func _trigger_hitstop() -> void:
 	_hitstop_id += 1
 	var id: int = _hitstop_id

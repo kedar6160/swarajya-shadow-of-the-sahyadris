@@ -47,11 +47,10 @@ func load_for_stage(stage_id: StringName) -> AnimationPlayer:
 		model_instance.add_child(animation_player)
 	if is_instance_valid(animation_player) and is_instance_valid(skeleton):
 		HumanoidAnimBinder.bind_shared(animation_player, skeleton)
-	if model_tint != Color.WHITE:
-		_apply_tint(model_instance, model_tint)
+	_apply_material_polish(model_instance, model_tint, is_instance_valid(skeleton))
 	return animation_player
 
-func _apply_tint(root_node: Node3D, tint: Color) -> void:
+func _apply_material_polish(root_node: Node3D, tint: Color, has_skeleton: bool) -> void:
 	for node: Node in root_node.find_children("*", "MeshInstance3D", true, false):
 		var mesh_inst: MeshInstance3D = node as MeshInstance3D
 		if mesh_inst == null or mesh_inst.mesh == null:
@@ -60,9 +59,13 @@ func _apply_tint(root_node: Node3D, tint: Color) -> void:
 			var mat: Material = mesh_inst.get_active_material(surface)
 			if mat is StandardMaterial3D:
 				var std: StandardMaterial3D = (mat as StandardMaterial3D).duplicate() as StandardMaterial3D
-				if std.emission_enabled and std.albedo_color.is_equal_approx(Color.BLACK):
-					std.emission = tint
-					std.emission_energy_multiplier = 0.45
-				else:
-					std.albedo_color = tint
+				if not has_skeleton:
+					std.emission_enabled = false
+					std.roughness = maxf(std.roughness, 0.78)
+				if tint != Color.WHITE:
+					if std.emission_enabled and std.albedo_color.is_equal_approx(Color.BLACK):
+						std.emission = tint
+						std.emission_energy_multiplier = 0.35
+					else:
+						std.albedo_color = tint
 				mesh_inst.set_surface_override_material(surface, std)

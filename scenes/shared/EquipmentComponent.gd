@@ -80,5 +80,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		equip(&"bow")
 	elif event.is_action_pressed("weapon_5"):
 		equip(&"knife")
+	elif event.is_action_pressed("parry_block"):
+		equip(&"knife")
 	elif event.is_action_pressed("weapon_0"):
 		unequip()

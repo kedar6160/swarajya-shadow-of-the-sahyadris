@@ -3,14 +3,16 @@ extends Node3D
 const VILLAGER_SCENE: PackedScene = preload("res://scenes/villagers/Villager.tscn")
 const TREES: Array[String] = ["bananaTree.fbx", "coconutTree.fbx", "mediumTree.fbx", "smallTree.fbx", "tallPineTree.fbx"]
 const VILLAGERS: Array[String] = [
+	"res://assets/characters/npc_female_1/base_basic_pbr.fbx",
 	"res://assets/characters/npc_male_1/npcNormalMaleIdle.fbx",
-	"res://assets/characters/npc_male_1/npcNormalMaleIdle.fbx",
-	"res://assets/characters/npc_male_1/npcNormalMaleIdle.fbx",
+	"res://assets/characters/npc_old_male_1/base_basic_pbr.fbx",
+	"res://assets/characters/npc_sadhu/base_basic_pbr.fbx",
 ]
 const VILLAGER_TINTS: Array[Color] = [
-	Color(0.82, 0.62, 0.72),
-	Color(0.76, 0.84, 0.72),
-	Color(0.72, 0.76, 0.86),
+	Color.WHITE,
+	Color(0.58, 0.74, 0.52),
+	Color.WHITE,
+	Color.WHITE,
 ]
 
 const TREE_GREENS: Array[Color] = [
@@ -84,11 +86,15 @@ func _sanitize_tree_materials(root_node: Node3D, tint_untextured: bool = true, v
 				std.metallic_specular = 0.12
 				var mat_name: String = (mesh_inst.name + " " + std.resource_name).to_lower()
 				var is_bark: bool = mat_name.contains("trunk") or mat_name.contains("bark") or mat_name.contains("stem") or mat_name.contains("tree") and not mat_name.contains("leaf") and not mat_name.contains("leaves")
-				if tint_untextured and std.albedo_texture == null:
-					std.albedo_color = Color(0.22, 0.16, 0.11) if is_bark else TREE_GREENS[variant_index % TREE_GREENS.size()]
-					std.roughness = 0.9 if is_bark else 0.75
-					std.normal_enabled = true
-					std.normal_texture = _bark_noise if is_bark else _foliage_noise
+				if std.albedo_texture == null:
+					if tint_untextured:
+						std.albedo_color = Color(0.22, 0.16, 0.11) if is_bark else TREE_GREENS[variant_index % TREE_GREENS.size()]
+						std.roughness = 0.9 if is_bark else 0.75
+						std.normal_enabled = true
+						std.normal_texture = _bark_noise if is_bark else _foliage_noise
+					else:
+						std.albedo_color = Color(0.32, 0.20, 0.12)
+						std.roughness = 0.85
 				else:
 					std.roughness = maxf(std.roughness, 0.75)
 				mesh_inst.set_surface_override_material(surface, std)

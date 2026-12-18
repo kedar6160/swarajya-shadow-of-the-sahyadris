@@ -41,21 +41,21 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventMouseMotion:
+	if event is InputEventMouseButton and (event as InputEventMouseButton).pressed and Input.get_mouse_mode() != Input.MOUSE_MODE_CAPTURED:
+		Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
+	if event is InputEventMouseMotion and Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED:
 		_target_camera_yaw -= event.relative.x * mouse_sensitivity
-		_target_camera_pitch = clamp(
-			_target_camera_pitch - event.relative.y * mouse_sensitivity,
-			deg_to_rad(-70.0),
-			deg_to_rad(35.0)
-		)
+		_target_camera_pitch = clamp(_target_camera_pitch - event.relative.y * mouse_sensitivity, deg_to_rad(-70.0), deg_to_rad(35.0))
 	if event.is_action_pressed("dodge_roll") and state != PlayerState.CLIMB and stamina >= 20.0:
 		_start_dodge()
 	if event.is_action_pressed("attack_light") and state == PlayerState.GROUND:
+		model_root.rotation.y = camera_pivot.rotation.y
 		state = PlayerState.ATTACK
 		await get_tree().create_timer(0.35).timeout
 		if state == PlayerState.ATTACK:
 			state = PlayerState.GROUND
 	if event.is_action_pressed("parry_block") and state == PlayerState.GROUND:
+		model_root.rotation.y = camera_pivot.rotation.y
 		state = PlayerState.PARRY
 		animation_driver.set_state(&"combat_idle")
 	if event.is_action_released("parry_block") and state == PlayerState.PARRY:
@@ -80,6 +80,8 @@ func _physics_process(delta: float) -> void:
 		move_and_slide()
 		return
 	if state == PlayerState.ATTACK or state == PlayerState.PARRY:
+		if state == PlayerState.PARRY:
+			model_root.rotation.y = lerp_angle(model_root.rotation.y, camera_pivot.rotation.y, clampf(model_turn_speed * delta, 0.0, 1.0))
 		velocity.x = 0.0
 		velocity.z = 0.0
 		move_and_slide()
@@ -147,16 +149,12 @@ func _start_dodge() -> void:
 	combat_component.sync_stamina(stamina)
 	state = PlayerState.DODGE
 	animation_driver.set_state(&"walk")
-
-
 func _process_dodge(delta: float) -> void:
 	_dodge_remaining -= delta
 	velocity = _dodge_direction * dodge_speed
 	velocity.y = 0.0
 	if _dodge_remaining <= 0.0:
 		state = PlayerState.GROUND
-
-
 func _try_begin_climb() -> bool:
 	if stamina < 10.0:
 		Events.context_prompt_changed.emit("LOW STAMINA")

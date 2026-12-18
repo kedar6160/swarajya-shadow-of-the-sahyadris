@@ -91,6 +91,6 @@ offset_bottom = -8.0
 
 [node name="ControlsLabel" type="Label" parent="Root/ControlsBar"]
 layout_mode = 2
-text = "[WASD] Move | [Shift] Sprint | [C] Crouch | [Space] Jump / Climb | [LMB] Attack | [RMB] Parry | [E] Interact / Takedown | [1-5 / 0] Weapons | [G] Dance | [Esc] Menu"
+text = "[WASD] Move | [Shift] Sprint | [C] Crouch | [Space] Jump / Climb | [LMB] Attack | [RMB] Dagger / Parry | [E] Interact / Takedown | [1-5 / 0] Weapons | [G] Dance | [Esc] Menu"
 horizontal_alignment = 1
 vertical_alignment = 1

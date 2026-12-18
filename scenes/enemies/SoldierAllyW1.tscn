@@ -5,9 +5,9 @@
 [node name="SoldierAllyW1" instance=ExtResource("1")]
 
 [node name="Visual" parent="." index="1"]
-model_stage_1 = "res://assets/characters/npc_male_1/npcNormalMaleIdle.fbx"
-model_fort = "res://assets/characters/npc_male_1/npcNormalMaleIdle.fbx"
-model_tint = Color(0.95, 0.72, 0.38, 1)
+model_stage_1 = "res://assets/characters/soldier_w1/base_basic_pbr.fbx"
+model_fort = "res://assets/characters/soldier_w1/base_basic_pbr.fbx"
+model_tint = Color(1, 1, 1, 1)
 
 [node name="CombatComponent" parent="." index="6"]
 faction = 0

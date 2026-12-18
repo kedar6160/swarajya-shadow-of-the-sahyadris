@@ -127,6 +127,8 @@ func _move_to_navigation_point(delta: float, ref_anim_speed: float = 1.6) -> voi
 		var target_yaw: float = atan2(-direction.x, -direction.z)
 		rotation.y = lerp_angle(rotation.y, target_yaw, clampf(6.0 * delta, 0.0, 1.0))
 		animation_driver.set_speed_scale(Vector2(velocity.x, velocity.z).length() / ref_anim_speed)
+		if not is_instance_valid(model_root.animation_player):
+			model_root.position.y = absf(sin(float(Time.get_ticks_msec()) * 0.009)) * 0.05
 	move_and_slide()
 func _face_player(delta: float) -> void:
 	animation_driver.set_speed_scale(1.0)

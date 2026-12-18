@@ -2,36 +2,33 @@
 
 ## Status
 
-- **Task and acceptance criteria:** Fix 5 Stage 1 live-playtesting bugs (attack Hips root-motion snap-back + 0.18s crossfade, 180° movement flip + NPC animation `speed_scale`, Stage 1 lighting/tree materials, bottom keyboard controls bar in HUD, and NPC model audit), keep all scripts strictly typed and `< 200` lines, validate, commit, and push.
+- **Task and acceptance criteria:** Add GTA-style mouse-look/aimed combat and right-click dagger switch, restore distinct NPC/soldier models so they no longer look like Ragho clones, fix the glowing white drum prop, fix `CombatComponent` attack facing direction, validate all 11 scenes, commit, and push.
 - **Status:** complete
-- **Branch, worktree, and base commit:** `main`, `16b496c`
-- **Pre-existing changes / ownership:** Clean commit `16b496c` was on `main`; new changes committed and pushed on top.
+- **Branch, worktree, and base commit:** `main`, `bc89b09`
+- **Pre-existing changes / ownership:** Clean commit `bc89b09` was on `main`; new changes committed and pushed on top.
 - **Completed work and decisions:**
-  - **Attack snap-back & 0.18s crossfade (`HumanoidAnimBinder.gd`, `PlayerAnimationDriver.gd`, `Player.tscn`, `Guard.tscn`, `Villager.tscn`):** Zeroed horizontal `X`/`Z` keys (preserving `Y`) on `Hips` `TYPE_POSITION_3D` tracks in `HumanoidAnimBinder._remap_tracks()`, and set `crossfade_seconds = 0.18`.
-  - **180° flip & NPC `speed_scale` (`Player.tscn`, `Guard.tscn`, `Villager.tscn`, `PlayerController.gd`, `GuardAI.gd`, `Villager.gd`, `PlayerAnimationDriver.gd`):** Set `model_y_rotation_degrees = 180.0` so Mixamo `+Z` rigs face `-Z` forward at spawn and during movement; gated facing updates on horizontal move length `> 0.1` using `lerp_angle()`; wrapped `AnimationNodeStateMachine` in an `AnimationNodeBlendTree` with `TimeScale` (`set_speed_scale()`) matched to NPC ground velocity.
-  - **Stage 1 monsoon lighting & tree materials (`StageBase.gd`, `Stage1Dressing.gd`):** Added `ProceduralSkyMaterial` overcast monsoon sky (`BG_SKY`, `ambient_light_energy = 0.32`), `sun.light_energy = 0.45`, `tonemap_exposure = 0.65`, `fog_density = 0.007`, softened `muddy_ground` / `mossy_rock` tints via `_make_pbr_box()`, and upgraded untextured trees (`bananaTree`, `coconutTree`, `mediumTree`, `smallTree`, `tallPineTree`) with bark (`roughness = 0.9`) and varied deep monsoon foliage greens (`roughness = 0.75`) plus `NoiseTexture2D` normal maps.
-  - **HUD controls bar (`ui/HUD.tscn`, `ui/HUD.gd`):** Added semi-transparent `ControlsBar` along the bottom listing `[WASD] Move | [Shift] Sprint | [C] Crouch | [Space] Jump / Climb | [LMB] Attack | [RMB] Parry | [E] Interact / Takedown | [1-5 / 0] Weapons | [G] Dance | [Esc] Menu`.
-  - **NPC model audit:** No newly exported Mixamo "With Skin" `.fbx` files (having both `Skeleton3D` and `MeshInstance3D`) are present yet in the 6 pending folders; kept tinted `npcNormalMaleIdle.fbx` so all NPCs animate cleanly.
+  - **GTA mouse-look combat & right-click dagger (`PlayerController.gd`, `EquipmentComponent.gd`, `CombatComponent.gd`, `HUD.tscn`):**
+    - Clicking LMB/RMB re-captures mouse cursor if released; LMB/RMB aligns `Visual` (`model_root`) to `camera_pivot.rotation.y` and holding RMB (`PARRY`) smoothly tracks mouse camera yaw.
+    - Pressing `parry_block` (`RMB`) equips `&"knife"` (`Copper_Dagger.fbx`) via `EquipmentComponent` and keeps parry/block active.
+    - Fixed `CombatComponent.attack()` directional dot-product to use `Visual`'s forward (`-Visual.global_transform.basis.z`) rather than unrotated `Player` root.
+    - Updated `HUD` `ControlsBar` to `[RMB] Dagger / Parry`.
+  - **Distinct NPC & soldier models (`Stage1Dressing.gd`, `Stage1CombatSetup.gd`, `Guard.tscn`, `SoldierAllyW1.tscn`, `SoldierAllyW2.tscn`, `PlayerModelLoader.gd`, `Villager.gd`, `GuardAI.gd`):**
+    - Mapped `npc_female_1`, `npc_old_male_1`, `npc_sadhu`, `soldier_h1`, `soldier_h2`, `soldier_w1`, `soldier_w2`, and `high_rank_male_w1` to their distinct `base_basic_pbr.fbx` meshes (`emission_enabled = false`, `roughness >= 0.78`), keeping `npc_male_1` on rigged `npcNormalMaleIdle.fbx` with olive tint (`Color(0.58, 0.74, 0.52)`).
+    - Added subtle procedural walk bobbing in `Villager.gd` and `GuardAI.gd` when `animation_player` is null (for static `base_basic_pbr.fbx` models pending Mixamo With Skin exports).
+    - Fixed untextured `drum_converted.glb` material to warm wood/leather brown (`Color(0.32, 0.20, 0.12)`).
 - **Relevant files changed:**
-  - `scenes/shared/HumanoidAnimBinder.gd`
-  - `scenes/player/PlayerAnimationDriver.gd`, `PlayerController.gd`, `Player.tscn`
-  - `scenes/enemies/GuardAI.gd`, `Guard.tscn`
-  - `scenes/villagers/Villager.gd`, `Villager.tscn`
-  - `scenes/stages/StageBase.gd`, `Stage1Dressing.gd`
-  - `ui/HUD.tscn`, `ui/HUD.gd`
+  - `scenes/player/PlayerController.gd`, `CombatComponent.gd`, `PlayerModelLoader.gd`
+  - `scenes/shared/EquipmentComponent.gd`
+  - `scenes/enemies/Guard.tscn`, `GuardAI.gd`, `SoldierAllyW1.tscn`, `SoldierAllyW2.tscn`
+  - `scenes/villagers/Villager.gd`
+  - `scenes/stages/Stage1CombatSetup.gd`, `Stage1Dressing.gd`
+  - `ui/HUD.tscn`
   - `HANDOVER.md`
 - **Checks run and results:**
-  - All 17 `.gd` scripts in `scenes/`, `autoload/`, and `ui/` verified `< 200` lines (max `199`).
-  - Godot 4.8 headless validation (`verify_fixes.gd`) passed all assertions (`Villager` `CollisionShape3D`, immediate `CombatComponent.defeated`, `Hips` `X`/`Z` zeroed & `crossfade_seconds = 0.18`, `HUD` `ControlsBar`, and all 11 scenes) with exit code `0`, zero `Skeleton3D` warnings, and zero GDScript errors.
-  - Godot 4.8 Vulkan Forward+ render (`verify_render_v3.gd`) visually confirmed `-Z` forward facing at spawn, monsoon sky/ground/tree contrast, and bottom `ControlsBar`.
-  - Note: `godot-mcp-toolkit` MCP client tools are configured in `C:\Users\kedar\.gemini\config\mcp_config.json` but are not active in this already-running conversation until a new session starts; validation ran directly via Godot 4.8 CLI.
+  - All 17 `.gd` scripts verified `< 200` lines (max `198`).
+  - Godot 4.8 headless validation (`verify_fixes.gd`) passed all 11 scenes with exit code `0`, zero `Skeleton3D` warnings, and zero GDScript errors.
+  - Godot 4.8 Vulkan Forward+ render (`verify_render_v3.gd`) visually confirmed distinct female/elder/sadhu/soldier/commander models, brown drum prop, Ragho forward facing, and `[RMB] Dagger / Parry` controls bar.
 - **Blockers, risks, and pending approvals:**
-  - **Unrigged / meshless files in the 6 pending character folders** (awaiting Mixamo "With Skin" `.fbx` exports):
-    - `assets/characters/soldier_h1/`: `base_basic_pbr.fbx`, `base_basic_shaded.fbx` (`skels:0, meshes:1`); `soliderH1Idle.fbx` (`skels:1, meshes:0`)
-    - `assets/characters/soldier_h2/`: `base.fbx`, `base_basic_pbr.fbx`, `base_basic_shaded.fbx` (`skels:0, meshes:1`); `soliderH2Idle.fbx` (`skels:1, meshes:0`)
-    - `assets/characters/soldier_w1/`: `base.fbx`, `base_basic_pbr.fbx`, `base_basic_shaded.fbx` (`skels:0, meshes:1`); `soliderW1Idle.fbx` (`skels:1, meshes:0`)
-    - `assets/characters/soldier_w2/`: `base.fbx`, `base_basic_pbr.fbx`, `base_basic_shaded.fbx` (`skels:0, meshes:1`; no idle `.fbx`)
-    - `assets/characters/npc_female_1/`: `base.fbx`, `base_basic_pbr.fbx`, `base_basic_shaded.fbx` (`skels:0, meshes:1`); `npcNormalFemale1Standing.fbx` (`skels:1, meshes:0`)
-    - `assets/characters/npc_old_male_1/`: `base.fbx`, `base_basic_pbr.fbx`, `base_basic_shaded.fbx` (`skels:0, meshes:1`); `npcOldNormalMaleIdle.fbx` (`skels:1, meshes:0`)
+  - Same 6 character folders (`soldier_h1`, `soldier_h2`, `soldier_w1`, `soldier_w2`, `npc_female_1`, `npc_old_male_1`, plus `npc_sadhu`/`high_rank_male_w1`) still await Mixamo "With Skin" `.fbx` files (both `Skeleton3D` and `MeshInstance3D` in one FBX) for full skeletal animations; currently they render their distinct `base_basic_pbr.fbx` meshes with procedural walk bobbing.
 - **Exact next steps:**
-  - Start a new conversation with Godot 4.8 open to use `godot-mcp-toolkit` tools directly, and drop Mixamo "With Skin" `.fbx` exports into the 6 character folders when ready.
+  - Playtest Stage 1 in Godot 4.8 (`F5`) with mouse-look, LMB attack, and RMB dagger switch.
