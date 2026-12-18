@@ -1,6 +1,8 @@
 class_name PlayerModelLoader
 extends Node3D
 
+const AutoSkinBinder = preload("res://scenes/shared/AutoSkinBinder.gd")
+
 @export var model_stage_1: String = "res://assets/characters/ragho.fbx"
 @export var model_fort: String = "res://assets/characters/ragho.fbx"
 @export var model_scale: Vector3 = Vector3.ONE
@@ -39,18 +41,20 @@ func load_for_stage(stage_id: StringName) -> AnimationPlayer:
 	var skeletons: Array[Node] = model_instance.find_children("*", "Skeleton3D", true, false)
 	if not skeletons.is_empty():
 		skeleton = skeletons[0] as Skeleton3D
-	elif warn_missing_skeleton:
-		push_warning("Character model has no Skeleton3D; shared animations unavailable: " + model_path)
+	else:
+		skeleton = AutoSkinBinder.rig_from_companion(model_instance, model_path)
+		if skeleton == null and warn_missing_skeleton:
+			push_warning("Character model has no Skeleton3D; shared animations unavailable: " + model_path)
 	if is_instance_valid(skeleton) and not is_instance_valid(animation_player):
 		animation_player = AnimationPlayer.new()
 		animation_player.name = "AnimationPlayer"
 		model_instance.add_child(animation_player)
 	if is_instance_valid(animation_player) and is_instance_valid(skeleton):
 		HumanoidAnimBinder.bind_shared(animation_player, skeleton)
-	_apply_material_polish(model_instance, model_tint, is_instance_valid(skeleton))
+	_apply_material_polish(model_instance, model_tint)
 	return animation_player
 
-func _apply_material_polish(root_node: Node3D, tint: Color, has_skeleton: bool) -> void:
+func _apply_material_polish(root_node: Node3D, tint: Color) -> void:
 	for node: Node in root_node.find_children("*", "MeshInstance3D", true, false):
 		var mesh_inst: MeshInstance3D = node as MeshInstance3D
 		if mesh_inst == null or mesh_inst.mesh == null:
@@ -59,7 +63,7 @@ func _apply_material_polish(root_node: Node3D, tint: Color, has_skeleton: bool) 
 			var mat: Material = mesh_inst.get_active_material(surface)
 			if mat is StandardMaterial3D:
 				var std: StandardMaterial3D = (mat as StandardMaterial3D).duplicate() as StandardMaterial3D
-				if not has_skeleton:
+				if std.emission_texture == null:
 					std.emission_enabled = false
 					std.roughness = maxf(std.roughness, 0.78)
 				if tint != Color.WHITE:

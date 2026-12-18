@@ -78,31 +78,32 @@ static func _load_remapped_clip(file_stem: String, state: StringName, skeleton_p
 	var clip: Animation = source_player.get_animation(IMPORTED_CLIP).duplicate(true) as Animation
 	clip.resource_name = String(state)
 	clip.loop_mode = Animation.LOOP_LINEAR if LOOPING_STATES.has(state) else Animation.LOOP_NONE
-	var invalid_bone_tracks: int = _remap_tracks(clip, skeleton_path, skeleton)
+	_remap_tracks(clip, skeleton_path, skeleton)
 	clip_root.free()
-	if invalid_bone_tracks > 0:
-		push_warning("Animation '%s' has %d tracks missing on skeleton '%s'" % [state, invalid_bone_tracks, skeleton.name])
+	if clip.get_track_count() == 0:
 		return null
 	return clip
 
-static func _remap_tracks(clip: Animation, skeleton_path: NodePath, skeleton: Skeleton3D) -> int:
-	var invalid_tracks: int = 0
-	for track_index: int in range(clip.get_track_count()):
+static func _remap_tracks(clip: Animation, skeleton_path: NodePath, skeleton: Skeleton3D) -> void:
+	for track_index: int in range(clip.get_track_count() - 1, -1, -1):
 		var original_path: NodePath = clip.track_get_path(track_index)
 		var remapped_path: String = String(skeleton_path)
 		var is_hips_pos: bool = clip.track_get_type(track_index) == Animation.TYPE_POSITION_3D
 		var found_hips: bool = false
+		var missing_bone: bool = false
 		for subname_index: int in range(original_path.get_subname_count()):
 			var subname: StringName = original_path.get_subname(subname_index)
 			if skeleton.find_bone(String(subname)) == -1:
-				invalid_tracks += 1
+				missing_bone = true
 				break
 			if String(subname).to_lower().ends_with("hips"):
 				found_hips = true
 			remapped_path += ":" + String(subname)
+		if missing_bone:
+			clip.remove_track(track_index)
+			continue
 		clip.track_set_path(track_index, NodePath(remapped_path))
 		if is_hips_pos and found_hips:
 			for key_index: int in range(clip.track_get_key_count(track_index)):
 				var pos: Vector3 = clip.track_get_key_value(track_index, key_index) as Vector3
 				clip.track_set_key_value(track_index, key_index, Vector3(0.0, pos.y, 0.0))
-	return invalid_tracks
