@@ -1,6 +1,7 @@
 extends Node3D
 
 const GUARD_SCENE: PackedScene = preload("res://scenes/enemies/Guard.tscn")
+const ALLY_W1_SCENE: PackedScene = preload("res://scenes/enemies/SoldierAllyW1.tscn")
 
 var _anvil: Area3D
 var _anvil_claimed: bool = false
@@ -60,12 +61,15 @@ func _create_navigation_region() -> void:
 
 func _create_guards() -> void:
 	var positions: Array[Vector3] = [Vector3(-12, 0, -6), Vector3(-3, 0, -8)]
-	var models: Array[String] = ["res://assets/characters/npc_male_1/npcNormalMaleIdle.fbx", "res://assets/characters/npc_male_1/npcNormalMaleIdle.fbx"]
+	var models: Array[String] = ["res://assets/characters/soldier_h1/base_basic_shaded.fbx", "res://assets/characters/soldier_h2/base.fbx"]
 	for index: int in range(positions.size()):
 		var guard: GuardAI = GUARD_SCENE.instantiate() as GuardAI
 		var visual: PlayerModelLoader = guard.get_node("Visual") as PlayerModelLoader
 		visual.model_stage_1 = models[index]
 		visual.model_fort = models[index]
+		var equip: EquipmentComponent = guard.get_node_or_null("EquipmentComponent") as EquipmentComponent
+		if equip != null:
+			equip.initial_weapon = &"talwar" if index == 0 else &""
 		guard.position = positions[index]
 		guard.rotation.y = 0.0
 		guard.patrol_points = [
@@ -73,6 +77,10 @@ func _create_guards() -> void:
 			positions[index] + Vector3(2.0, 0, 2.0),
 		]
 		add_child(guard)
+	var ally: GuardAI = ALLY_W1_SCENE.instantiate() as GuardAI
+	ally.position = Vector3(4.0, 0.0, 3.0)
+	ally.patrol_points = [Vector3(4.0, 0.0, 3.0), Vector3(6.5, 0.0, 1.5)]
+	add_child(ally)
 
 
 func _create_tall_grass(position: Vector3) -> void:

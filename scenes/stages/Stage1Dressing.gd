@@ -3,9 +3,9 @@ extends Node3D
 const VILLAGER_SCENE: PackedScene = preload("res://scenes/villagers/Villager.tscn")
 const TREES: Array[String] = ["bananaTree.fbx", "coconutTree.fbx", "mediumTree.fbx", "smallTree.fbx", "tallPineTree.fbx"]
 const VILLAGERS: Array[String] = [
+	"res://assets/characters/npc_female_1/base.fbx",
 	"res://assets/characters/npc_male_1/npcNormalMaleIdle.fbx",
-	"res://assets/characters/npc_male_1/npcNormalMaleIdle.fbx",
-	"res://assets/characters/npc_male_1/npcNormalMaleIdle.fbx",
+	"res://assets/characters/npc_old_male_1/base.fbx",
 ]
 
 func _ready() -> void:

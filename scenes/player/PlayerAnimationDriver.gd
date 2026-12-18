@@ -99,12 +99,19 @@ func _process(delta: float) -> void:
 		return
 	_action_elapsed += delta
 	if _action_elapsed >= _action_duration:
+		if player_emotes_enabled and String(_action_state).begins_with("dance_") and Input.is_key_pressed(KEY_G):
+			_action_elapsed = 0.0
+			return
 		_action_state = &""
 		set_state(_resume_state)
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not player_emotes_enabled:
+		return
+	if event.is_action_pressed("emote_idle"):
+		_action_state = &""
+		set_state(&"idle")
 		return
 	if not event is InputEventKey or not (event as InputEventKey).pressed or (event as InputEventKey).echo:
 		return

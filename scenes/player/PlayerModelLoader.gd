@@ -5,6 +5,7 @@ extends Node3D
 @export var model_fort: String = "res://assets/characters/ragho.fbx"
 @export var model_scale: Vector3 = Vector3.ONE
 @export var model_y_rotation_degrees: float = 0.0
+@export var warn_missing_skeleton: bool = false
 
 var model_instance: Node3D
 var animation_player: AnimationPlayer
@@ -37,7 +38,7 @@ func load_for_stage(stage_id: StringName) -> AnimationPlayer:
 	var skeletons: Array[Node] = model_instance.find_children("*", "Skeleton3D", true, false)
 	if not skeletons.is_empty():
 		skeleton = skeletons[0] as Skeleton3D
-	else:
+	elif warn_missing_skeleton:
 		push_warning("Character model has no Skeleton3D; shared animations unavailable: " + model_path)
 	if is_instance_valid(skeleton) and not is_instance_valid(animation_player):
 		animation_player = AnimationPlayer.new()

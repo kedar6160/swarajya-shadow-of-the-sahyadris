@@ -47,6 +47,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		weapon_drawn = false
 	elif event.is_action_pressed("attack_light"):
 		attack()
+	elif event.is_action_pressed("attack_heavy"):
+		animation_requested.emit(&"heavy_combo")
+	elif event.is_action_pressed("attack_punch"):
+		animation_requested.emit(&"punch_combo")
+	elif event.is_action_pressed("attack_knee"):
+		animation_requested.emit(&"knee_fly")
 	elif event.is_action_pressed("parry_block"):
 		blocking = true
 		_parry_until = _now() + 0.25
@@ -171,25 +177,17 @@ func _trigger_hitstop() -> void:
 	await get_tree().create_timer(0.08, true, false, true).timeout
 	if id == _hitstop_id:
 		Engine.time_scale = 1.0
-
-
 func publish_stats() -> void:
 	Events.combat_stats_changed.emit(get_parent(), health, posture, stamina)
 	if player_controlled:
 		Events.health_changed.emit(health, max_health)
 		Events.posture_changed.emit(posture, max_posture)
 		Events.stamina_changed.emit(stamina, max_stamina)
-
-
 func sync_stamina(value: float) -> void:
 	stamina = clampf(value, 0.0, max_stamina)
 	publish_stats()
-
-
 func _now() -> float:
 	return float(Time.get_ticks_msec()) / 1000.0
-
-
 func _attack_animation() -> StringName:
 	if not weapon_drawn:
 		return &"punch_combo" if combo_step % 2 == 1 else &"knee_fly"

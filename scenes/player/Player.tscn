@@ -25,6 +25,7 @@ model_stage_1 = "res://assets/characters/ragho.fbx"
 model_fort = "res://assets/characters/ragho.fbx"
 model_scale = Vector3(1, 1, 1)
 model_y_rotation_degrees = 0.0
+warn_missing_skeleton = true
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 position = Vector3(0, 0.875, 0)
