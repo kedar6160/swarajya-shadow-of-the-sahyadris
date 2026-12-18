@@ -21,23 +21,35 @@ func _ready() -> void:
 func _create_world() -> void:
 	var environment := WorldEnvironment.new()
 	var env := Environment.new()
-	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color(0.28, 0.34, 0.38) if stage_id == &"stage1" else stage_tone
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.25, 0.30, 0.34) if stage_id == &"stage1" else stage_tone
-	env.ambient_light_energy = 0.25
+	if stage_id == &"stage1":
+		var sky_mat := ProceduralSkyMaterial.new()
+		sky_mat.sky_top_color = Color(0.24, 0.31, 0.36)
+		sky_mat.sky_horizon_color = Color(0.42, 0.48, 0.50)
+		sky_mat.ground_bottom_color = Color(0.16, 0.17, 0.14)
+		sky_mat.ground_horizon_color = Color(0.32, 0.36, 0.34)
+		var sky := Sky.new()
+		sky.sky_material = sky_mat
+		env.background_mode = Environment.BG_SKY
+		env.sky = sky
+		env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+		env.ambient_light_energy = 0.32
+	else:
+		env.background_mode = Environment.BG_COLOR
+		env.background_color = stage_tone
+		env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+		env.ambient_light_color = stage_tone
+		env.ambient_light_energy = 0.3
 	env.fog_enabled = true
-	env.fog_light_color = Color(0.32, 0.38, 0.42) if stage_id == &"stage1" else stage_tone.lightened(0.25)
-	env.fog_density = 0.008 if stage_id == &"stage1" else 0.012
-	env.fog_sky_affect = 0.35
+	env.fog_light_color = Color(0.34, 0.40, 0.42) if stage_id == &"stage1" else stage_tone.lightened(0.25)
+	env.fog_density = 0.007 if stage_id == &"stage1" else 0.012
+	env.fog_sky_affect = 0.25
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
-	env.tonemap_exposure = 0.55
+	env.tonemap_exposure = 0.65
 	environment.environment = env
 	add_child(environment)
-
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-42.0, -28.0, 0.0)
-	sun.light_energy = 0.35 if stage_id == &"stage1" else 0.85
+	sun.light_energy = 0.45 if stage_id == &"stage1" else 0.85
 	sun.shadow_enabled = true
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
 	sun.shadow_blur = 1.2
@@ -104,8 +116,9 @@ func _create_sloped_trail() -> void:
 		var mesh := BoxMesh.new()
 		mesh.size = Vector3(12.0, 0.6, 4.2)
 		var material := StandardMaterial3D.new()
-		material.albedo_color = Color.WHITE
-		material.roughness = 0.88
+		material.albedo_color = Color(0.45, 0.42, 0.38)
+		material.roughness = 0.95
+		material.metallic_specular = 0.05
 		_apply_pbr_textures(material, "muddy_ground")
 		material.uv1_scale = Vector3(6.0, 3.0, 1.0)
 		mesh.material = material
@@ -114,61 +127,43 @@ func _create_sloped_trail() -> void:
 
 
 func _create_climbable_cliff() -> void:
-	var cliff := StaticBody3D.new()
-	cliff.position = Vector3(-1.0, 2.5, -38.0)
+	var shape_size := Vector3(12.0, 5.0, 2.5)
+	var cliff: StaticBody3D = _make_pbr_box(Vector3(-1.0, 2.5, -38.0), shape_size, "mossy_rock", Color(0.52, 0.54, 0.48), Vector3(6.0, 3.0, 1.0))
 	cliff.set_meta("ledge", true)
 	cliff.add_to_group("climbable_ledge")
-
-	var collision := CollisionShape3D.new()
-	var shape := BoxShape3D.new()
-	shape.size = Vector3(12.0, 5.0, 2.5)
-	collision.shape = shape
-	cliff.add_child(collision)
-
-	var mesh_instance := MeshInstance3D.new()
-	var mesh := BoxMesh.new()
-	mesh.size = shape.size
-	var material := StandardMaterial3D.new()
-	material.albedo_color = Color.WHITE
-	material.roughness = 0.95
-	_apply_pbr_textures(material, "mossy_rock")
-	material.uv1_scale = Vector3(6.0, 3.0, 1.0)
-	mesh.material = material
-	mesh_instance.mesh = mesh
-	cliff.add_child(mesh_instance)
-	add_child(cliff)
-	cliff.set_meta("climb_top_y", cliff.global_position.y + shape.size.y * 0.5)
-	cliff.set_meta("climb_depth", shape.size.z)
-
+	cliff.set_meta("climb_top_y", cliff.global_position.y + shape_size.y * 0.5)
+	cliff.set_meta("climb_depth", shape_size.z)
 
 func _create_fort_silhouette() -> void:
 	var fort_positions: Array[Vector3] = [
-		Vector3(-18.0, 9.0, -52.0),
-		Vector3(-10.0, 10.5, -56.0),
-		Vector3(-2.0, 11.5, -58.0),
-		Vector3(8.0, 10.8, -56.0),
-		Vector3(16.0, 9.2, -52.0),
+		Vector3(-18.0, 9.0, -52.0), Vector3(-10.0, 10.5, -56.0),
+		Vector3(-2.0, 11.5, -58.0), Vector3(8.0, 10.8, -56.0), Vector3(16.0, 9.2, -52.0),
 	]
-	for position in fort_positions:
-		var tower := StaticBody3D.new()
-		tower.position = position
-		var collision := CollisionShape3D.new()
-		var shape := BoxShape3D.new()
-		shape.size = Vector3(7.0, 6.0, 5.0)
-		collision.shape = shape
-		tower.add_child(collision)
-		var mesh_instance := MeshInstance3D.new()
-		var mesh := BoxMesh.new()
-		mesh.size = shape.size
-		var material := StandardMaterial3D.new()
-		material.albedo_color = Color.WHITE
-		material.roughness = 1.0
-		_apply_pbr_textures(material, "mossy_rock")
-		material.uv1_scale = Vector3(4.0, 4.0, 1.0)
-		mesh.material = material
-		mesh_instance.mesh = mesh
-		tower.add_child(mesh_instance)
-		add_child(tower)
+	for pos: Vector3 in fort_positions:
+		_make_pbr_box(pos, Vector3(7.0, 6.0, 5.0), "mossy_rock", Color(0.50, 0.52, 0.46), Vector3(4.0, 4.0, 1.0))
+
+func _make_pbr_box(pos: Vector3, box_size: Vector3, mat_set: String, tint: Color, uv_scale: Vector3) -> StaticBody3D:
+	var body := StaticBody3D.new()
+	body.position = pos
+	var col := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = box_size
+	col.shape = shape
+	body.add_child(col)
+	var mi := MeshInstance3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size = box_size
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = tint
+	mat.roughness = 0.98
+	mat.metallic_specular = 0.06
+	_apply_pbr_textures(mat, mat_set)
+	mat.uv1_scale = uv_scale
+	mesh.material = mat
+	mi.mesh = mesh
+	body.add_child(mi)
+	add_child(body)
+	return body
 
 
 func _apply_pbr_textures(material: StandardMaterial3D, material_set: String) -> void:

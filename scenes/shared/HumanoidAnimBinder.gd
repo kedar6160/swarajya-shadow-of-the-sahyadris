@@ -90,11 +90,19 @@ static func _remap_tracks(clip: Animation, skeleton_path: NodePath, skeleton: Sk
 	for track_index: int in range(clip.get_track_count()):
 		var original_path: NodePath = clip.track_get_path(track_index)
 		var remapped_path: String = String(skeleton_path)
+		var is_hips_pos: bool = clip.track_get_type(track_index) == Animation.TYPE_POSITION_3D
+		var found_hips: bool = false
 		for subname_index: int in range(original_path.get_subname_count()):
 			var subname: StringName = original_path.get_subname(subname_index)
 			if skeleton.find_bone(String(subname)) == -1:
 				invalid_tracks += 1
 				break
+			if String(subname).to_lower().ends_with("hips"):
+				found_hips = true
 			remapped_path += ":" + String(subname)
 		clip.track_set_path(track_index, NodePath(remapped_path))
+		if is_hips_pos and found_hips:
+			for key_index: int in range(clip.track_get_key_count(track_index)):
+				var pos: Vector3 = clip.track_get_key_value(track_index, key_index) as Vector3
+				clip.track_set_key_value(track_index, key_index, Vector3(0.0, pos.y, 0.0))
 	return invalid_tracks

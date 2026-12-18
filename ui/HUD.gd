@@ -6,6 +6,8 @@ extends CanvasLayer
 @onready var stamina_bar: ProgressBar = $Root/BottomLeft/Stamina
 @onready var posture_bar: ProgressBar = $Root/BottomLeft/Posture
 @onready var stealth_label: Label = $Root/StealthAlert
+@onready var controls_bar: PanelContainer = $Root/ControlsBar
+@onready var controls_label: Label = $Root/ControlsBar/ControlsLabel
 
 var _alerted_guards: Dictionary[Node, bool] = {}
 
@@ -17,6 +19,14 @@ func _ready() -> void:
 	Events.stamina_changed.connect(_on_stamina_changed)
 	Events.posture_changed.connect(_on_posture_changed)
 	Events.stealth_alert_changed.connect(_on_stealth_alert_changed)
+	var bar_style := StyleBoxFlat.new()
+	bar_style.bg_color = Color(0.05, 0.07, 0.09, 0.72)
+	bar_style.set_corner_radius_all(6)
+	bar_style.content_margin_left = 10.0
+	bar_style.content_margin_right = 10.0
+	controls_bar.add_theme_stylebox_override("panel", bar_style)
+	controls_label.add_theme_font_size_override("font_size", 12)
+	controls_label.add_theme_color_override("font_color", Color(0.92, 0.94, 0.92, 0.95))
 
 
 func _on_objective_changed(text: String) -> void:

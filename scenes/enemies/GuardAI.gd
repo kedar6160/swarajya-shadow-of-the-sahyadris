@@ -112,25 +112,29 @@ func _patrol(delta: float) -> void:
 		point = patrol_points[_patrol_index]
 	navigation.target_position = point
 	_move_to_navigation_point(delta)
-func _move_to_navigation_point(_delta: float) -> void:
+func _move_to_navigation_point(delta: float, ref_anim_speed: float = 1.6) -> void:
 	var next_point: Vector3 = navigation.get_next_path_position()
 	var direction: Vector3 = next_point - global_position
 	direction.y = 0.0
-	if direction.length_squared() < 0.04:
+	if direction.length() <= 0.1:
 		velocity.x = 0.0
 		velocity.z = 0.0
+		animation_driver.set_speed_scale(1.0)
 	else:
 		direction = direction.normalized()
 		velocity.x = direction.x * movement_speed
 		velocity.z = direction.z * movement_speed
-		rotation.y = lerp_angle(rotation.y, atan2(-direction.x, -direction.z), 0.1)
+		var target_yaw: float = atan2(-direction.x, -direction.z)
+		rotation.y = lerp_angle(rotation.y, target_yaw, clampf(6.0 * delta, 0.0, 1.0))
+		animation_driver.set_speed_scale(Vector2(velocity.x, velocity.z).length() / ref_anim_speed)
 	move_and_slide()
 func _face_player(delta: float) -> void:
+	animation_driver.set_speed_scale(1.0)
 	animation_driver.set_state(&"idle")
 	var direction: Vector3 = _player.global_position - global_position
 	direction.y = 0.0
-	if direction.length_squared() > 0.01:
-		rotation.y = lerp_angle(rotation.y, atan2(-direction.x, -direction.z), 6.0 * delta)
+	if direction.length() > 0.1:
+		rotation.y = lerp_angle(rotation.y, atan2(-direction.x, -direction.z), clampf(6.0 * delta, 0.0, 1.0))
 
 
 func _engage_target(target: Node3D, target_combat: CombatComponent, delta: float) -> void:
@@ -139,10 +143,11 @@ func _engage_target(target: Node3D, target_combat: CombatComponent, delta: float
 	if direction.length() > 1.7:
 		animation_driver.set_state(&"run")
 		navigation.target_position = target.global_position
-		_move_to_navigation_point(delta)
+		_move_to_navigation_point(delta, 4.2)
 		return
-	if direction.length_squared() > 0.01:
-		rotation.y = lerp_angle(rotation.y, atan2(-direction.x, -direction.z), 6.0 * delta)
+	if direction.length() > 0.1:
+		rotation.y = lerp_angle(rotation.y, atan2(-direction.x, -direction.z), clampf(6.0 * delta, 0.0, 1.0))
+	animation_driver.set_speed_scale(1.0)
 	velocity = Vector3.ZERO
 	if Time.get_ticks_msec() >= _attack_ready_at:
 		_attack_combo_step = _attack_combo_step % 3 + 1
@@ -161,14 +166,10 @@ func can_player_takedown(player: CharacterBody3D) -> bool:
 	var guard_forward: Vector3 = -global_transform.basis.z
 	var player_forward: Vector3 = -player.global_transform.basis.z
 	return guard_forward.dot(offset.normalized()) < -0.5 and player_forward.dot(-offset.normalized()) > 0.1
-
-
 func perform_takedown() -> void:
 	if state == GuardState.DEAD:
 		return
 	die()
-
-
 func die() -> void:
 	if state == GuardState.DEAD:
 		return
@@ -182,8 +183,6 @@ func die() -> void:
 	combat.health = 0.0
 	combat.publish_stats()
 	Events.stealth_alert_changed.emit(self, false, "")
-
-
 func _set_state(new_state: GuardState) -> void:
 	if state == new_state:
 		return

@@ -34,13 +34,22 @@ func _physics_process(delta: float) -> void:
 		return
 	if global_position.distance_to(_target) < 0.3:
 		_waiting -= delta
+		animation_driver.set_speed_scale(1.0)
 		animation_driver.set_state(&"idle")
 		if _waiting <= 0.0:
 			_target = _origin + Vector3(randf_range(-wander_radius, wander_radius), 0.0, randf_range(-wander_radius, wander_radius))
 			_waiting = randf_range(1.0, 3.0)
 		return
-	var direction: Vector3 = (_target - global_position).normalized()
-	velocity = direction * wander_speed
-	visual.rotation.y = lerp_angle(visual.rotation.y, atan2(-direction.x, -direction.z), 6.0 * delta)
-	animation_driver.set_state(&"walk")
+	var offset: Vector3 = _target - global_position
+	offset.y = 0.0
+	if offset.length() > 0.1:
+		var direction: Vector3 = offset.normalized()
+		velocity = direction * wander_speed
+		visual.rotation.y = lerp_angle(visual.rotation.y, atan2(-direction.x, -direction.z), clampf(6.0 * delta, 0.0, 1.0))
+		animation_driver.set_speed_scale(Vector2(velocity.x, velocity.z).length() / 1.4)
+		animation_driver.set_state(&"walk")
+	else:
+		velocity = Vector3.ZERO
+		animation_driver.set_speed_scale(1.0)
+		animation_driver.set_state(&"idle")
 	move_and_slide()

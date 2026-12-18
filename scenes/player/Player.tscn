@@ -24,7 +24,7 @@ script = ExtResource("3_model_loader")
 model_stage_1 = "res://assets/characters/ragho.fbx"
 model_fort = "res://assets/characters/ragho.fbx"
 model_scale = Vector3(1, 1, 1)
-model_y_rotation_degrees = 0.0
+model_y_rotation_degrees = 180.0
 warn_missing_skeleton = true
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
@@ -57,7 +57,7 @@ collision_mask = 1
 
 [node name="AnimationTree" type="AnimationTree" parent="."]
 script = ExtResource("4_animation_driver")
-crossfade_seconds = 0.15
+crossfade_seconds = 0.18
 player_emotes_enabled = true
 tree_root = SubResource("AnimationNodeStateMachine_skeleton")
 anim_player = NodePath("../AnimationPlayer")

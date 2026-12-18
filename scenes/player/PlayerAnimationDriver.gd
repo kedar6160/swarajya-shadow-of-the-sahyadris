@@ -10,7 +10,7 @@ const LOOP_STATES: Array[StringName] = [&"idle", &"combat_idle", &"walk", &"run"
 
 @onready var fallback_player: AnimationPlayer = get_node("../AnimationPlayer") as AnimationPlayer
 
-@export_range(0.0, 1.0, 0.01) var crossfade_seconds: float = 0.15
+@export_range(0.0, 1.0, 0.01) var crossfade_seconds: float = 0.18
 @export var player_emotes_enabled: bool = false
 var _combat: CombatComponent
 var _playback: AnimationNodeStateMachinePlayback
@@ -54,13 +54,23 @@ func bind_model(model_root: Node3D, source_player: AnimationPlayer) -> void:
 		if active_player.has_animation_library(&"Fallback"):
 			active_player.remove_animation_library(&"Fallback")
 		active_player.add_animation_library(&"Fallback", fallback_library)
-	tree_root = machine
+	var blend_tree := AnimationNodeBlendTree.new()
+	var time_scale := AnimationNodeTimeScale.new()
+	blend_tree.add_node(&"StateMachine", machine)
+	blend_tree.add_node(&"TimeScale", time_scale)
+	blend_tree.connect_node(&"TimeScale", 0, &"StateMachine")
+	blend_tree.connect_node(&"output", 0, &"TimeScale")
+	tree_root = blend_tree
 	anim_player = get_path_to(active_player)
 	root_node = get_path_to(model_root) if is_instance_valid(model_root) else NodePath("..")
 	active = true
-	_playback = get("parameters/playback") as AnimationNodeStateMachinePlayback
+	_playback = get("parameters/StateMachine/playback") as AnimationNodeStateMachinePlayback
+	set_speed_scale(1.0)
 	_bind_combat()
 	set_state(&"idle")
+
+func set_speed_scale(scale_value: float) -> void:
+	set("parameters/TimeScale/scale", clampf(scale_value, 0.25, 2.5))
 
 
 func set_state(state_name: StringName) -> void:
@@ -71,6 +81,7 @@ func set_state(state_name: StringName) -> void:
 		return
 	var requested: StringName = _combat_idle_or(state_name)
 	if ACTION_STATES.has(requested):
+		set_speed_scale(1.0)
 		_play_action(requested)
 	else:
 		_playback.travel(String(requested))

@@ -102,10 +102,10 @@ func _physics_process(delta: float) -> void:
 	var camera_right: Vector3 = camera_pivot.global_transform.basis.x
 	camera_right.y = 0.0
 	camera_right = camera_right.normalized()
-	var move_direction: Vector3 = (
-		camera_right * input_vector.x
-		+ camera_forward * -input_vector.y
-	).normalized()
+	var raw_move: Vector3 = camera_right * input_vector.x + camera_forward * -input_vector.y
+	raw_move.y = 0.0
+	var move_length: float = raw_move.length()
+	var move_direction: Vector3 = raw_move / move_length if move_length > 0.1 else Vector3.ZERO
 	var speed: float = walk_speed
 	is_crouching = Input.is_action_pressed("crouch")
 	var sprinting: bool = Input.is_action_pressed("sprint") and stamina > 0.0 and not Input.is_action_pressed("crouch")
@@ -121,16 +121,16 @@ func _physics_process(delta: float) -> void:
 	else:
 		state = PlayerState.GROUND
 		stamina = minf(stamina + 12.0 * delta, 100.0)
-		if move_direction.length_squared() > 0.01:
+		if move_length > 0.1:
 			animation_driver.set_state(&"walk")
 		else:
 			animation_driver.set_state(&"idle")
 
 	velocity.x = move_direction.x * speed
 	velocity.z = move_direction.z * speed
-	if move_direction.length_squared() > 0.01:
+	if move_length > 0.1:
 		var target_yaw: float = atan2(-move_direction.x, -move_direction.z)
-		model_root.rotation.y = lerp_angle(model_root.rotation.y, target_yaw, 1.0 - exp(-model_turn_speed * delta))
+		model_root.rotation.y = lerp_angle(model_root.rotation.y, target_yaw, clampf(model_turn_speed * delta, 0.0, 1.0))
 	move_and_slide()
 	combat_component.sync_stamina(stamina)
 
