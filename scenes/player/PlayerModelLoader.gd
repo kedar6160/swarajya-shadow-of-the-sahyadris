@@ -5,6 +5,7 @@ extends Node3D
 @export var model_fort: String = "res://assets/characters/ragho.fbx"
 @export var model_scale: Vector3 = Vector3.ONE
 @export var model_y_rotation_degrees: float = 0.0
+@export var model_tint: Color = Color.WHITE
 @export var warn_missing_skeleton: bool = false
 
 var model_instance: Node3D
@@ -46,4 +47,22 @@ func load_for_stage(stage_id: StringName) -> AnimationPlayer:
 		model_instance.add_child(animation_player)
 	if is_instance_valid(animation_player) and is_instance_valid(skeleton):
 		HumanoidAnimBinder.bind_shared(animation_player, skeleton)
+	if model_tint != Color.WHITE:
+		_apply_tint(model_instance, model_tint)
 	return animation_player
+
+func _apply_tint(root_node: Node3D, tint: Color) -> void:
+	for node: Node in root_node.find_children("*", "MeshInstance3D", true, false):
+		var mesh_inst: MeshInstance3D = node as MeshInstance3D
+		if mesh_inst == null or mesh_inst.mesh == null:
+			continue
+		for surface: int in range(mesh_inst.mesh.get_surface_count()):
+			var mat: Material = mesh_inst.get_active_material(surface)
+			if mat is StandardMaterial3D:
+				var std: StandardMaterial3D = (mat as StandardMaterial3D).duplicate() as StandardMaterial3D
+				if std.emission_enabled and std.albedo_color.is_equal_approx(Color.BLACK):
+					std.emission = tint
+					std.emission_energy_multiplier = 0.45
+				else:
+					std.albedo_color = tint
+				mesh_inst.set_surface_override_material(surface, std)

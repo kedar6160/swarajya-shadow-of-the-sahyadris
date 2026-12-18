@@ -29,8 +29,9 @@ shape = SubResource("GuardCollision")
 
 [node name="Visual" type="Node3D" parent="."]
 script = ExtResource("3_model_loader")
-model_stage_1 = "res://assets/characters/soldier_h2/base.fbx"
-model_fort = "res://assets/characters/soldier_h2/base.fbx"
+model_stage_1 = "res://assets/characters/npc_male_1/npcNormalMaleIdle.fbx"
+model_fort = "res://assets/characters/npc_male_1/npcNormalMaleIdle.fbx"
+model_tint = Color(0.55, 0.5, 0.48, 1)
 
 [node name="Body" type="MeshInstance3D" parent="Visual"]
 position = Vector3(0, 0.95, 0)

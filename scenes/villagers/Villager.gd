@@ -4,6 +4,7 @@ extends CharacterBody3D
 enum Behavior { IDLE, WANDER, DANCE }
 
 @export_file("*.fbx", "*.glb") var model_path: String = "res://assets/characters/npc_male_1/npcNormalMaleIdle.fbx"
+@export var model_tint: Color = Color(0.82, 0.78, 0.72)
 @export var behavior: Behavior = Behavior.IDLE
 @export var wander_radius: float = 2.0
 @export var wander_speed: float = 0.8
@@ -15,9 +16,10 @@ var _waiting: float = 0.0
 
 func _ready() -> void:
 	_origin = global_position
-	_target = _origin
+	_target = _origin + Vector3(wander_radius, 0.0, 0.0) if behavior == Behavior.WANDER else _origin
 	visual.model_stage_1 = model_path
 	visual.model_fort = model_path
+	visual.model_tint = model_tint
 	var player: AnimationPlayer = visual.load_for_stage(&"stage1")
 	animation_driver.bind_model(visual.model_instance, player)
 	if behavior == Behavior.DANCE:

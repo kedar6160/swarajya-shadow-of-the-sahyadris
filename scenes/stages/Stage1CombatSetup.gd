@@ -61,12 +61,13 @@ func _create_navigation_region() -> void:
 
 func _create_guards() -> void:
 	var positions: Array[Vector3] = [Vector3(-12, 0, -6), Vector3(-3, 0, -8)]
-	var models: Array[String] = ["res://assets/characters/soldier_h1/base_basic_shaded.fbx", "res://assets/characters/soldier_h2/base.fbx"]
+	var tints: Array[Color] = [Color(0.68, 0.36, 0.34), Color(0.52, 0.50, 0.46)]
 	for index: int in range(positions.size()):
 		var guard: GuardAI = GUARD_SCENE.instantiate() as GuardAI
 		var visual: PlayerModelLoader = guard.get_node("Visual") as PlayerModelLoader
-		visual.model_stage_1 = models[index]
-		visual.model_fort = models[index]
+		visual.model_stage_1 = "res://assets/characters/npc_male_1/npcNormalMaleIdle.fbx"
+		visual.model_fort = visual.model_stage_1
+		visual.model_tint = tints[index]
 		var equip: EquipmentComponent = guard.get_node_or_null("EquipmentComponent") as EquipmentComponent
 		if equip != null:
 			equip.initial_weapon = &"talwar" if index == 0 else &""
@@ -81,6 +82,13 @@ func _create_guards() -> void:
 	ally.position = Vector3(4.0, 0.0, 3.0)
 	ally.patrol_points = [Vector3(4.0, 0.0, 3.0), Vector3(6.5, 0.0, 1.5)]
 	add_child(ally)
+	var commander: GuardAI = ALLY_W1_SCENE.instantiate() as GuardAI
+	var cmd_visual: PlayerModelLoader = commander.get_node("Visual") as PlayerModelLoader
+	cmd_visual.model_tint = Color(0.98, 0.82, 0.45)
+	cmd_visual.model_scale = Vector3(1.06, 1.06, 1.06)
+	commander.position = Vector3(2.0, 0.0, 1.0)
+	commander.patrol_points = [Vector3(2.0, 0.0, 1.0), Vector3(0.0, 0.0, -2.0)]
+	add_child(commander)
 
 
 func _create_tall_grass(position: Vector3) -> void:

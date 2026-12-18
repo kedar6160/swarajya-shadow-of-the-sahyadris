@@ -22,22 +22,22 @@ func _create_world() -> void:
 	var environment := WorldEnvironment.new()
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color(0.46, 0.54, 0.58) if stage_id == &"stage1" else stage_tone
+	env.background_color = Color(0.28, 0.34, 0.38) if stage_id == &"stage1" else stage_tone
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.42, 0.48, 0.50) if stage_id == &"stage1" else stage_tone
-	env.ambient_light_energy = 0.35
+	env.ambient_light_color = Color(0.25, 0.30, 0.34) if stage_id == &"stage1" else stage_tone
+	env.ambient_light_energy = 0.25
 	env.fog_enabled = true
-	env.fog_light_color = Color(0.52, 0.60, 0.62) if stage_id == &"stage1" else stage_tone.lightened(0.25)
+	env.fog_light_color = Color(0.32, 0.38, 0.42) if stage_id == &"stage1" else stage_tone.lightened(0.25)
 	env.fog_density = 0.008 if stage_id == &"stage1" else 0.012
 	env.fog_sky_affect = 0.35
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
-	env.tonemap_exposure = 0.7
+	env.tonemap_exposure = 0.55
 	environment.environment = env
 	add_child(environment)
 
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-42.0, -28.0, 0.0)
-	sun.light_energy = 0.45 if stage_id == &"stage1" else 0.9
+	sun.light_energy = 0.35 if stage_id == &"stage1" else 0.85
 	sun.shadow_enabled = true
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
 	sun.shadow_blur = 1.2
@@ -56,11 +56,12 @@ func _create_world() -> void:
 	var ground_mesh := BoxMesh.new()
 	ground_mesh.size = Vector3(120.0, 1.0, 120.0)
 	var ground_material := StandardMaterial3D.new()
-	ground_material.albedo_color = Color(0.75, 0.72, 0.68) if stage_id == &"stage1" else stage_tone
-	ground_material.roughness = 0.92
-	ground_material.metallic_specular = 0.15
+	ground_material.albedo_color = Color(0.45, 0.42, 0.38) if stage_id == &"stage1" else stage_tone
+	ground_material.roughness = 1.0
+	ground_material.metallic_specular = 0.0
 	if stage_id == &"stage1":
 		_apply_pbr_textures(ground_material, "muddy_ground")
+		ground_material.roughness = 1.0
 		ground_material.uv1_scale = Vector3(36.0, 36.0, 1.0)
 	ground_mesh.material = ground_material
 	ground_mesh_instance.mesh = ground_mesh

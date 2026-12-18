@@ -25,8 +25,6 @@ var _attack_ready_at: float = 0.0
 var _attack_combo_step: int = 0
 var _player: CharacterBody3D
 var _reported_alert: bool = false
-
-
 func _ready() -> void:
 	if combat.faction == 1:
 		add_to_group("guards")
@@ -38,13 +36,11 @@ func _ready() -> void:
 	navigation.path_desired_distance = 0.6
 	navigation.target_desired_distance = 1.0
 	_player = get_tree().get_first_node_in_group("player") as CharacterBody3D
-
-
 func _physics_process(delta: float) -> void:
 	if state == GuardState.DEAD:
 		return
 	if combat.faction != 1:
-		_patrol(delta)
+		_ally_step(delta)
 		return
 	if not is_instance_valid(_player):
 		_player = get_tree().get_first_node_in_group("player") as CharacterBody3D
@@ -68,9 +64,7 @@ func _physics_process(delta: float) -> void:
 		GuardState.SUSPICIOUS:
 			_face_player(delta)
 		GuardState.COMBAT:
-			_combat_step(delta)
-
-
+			_engage_target(_player, _player.get_node_or_null("CombatComponent") as CombatComponent, delta)
 func _can_see_player() -> bool:
 	var offset: Vector3 = _player.global_position + Vector3.UP - global_position - Vector3.UP
 	if offset.length() > vision_range:
@@ -81,8 +75,6 @@ func _can_see_player() -> bool:
 	vision_ray.target_position = vision_ray.to_local(_player.global_position + Vector3.UP)
 	vision_ray.force_raycast_update()
 	return vision_ray.is_colliding() and vision_ray.get_collider() == _player
-
-
 func _is_hidden_player() -> bool:
 	if not bool(_player.get("is_crouching")):
 		return false
@@ -91,7 +83,24 @@ func _is_hidden_player() -> bool:
 		if is_instance_valid(grass) and grass.overlaps_body(_player):
 			return true
 	return false
+func _ally_step(delta: float) -> void:
+	var target_guard: GuardAI = _nearest_enemy_guard()
+	if is_instance_valid(target_guard):
+		_engage_target(target_guard, target_guard.combat, delta)
+	else:
+		_patrol(delta)
 
+func _nearest_enemy_guard() -> GuardAI:
+	var best: GuardAI = null
+	var best_dist: float = vision_range
+	for node: Node in get_tree().get_nodes_in_group("guards"):
+		var guard: GuardAI = node as GuardAI
+		if is_instance_valid(guard) and guard.state != GuardState.DEAD:
+			var dist: float = global_position.distance_to(guard.global_position)
+			if dist < best_dist:
+				best_dist = dist
+				best = guard
+	return best
 
 func _patrol(delta: float) -> void:
 	animation_driver.set_state(&"walk")
@@ -103,8 +112,6 @@ func _patrol(delta: float) -> void:
 		point = patrol_points[_patrol_index]
 	navigation.target_position = point
 	_move_to_navigation_point(delta)
-
-
 func _move_to_navigation_point(_delta: float) -> void:
 	var next_point: Vector3 = navigation.get_next_path_position()
 	var direction: Vector3 = next_point - global_position
@@ -118,8 +125,6 @@ func _move_to_navigation_point(_delta: float) -> void:
 		velocity.z = direction.z * movement_speed
 		rotation.y = lerp_angle(rotation.y, atan2(-direction.x, -direction.z), 0.1)
 	move_and_slide()
-
-
 func _face_player(delta: float) -> void:
 	animation_driver.set_state(&"idle")
 	var direction: Vector3 = _player.global_position - global_position
@@ -128,23 +133,23 @@ func _face_player(delta: float) -> void:
 		rotation.y = lerp_angle(rotation.y, atan2(-direction.x, -direction.z), 6.0 * delta)
 
 
-func _combat_step(delta: float) -> void:
-	var direction: Vector3 = _player.global_position - global_position
+func _engage_target(target: Node3D, target_combat: CombatComponent, delta: float) -> void:
+	var direction: Vector3 = target.global_position - global_position
 	direction.y = 0.0
-	var distance: float = direction.length()
-	if distance > 1.7:
+	if direction.length() > 1.7:
 		animation_driver.set_state(&"run")
-		navigation.target_position = _player.global_position
+		navigation.target_position = target.global_position
 		_move_to_navigation_point(delta)
-	else:
-		_face_player(delta)
-		velocity = Vector3.ZERO
-		if Time.get_ticks_msec() >= _attack_ready_at:
-			_attack_combo_step = _attack_combo_step % 2 + 1
-			animation_driver.set_state(&"attack_1" if _attack_combo_step == 1 else &"attack_2")
-			var target: CombatComponent = _player.get_node_or_null("CombatComponent") as CombatComponent
-			combat.attack_target(target)
-			_attack_ready_at = Time.get_ticks_msec() + 1400
+		return
+	if direction.length_squared() > 0.01:
+		rotation.y = lerp_angle(rotation.y, atan2(-direction.x, -direction.z), 6.0 * delta)
+	velocity = Vector3.ZERO
+	if Time.get_ticks_msec() >= _attack_ready_at:
+		_attack_combo_step = _attack_combo_step % 3 + 1
+		var anim: StringName = &"attack_1" if _attack_combo_step == 1 else (&"attack_2" if _attack_combo_step == 2 else &"heavy_combo")
+		animation_driver.set_state(anim)
+		combat.attack_target(target_combat)
+		_attack_ready_at = Time.get_ticks_msec() + 1300
 
 
 func can_player_takedown(player: CharacterBody3D) -> bool:
