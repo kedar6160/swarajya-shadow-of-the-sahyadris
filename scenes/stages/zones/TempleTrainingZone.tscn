@@ -1,0 +1,76 @@
+[gd_scene load_steps=7 format=3]
+
+[sub_resource type="StandardMaterial3D" id="MatStraw"]
+albedo_color = Color(0.68, 0.56, 0.28, 1)
+roughness = 0.90
+
+[sub_resource type="StandardMaterial3D" id="MatTimber"]
+albedo_color = Color(0.30, 0.20, 0.12, 1)
+roughness = 0.90
+
+[sub_resource type="CylinderMesh" id="MeshDummyBody"]
+material = SubResource("MatStraw")
+top_radius = 0.26
+bottom_radius = 0.28
+height = 1.45
+
+[sub_resource type="CylinderMesh" id="MeshPost"]
+material = SubResource("MatTimber")
+top_radius = 0.08
+bottom_radius = 0.10
+height = 1.9
+
+[sub_resource type="BoxMesh" id="MeshSparRail"]
+material = SubResource("MatTimber")
+size = Vector3(3.2, 0.18, 0.18)
+
+[sub_resource type="BoxMesh" id="MeshArms"]
+material = SubResource("MatTimber")
+size = Vector3(1.15, 0.12, 0.12)
+
+[node name="TempleTrainingZone" type="Node3D"]
+
+[node name="TrainingDummy1" type="Node3D" parent="."]
+position = Vector3(-12, 0, 6)
+
+[node name="Post" type="MeshInstance3D" parent="TrainingDummy1"]
+position = Vector3(0, 0.95, 0)
+mesh = SubResource("MeshPost")
+
+[node name="Torso" type="MeshInstance3D" parent="TrainingDummy1"]
+position = Vector3(0, 1.2, 0)
+mesh = SubResource("MeshDummyBody")
+
+[node name="Arms" type="MeshInstance3D" parent="TrainingDummy1"]
+position = Vector3(0, 1.4, 0)
+mesh = SubResource("MeshArms")
+
+[node name="TrainingDummy2" type="Node3D" parent="."]
+position = Vector3(-8, 0, 9)
+
+[node name="Post" type="MeshInstance3D" parent="TrainingDummy2"]
+position = Vector3(0, 0.95, 0)
+mesh = SubResource("MeshPost")
+
+[node name="Torso" type="MeshInstance3D" parent="TrainingDummy2"]
+position = Vector3(0, 1.2, 0)
+mesh = SubResource("MeshDummyBody")
+
+[node name="Arms" type="MeshInstance3D" parent="TrainingDummy2"]
+position = Vector3(0, 1.4, 0)
+mesh = SubResource("MeshArms")
+
+[node name="SparringFence" type="Node3D" parent="."]
+position = Vector3(12, 0, 8)
+
+[node name="RailTop" type="MeshInstance3D" parent="SparringFence"]
+position = Vector3(0, 0.95, 0)
+mesh = SubResource("MeshSparRail")
+
+[node name="LeftPost" type="MeshInstance3D" parent="SparringFence"]
+position = Vector3(-1.5, 0.95, 0)
+mesh = SubResource("MeshPost")
+
+[node name="RightPost" type="MeshInstance3D" parent="SparringFence"]
+position = Vector3(1.5, 0.95, 0)
+mesh = SubResource("MeshPost")

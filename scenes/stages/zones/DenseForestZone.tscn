@@ -1,0 +1,47 @@
+[gd_scene load_steps=6 format=3]
+
+[sub_resource type="StandardMaterial3D" id="MatBark"]
+albedo_color = Color(0.24, 0.17, 0.11, 1)
+roughness = 0.94
+
+[sub_resource type="StandardMaterial3D" id="MatMossRock"]
+albedo_color = Color(0.26, 0.34, 0.22, 1)
+roughness = 0.92
+
+[sub_resource type="CylinderMesh" id="MeshLog"]
+material = SubResource("MatBark")
+top_radius = 0.28
+bottom_radius = 0.32
+height = 3.8
+
+[sub_resource type="BoxMesh" id="MeshBoulder"]
+material = SubResource("MatMossRock")
+size = Vector3(1.8, 1.1, 1.5)
+
+[sub_resource type="BoxMesh" id="MeshCrate"]
+material = SubResource("MatBark")
+size = Vector3(0.9, 0.7, 0.9)
+
+[node name="DenseForestZone" type="Node3D"]
+
+[node name="FallenLogWest" type="Node3D" parent="."]
+position = Vector3(-14, 0, 8)
+
+[node name="Log" type="MeshInstance3D" parent="FallenLogWest"]
+position = Vector3(0, 0.3, 0)
+rotation = Vector3(0, 0.4, 1.5708)
+mesh = SubResource("MeshLog")
+
+[node name="MossOutcrop" type="Node3D" parent="."]
+position = Vector3(10, 0, -10)
+
+[node name="Boulder" type="MeshInstance3D" parent="MossOutcrop"]
+position = Vector3(0, 0.55, 0)
+mesh = SubResource("MeshBoulder")
+
+[node name="ScoutStash" type="Node3D" parent="."]
+position = Vector3(4, 0, 12)
+
+[node name="SupplyBox" type="MeshInstance3D" parent="ScoutStash"]
+position = Vector3(0, 0.35, 0)
+mesh = SubResource("MeshCrate")

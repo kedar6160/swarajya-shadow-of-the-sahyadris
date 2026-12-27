@@ -3,7 +3,8 @@ extends CharacterBody3D
 @export var walk_speed: float = 4.2
 @export var sprint_speed: float = 7.0
 @export var crouch_speed: float = 2.2
-@export var jump_velocity: float = 5.5
+@export var jump_velocity: float = 6.8
+@export var gravity: float = 20.0
 @export var mouse_sensitivity: float = 0.002
 @export var gravity_scale: float = 1.0
 @export var model_turn_speed: float = 10.0
@@ -34,6 +35,14 @@ var _cursor_released: bool = false
 
 func _ready() -> void:
 	floor_max_angle = deg_to_rad(45.0)
+	camera_pivot.position = Vector3(0.0, 1.65, 0.0)
+	var spring: SpringArm3D = $CameraPivot/SpringArm3D as SpringArm3D
+	if spring != null:
+		spring.position.x = 0.45
+		spring.spring_length = 3.0
+	var cam: Camera3D = $CameraPivot/SpringArm3D/Camera3D as Camera3D
+	if cam != null:
+		cam.fov = 64.0
 	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
 	var model_animation_player: AnimationPlayer = model_root.load_for_stage(GameManager.current_stage)
 	animation_driver.bind_model(model_root.model_instance, model_animation_player)
@@ -83,15 +92,17 @@ func _physics_process(delta: float) -> void:
 	if state == PlayerState.ATTACK or state == PlayerState.PARRY:
 		if state == PlayerState.PARRY:
 			model_root.rotation.y = lerp_angle(model_root.rotation.y, camera_pivot.rotation.y, clampf(model_turn_speed * delta, 0.0, 1.0))
+		if not is_on_floor():
+			velocity.y -= gravity * gravity_scale * delta
 		velocity.x = 0.0
 		velocity.z = 0.0
 		move_and_slide()
 		return
 	if not is_on_floor():
-		velocity.y -= ProjectSettings.get_setting("physics/3d/default_gravity") * gravity_scale * delta
+		velocity.y -= gravity * gravity_scale * delta
 	elif Input.is_action_just_pressed("jump_climb") and not _try_begin_climb():
 		velocity.y = jump_velocity
-		var running_jump: bool = Input.is_action_pressed("sprint") and stamina > 0.0 and not Input.is_action_pressed("crouch")
+		var running_jump: bool = Input.is_action_pressed("sprint") and not Input.is_action_pressed("crouch")
 		animation_driver.set_state(&"run_jump" if running_jump else &"jump")
 
 	if state == PlayerState.CLIMB:
@@ -111,14 +122,14 @@ func _physics_process(delta: float) -> void:
 	var move_direction: Vector3 = raw_move / move_length if move_length > 0.1 else Vector3.ZERO
 	var speed: float = walk_speed
 	is_crouching = Input.is_action_pressed("crouch")
-	var sprinting: bool = Input.is_action_pressed("sprint") and stamina > 0.0 and not Input.is_action_pressed("crouch")
+	var sprinting: bool = Input.is_action_pressed("sprint") and not Input.is_action_pressed("crouch")
 	if is_crouching:
 		speed = crouch_speed
 		state = PlayerState.CROUCH
 		animation_driver.set_state(&"crouch")
 	elif sprinting:
 		speed = sprint_speed
-		stamina = maxf(stamina - 18.0 * delta, 0.0)
+		stamina = minf(stamina + 12.0 * delta, 100.0)
 		state = PlayerState.GROUND
 		animation_driver.set_state(&"run")
 	else:

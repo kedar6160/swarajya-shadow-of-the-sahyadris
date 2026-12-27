@@ -83,3 +83,59 @@
 - **Remaining limitations:** Actual Terrain3D instance-brush painting, sustained dense-forest performance, and interactive traversal of the complete village-to-fort route have not been tested. Landmark and water placement are based on sampled terrain and may need artistic refinement.
 - **Git:** Stage 1 implementation and authorized terrain/plugin and texture dependencies were committed as `36b5e60` and pushed to `origin/main`. Unrelated pre-existing changes remain in the worktree.
 - **Next action:** Playtest the village-to-fort route and Terrain3D instance brush in the editor; refine the settlement, forest and water based on that playtest.
+
+## Stage 1 compass, GTA/IGI map, tasks, weapon progression & stamina-free sprint
+
+- **Task and acceptance criteria:**
+  1. Audit existing Stage 1 implementation vs missing UI/gameplay systems.
+  2. Add a top compass bar showing N/NE/E/SE/S/SW/W/NW heading and active task direction.
+  3. Add a corner GTA/IGI-style rotating minimap radar and a `[Tab]` / `[M]` full tactical map & task list covering every Stage 1 section (`Sahyadri Base Village`, `Lohar Ironsmith Forge`, `Forest Trail`, `Sahyadri Plateau`, `Lake & Stream`, `Old Temple Ruin`, `Fort Ridge`, `Fort Gate`), buildings, trail route, villagers, friendly troops, and enemy patrol cones.
+  4. Lock default weapons so Ragho starts unarmed and unlocks weapons via tasks (`Lohar` -> `knife`, 1st defeated soldier -> `talwar`, 2nd defeated soldier -> `dandpatta`, `Old Temple Ruin` cache -> `axe`, `Fort Gate` armory -> `bow`).
+  5. Allow continuous `[Shift]` sprinting without stamina drain.
+  6. Keep every GDScript strictly typed and `< 200` lines; verify with automated tests and Vulkan Forward+ visual captures.
+- **Branch and base commit:** `main`, `f1b235a`.
+- **Pre-existing untouched user files preserved:** `Download/.gdignore`, `Download/*`, deleted `assets/environment/nature/Tree2.obj*`, `autoload/GameManager.gd`, `.vscode/settings.json`, `addons/godot_ai/`, `addons/guide/`, `assets/terrain/heightmap3-1024-16bit.png*`, `assets/textures/new_terrain_3d_texture_asset.tres`, `default_bus_layout.tres`, `demo/`, `guide_examples/`.
+- **Changed & added files:**
+  - `autoload/Events.gd` (`14` lines): Added `tasks_updated`, `map_markers_updated`, `weapon_unlocked`, `enemy_defeated` signals.
+  - `project.godot`: Added `toggle_map_tasks` action bound to `Tab` (`4194306`) and `M` (`77`).
+  - `scenes/player/Player.tscn` & `scenes/shared/EquipmentComponent.gd` (`132` lines): Set `initial_weapon = &""`, added `unlocked_weapons`, `is_unlocked()`, `unlock_weapon()`, locked weapon prompt, and `CombatComponent` drawn-state sync.
+  - `scenes/player/PlayerController.gd` (`181` lines): Removed stamina requirement and drain while holding `sprint` (`Shift`) and kept sprinting stamina positive.
+  - `scenes/player/CombatComponent.gd` (`190` lines) & `scenes/enemies/GuardAI.gd` (`190` lines): Unarmed `weapon_drawn = false` start, RMB parry gating until a weapon is unlocked, and `Events.enemy_defeated` emission on both lethal combat hits and stealth takedowns.
+  - `scenes/stages/Stage1TaskManager.gd` (`163` lines) & `scenes/stages/Stage1_MonsoonTrail.tscn`: Added `TaskManager` spawning `Ironsmith_Lohar` (`NM_VIL_R0_01` with forge anvil/ember), `TempleWeaponCache`, and `FortArmoryCache`, `[E]` (`interact_takedown`) handling, and live 5-task/objective tracking.
+  - `ui/CompassHUD.gd` (`90` lines), `ui/StageMapData.gd` (`33` lines), `ui/TacticalMapHUD.gd` (`148` lines), `ui/HUD.tscn`, `ui/HUD.gd` (`82` lines): Top compass bar, rotating GTA/IGI radar minimap, `[Tab]`/`[M]` tactical map & tasks panel, and updated bottom `[Tab/M] Map & Tasks` legend.
+  - `tests/verify_stage1_gameplay.gd` (`164` lines): Updated assertions to verify unarmed start, locked weapons before tasks, CompassHUD, `Tab` overlay toggle, Lohar `[E]` Knife unlock, stamina-free `Shift` sprint, 1st soldier Talwar unlock, 0-HP kills, friendly-fire immunity, and HUD titles.
+- **Verification run after final edits:**
+  - GDScript line audit across `autoload/`, `scenes/`, `ui/`, `tests/`: every `.gd` file `< 200` lines (max `190` lines in `GuardAI.gd` and `CombatComponent.gd`).
+  - `Godot_v4.8-stable_win64_console.exe --headless --path . --script res://tests/verify_stage1_gameplay.gd`: exit `0`, `PASS 1`..`PASS 5` passed. *(Logs known dummy-renderer `Parameter "material" is null` warning during `PASS 3`.)*
+  - Sequential headless post-edit suite (`exit 0`, zero failures): `tests/verify_terrain_textures.gd`, `tests/verify_player_fall_safety.gd`, `tests/verify_stage1_zones.gd`, `tests/verify_stage1_guard_detection.gd`, `tests/verify_stage1_terrain_placement.gd`, `tests/verify_stage1_vegetation.gd`, and `scratch/verify_fixes.gd` (validated all 11 scenes cleanly).
+  - Vulkan 1.3.260 Forward+ capture (`scratch/verify_render_ui.gd`): exit `0`, `RENDER_UI_OK`; visual inspection of `hud_compass_minimap.png`, `hud_tab_tactical_map.png`, and `lohar_knife_unlocked.png` verified top compass alignment, corner radar minimap with patrol cones, `[Tab]` task/map overlay without label collisions, relaxed Lohar posture, and equipped forged knife after `[E]` interaction.
+- **Known limits / unverified interactively:** Automated gameplay tests directly verified unarmed start, locked weapon refusal, Lohar `knife` unlock, 1st soldier `talwar` unlock, and stamina-free sprint; full interactive walk-through across the 2nd soldier (`dandpatta`), Old Temple Ruin (`axe`), and Fort Gate (`bow`) unlock triggers should be playtested in Godot 4.8 (`F5`).
+- **Next action:** Superseded by Sprint 1 milestone below.
+
+## Sprint 1: Open-world Stage 1 camera, gravity, zone streaming, HUD & NPC village behavior
+
+- **Task and acceptance criteria:**
+  1. Tighten GTA / Prince of Persia over-the-shoulder camera (`spring_length = 3.0`, offset `x = 0.45`, `y = 1.65`, `fov = 64.0`) in `Player.tscn` and `PlayerController.gd`.
+  2. Enforce crisp `20.0` downward gravity, `floor_max_angle = deg_to_rad(45.0)`, zero leftover invisible flat ground collider under Terrain3D, `10.0m` fall defeat (`PlayerFallSafety.gd`), and `CliffKillZone`.
+  3. Create 4 Stage 1 regions with `Area3D` triggers, `Marker3D` anchors, and streamable zone sub-scenes (`Zone_Village`, `Zone_DenseForest`, `Zone_TempleTraining`, `Zone_Fort`) managed by `ZoneStreamer.gd` using `ResourceLoader.load_threaded_request()` / `load_threaded_get_status()`.
+  4. Upgrade `ui/HUD.tscn` & `ui/HUD.gd` with high-contrast Health/Stamina/Posture bars, Weapon readout, persistent `ZoneBadge`, `ObjectiveBar`, and `PromptBar` while keeping CompassBar, Corner Minimap, `[Tab/M]` Tactical Map & Tasks, and ControlsBar.
+  5. Fix dummy/T-pose NPC idle arms (`CombatComponent` `weapon_drawn = false` for villagers & calm guards + `"look"` clip in `HumanoidAnimBinder`), make villagers actively roam village market stalls/tasks, and make enemy soldiers enter the village and harass villagers non-lethally so villagers react and move away.
+  6. Keep all `.gd` scripts strictly typed and `< 200` lines; validate headlessly, render check Vulkan Forward+, update `HANDOVER.md`, commit, and push.
+- **Branch and base commit:** `main`, `f1b235a`.
+- **Changed & added files in commit scope:**
+  - Camera & Gravity: `scenes/player/Player.tscn`, `scenes/player/PlayerController.gd` (`192` lines).
+  - Zone Streaming & Regions: `scenes/stages/ZoneStreamer.gd` (`85` lines), `scenes/stages/StageZoneManager.gd` (`32` lines), `scenes/stages/Stage1_MonsoonTrail.tscn`, `scenes/stages/zones/{VillageZone,DenseForestZone,TempleTrainingZone,FortZone}.tscn`.
+  - NPC/Soldier Village Behavior & Unlocks: `scenes/shared/HumanoidAnimBinder.gd` (`107` lines), `scenes/player/PlayerAnimationDriver.gd` (`135` lines), `scenes/player/CombatComponent.gd` (`191` lines), `scenes/shared/EquipmentComponent.gd` (`138` lines), `scenes/enemies/GuardAI.gd` (`190` lines), `scenes/villagers/Villager.gd` (`113` lines), `scenes/stages/Stage1Villager.gd` (`35` lines), `scenes/stages/Stage1Dressing.gd` (`46` lines), `scenes/stages/Stage1CombatSetup.gd` (`35` lines), `scenes/stages/Stage1VillageGuard.gd` (`167` lines), `scenes/stages/Stage1TaskManager.gd` (`163` lines).
+  - Compass, Radar/Tactical Map & Upgraded HUD: `autoload/Events.gd` (`15` lines), `project.godot`, `ui/CompassHUD.gd` (`90` lines), `ui/StageMapData.gd` (`33` lines), `ui/TacticalMapHUD.gd` (`148` lines), `ui/HUD.tscn`, `ui/HUD.gd` (`113` lines).
+  - Tests & Handover: `tests/verify_stage1_gameplay.gd` (`175` lines), `tests/verify_stage1_zones.gd` (`62` lines), `HANDOVER.md`.
+- **Pre-existing untouched user files excluded from commit:** `Download/.gdignore`, `Download/*`, deleted `assets/environment/nature/Tree2.obj*`, `autoload/GameManager.gd`, `.vscode/settings.json`, `addons/godot_ai/`, `addons/guide/`, `assets/terrain/heightmap3-1024-16bit.png*`, `assets/textures/new_terrain_3d_texture_asset.tres`, `default_bus_layout.tres`, `demo/`, `guide_examples/`.
+- **Verification & exact observed results:**
+  - GDScript line-count audit (`autoload/`, `scenes/`, `ui/`, `tests/`): every `.gd` file `< 200` lines (`192` max in `PlayerController.gd`).
+  - Run after all gameplay/NPC/camera/HUD edits: `tests/verify_terrain_textures.gd`, `tests/verify_player_fall_safety.gd`, `tests/verify_stage1_guard_detection.gd`, `tests/verify_stage1_terrain_placement.gd`, and `tests/verify_stage1_vegetation.gd` all exited `0` (`ALL_REMAINING_6_PASSED`).
+  - Run after final `TacticalMapHUD.gd` polish edit (`exit 0`, zero failures):
+    - `tests/verify_stage1_gameplay.gd`: `PASS 1`..`PASS 5` (PoP camera/gravity `20.0`, CompassHUD, `[Tab]` overlay, unarmed start, Lohar `[E]` Knife unlock + HUD weapon readout, free Shift sprint, villager relaxed idle + non-lethal harassment flee, friendly-fire block, 0-HP enemy kill + Talwar unlock).
+    - `tests/verify_stage1_zones.gd`: `PASS: four region titles, ZoneStreamer threaded load/unload, and cliff kill zone` (verified `Village`, `Dense Forest`, `Temple Ruins — Training`, `Fort`, threaded zone load, and distant unload).
+    - `scratch/verify_fixes.gd`: all 11 scenes loaded and ran frames with zero `Skeleton3D` warnings.
+    - Vulkan 1.3.260 Forward+ capture (`scratch/verify_render_ui.gd` -> `RENDER_UI_OK`): inspected `hud_compass_minimap.png`, `hud_tab_tactical_map.png`, and `lohar_knife_unlocked.png` confirming over-the-shoulder PoP framing, relaxed villager/soldier arms & looking/walking animations, high-contrast HUD bars/badges, clean `[Tab]` map labels, and Knife unlock.
+- **Unverified interactively:** Live manual keyboard/mouse walk-through of timed `> 2.0s` soldier-to-villager harassment cycles and `Zone_TempleTraining` / `Zone_Fort` unlock caches in the running app.
+- **Next action:** Launch Stage 1 (`F5`) to playtest the Village-to-Fort route, enemy villager harassment, over-the-shoulder camera, and Sprint 2 goals.

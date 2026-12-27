@@ -2,15 +2,19 @@ extends Node3D
 
 const VILLAGER_SCENE: PackedScene = preload("res://scenes/villagers/Villager.tscn")
 const VILLAGER_SCRIPT: GDScript = preload("res://scenes/stages/Stage1Villager.gd")
+const MARKET_LOOP: Array[Vector3] = [
+	Vector3(-4, 0, 2), Vector3(4, 0, 4), Vector3(12, 0, -2),
+	Vector3(2, 0, -10), Vector3(-10, 0, -4),
+]
 const VILLAGERS: Array[Dictionary] = [
 	{"id": "NM_VIL_R3_01", "model": "NM_VIL_R0_01", "pos": Vector3(-6, 0, 3), "yaw": -90.0, "talk": 0.0},
-	{"id": "NM_VIL_R0_02", "model": "NM_VIL_R0_02", "pos": Vector3(-4, 0, 3), "yaw": 90.0, "talk": 2.0},
-	{"id": "NF_VIL_R0_01", "model": "NF_VIL_R0_01", "pos": Vector3(-6, 0, -4), "yaw": -90.0, "talk": 1.0},
+	{"id": "NM_VIL_R0_02", "model": "NM_VIL_R0_02", "pos": Vector3(-4, 0, 3), "yaw": 90.0, "talk": 2.0, "wander": true},
+	{"id": "NF_VIL_R0_01", "model": "NF_VIL_R0_01", "pos": Vector3(-6, 0, -4), "yaw": -90.0, "talk": 1.0, "wander": true},
 	{"id": "NF_VIL_R0_02", "model": "NF_VIL_R0_02", "pos": Vector3(-4, 0, -4), "yaw": 90.0, "talk": 3.0},
-	{"id": "NM_VIL_R0_01", "model": "NM_VIL_R0_01", "pos": Vector3(3, 0, 2), "yaw": -90.0, "talk": 2.0},
+	{"id": "NM_VIL_R0_01", "model": "NM_VIL_R0_01", "pos": Vector3(3, 0, 2), "yaw": -90.0, "talk": 2.0, "wander": true},
 	{"id": "NF_VIL_R0_01", "model": "NF_VIL_R0_01", "pos": Vector3(5, 0, 2), "yaw": 90.0, "talk": 0.0},
-	{"id": "NM_VIL_R0_02", "model": "NM_VIL_R0_02", "pos": Vector3(14, 0, 10), "wander": true},
-	{"id": "NF_VIL_R0_02", "model": "NF_VIL_R0_02", "pos": Vector3(12, 0, 13), "wander": true},
+	{"id": "NM_VIL_R0_02", "model": "NM_VIL_R0_02", "pos": Vector3(14, 0, 10), "wander": true, "offset": 2},
+	{"id": "NF_VIL_R0_02", "model": "NF_VIL_R0_02", "pos": Vector3(12, 0, 13), "wander": true, "offset": 4},
 ]
 
 
@@ -31,10 +35,15 @@ func _ready() -> void:
 		location.y = height - global_position.y + 0.05
 		villager.position = location
 		villager.behavior = Villager.Behavior.WANDER if bool(config.get("wander", false)) else Villager.Behavior.IDLE
-		villager.wander_radius = 4.0
+		villager.wander_radius = 6.0
+		var wps: Array[Vector3] = []
+		var off: int = int(config.get("offset", 0))
+		for k: int in range(MARKET_LOOP.size()):
+			wps.append(to_global(MARKET_LOOP[(k + off) % MARKET_LOOP.size()]))
+		villager.market_waypoints = wps
 		villager.set("terrain_data", data)
 		villager.set("talk_phase", float(config.get("talk", -1.0)))
 		var visual: PlayerModelLoader = villager.get_node("Visual") as PlayerModelLoader
-		visual.animation_states = [&"idle", &"walk", &"impact", &"death_1", &"death_2"]
+		visual.animation_states = [&"idle", &"look", &"walk", &"impact", &"death_1", &"death_2"]
 		visual.rotation_degrees.y = float(config.get("yaw", 0.0))
 		add_child(villager)

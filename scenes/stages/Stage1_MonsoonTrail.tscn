@@ -9,6 +9,8 @@
 [ext_resource type="Script" path="res://scenes/stages/Stage1VillageBuilder.gd" id="7_village"]
 [ext_resource type="Script" path="res://scenes/stages/Stage1Forest.gd" id="8_forest"]
 [ext_resource type="Script" path="res://scenes/stages/Stage1Water.gd" id="9_water"]
+[ext_resource type="Script" path="res://scenes/stages/Stage1TaskManager.gd" id="10_tasks"]
+[ext_resource type="Script" path="res://scenes/stages/ZoneStreamer.gd" id="11_streamer"]
 
 [sub_resource type="BoxShape3D" id="ZoneVillage"]
 size = Vector3(100, 300, 160)
@@ -53,6 +55,12 @@ position = Vector3(0, 0, 8)
 
 [node name="VillageCenter" type="Marker3D" parent="Anchors"]
 
+[node name="DenseForestAnchor" type="Marker3D" parent="Anchors"]
+position = Vector3(178, 0, -32)
+
+[node name="TempleTrainingAnchor" type="Marker3D" parent="Anchors"]
+position = Vector3(401, 0, -32)
+
 [node name="FortGate" type="Marker3D" parent="Anchors"]
 position = Vector3(576, 0, -224)
 
@@ -69,18 +77,18 @@ collision_layer = 0
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Zones/Zone_Village"]
 shape = SubResource("ZoneVillage")
 
-[node name="Zone_ForestTrail" type="Area3D" parent="Zones"]
+[node name="Zone_DenseForest" type="Area3D" parent="Zones"]
 position = Vector3(178, 30, -32)
 collision_layer = 0
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Zones/Zone_ForestTrail"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Zones/Zone_DenseForest"]
 shape = SubResource("ZoneForest")
 
-[node name="Zone_Plateau" type="Area3D" parent="Zones"]
+[node name="Zone_TempleTraining" type="Area3D" parent="Zones"]
 position = Vector3(401, 30, -32)
 collision_layer = 0
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Zones/Zone_Plateau"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Zones/Zone_TempleTraining"]
 shape = SubResource("ZonePlateau")
 
 [node name="Zone_Fort" type="Area3D" parent="Zones"]
@@ -105,3 +113,9 @@ script = ExtResource("8_forest")
 
 [node name="Water" type="Node3D" parent="."]
 script = ExtResource("9_water")
+
+[node name="TaskManager" type="Node3D" parent="."]
+script = ExtResource("10_tasks")
+
+[node name="ZoneStreamer" type="Node3D" parent="."]
+script = ExtResource("11_streamer")

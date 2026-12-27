@@ -113,10 +113,7 @@ func _nearest_enemy_guard() -> GuardAI:
 	return best
 func _patrol(delta: float) -> void:
 	if patrol_points.is_empty():
-		velocity = Vector3.ZERO
-		animation_driver.set_speed_scale(1.0)
-		animation_driver.set_state(&"idle")
-		return
+		velocity = Vector3.ZERO; animation_driver.set_speed_scale(1.0); animation_driver.set_state(&"idle"); return
 	var point: Vector3 = patrol_points[_patrol_index]
 	if global_position.distance_to(point) < 1.0:
 		_patrol_index = (_patrol_index + 1) % patrol_points.size()
@@ -149,9 +146,7 @@ func _face_player(delta: float) -> void:
 	if direction.length() > 0.1:
 		rotation.y = lerp_angle(rotation.y, atan2(-direction.x, -direction.z), clampf(6.0 * delta, 0.0, 1.0))
 func _engage_target(target: Node3D, target_combat: CombatComponent, delta: float) -> void:
-	if not is_instance_valid(target) or not combat.can_damage(target_combat):
-		_patrol(delta)
-		return
+	if not is_instance_valid(target) or not combat.can_damage(target_combat): _patrol(delta); return
 	var direction: Vector3 = target.global_position - global_position
 	direction.y = 0.0
 	if direction.length() > 1.7:
@@ -178,7 +173,9 @@ func can_player_takedown(player: CharacterBody3D) -> bool:
 	if offset.length() > takedown_range: return false
 	return (-global_transform.basis.z).dot(offset.normalized()) < -0.5 and (-player.global_transform.basis.z).dot(-offset.normalized()) > 0.1
 func perform_takedown() -> void:
-	if state != GuardState.DEAD: die()
+	if state != GuardState.DEAD:
+		if allegiance == "E": Events.enemy_defeated.emit(self)
+		die()
 func die() -> void:
 	if state == GuardState.DEAD: return
 	state = GuardState.DEAD

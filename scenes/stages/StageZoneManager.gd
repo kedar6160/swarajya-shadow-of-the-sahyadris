@@ -1,10 +1,10 @@
 extends Node3D
 
 const REGION_NAMES: Dictionary[StringName, String] = {
-	&"Zone_Village": "Sahyadri Base Village",
-	&"Zone_ForestTrail": "Forest Trail",
-	&"Zone_Plateau": "Sahyadri Plateau",
-	&"Zone_Fort": "Fort Ridge",
+	&"Zone_Village": "Village",
+	&"Zone_DenseForest": "Dense Forest",
+	&"Zone_TempleTraining": "Temple Ruins — Training",
+	&"Zone_Fort": "Fort",
 }
 
 

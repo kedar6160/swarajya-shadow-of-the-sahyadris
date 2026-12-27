@@ -1,8 +1,9 @@
 class_name EquipmentComponent
 extends Node
 
-@export var initial_weapon: StringName = &"talwar"
+@export var initial_weapon: StringName = &""
 @export var player_controlled: bool = false
+@export var unlocked_weapons: Array[StringName] = []
 var equipped_weapon: StringName = &""
 var attachment: Node3D
 var weapon_instance: Node3D
@@ -23,7 +24,7 @@ func _attach_to_model() -> void:
 		attachment.name = "WeaponAttachmentFallback"
 		attachment.position = Vector3(0.35, 1.0, 0.0)
 		visual.add_child(attachment)
-		if not initial_weapon.is_empty():
+		if not initial_weapon.is_empty() and is_unlocked(initial_weapon):
 			equip(initial_weapon)
 		return
 	var hand_name: String = ""
@@ -39,10 +40,27 @@ func _attach_to_model() -> void:
 	bone_attachment.bone_name = hand_name
 	skeleton.add_child(bone_attachment)
 	attachment = bone_attachment
-	if not initial_weapon.is_empty():
+	if not initial_weapon.is_empty() and is_unlocked(initial_weapon):
 		equip(initial_weapon)
+	elif player_controlled:
+		Events.weapon_equipped_changed.emit(&"")
+
+func is_unlocked(weapon_id: StringName) -> bool:
+	return not player_controlled or unlocked_weapons.has(weapon_id)
+
+func unlock_weapon(weapon_id: StringName, auto_equip: bool = true) -> void:
+	if weapon_id.is_empty():
+		return
+	if not unlocked_weapons.has(weapon_id):
+		unlocked_weapons.append(weapon_id)
+		Events.weapon_unlocked.emit(weapon_id)
+	if auto_equip:
+		equip(weapon_id)
 
 func equip(weapon_id: StringName) -> bool:
+	if player_controlled and not is_unlocked(weapon_id):
+		Events.context_prompt_changed.emit("LOCKED: Earn %s by completing tasks" % String(weapon_id).capitalize())
+		return false
 	if not is_instance_valid(attachment):
 		return false
 	var path: String = WeaponRegistry.scene_path(weapon_id)
@@ -61,6 +79,9 @@ func equip(weapon_id: StringName) -> bool:
 	weapon_instance = instance
 	attachment.add_child(weapon_instance)
 	equipped_weapon = weapon_id
+	_sync_combat_weapon(true, weapon_id == &"dandpatta")
+	if player_controlled:
+		Events.weapon_equipped_changed.emit(weapon_id)
 	return true
 
 func _strip_lights_and_cameras(root_node: Node) -> void:
@@ -98,6 +119,15 @@ func unequip() -> void:
 		weapon_instance.queue_free()
 	weapon_instance = null
 	equipped_weapon = &""
+	_sync_combat_weapon(false, false)
+	if player_controlled:
+		Events.weapon_equipped_changed.emit(&"")
+
+func _sync_combat_weapon(drawn: bool, dandpatta: bool) -> void:
+	var combat: Node = get_parent().get_node_or_null("CombatComponent")
+	if combat != null:
+		combat.set("weapon_drawn", drawn)
+		combat.set("weapon_dandpatta", dandpatta)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not player_controlled:
@@ -113,6 +143,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("weapon_5"):
 		equip(&"knife")
 	elif event.is_action_pressed("parry_block"):
-		equip(&"knife")
+		if is_unlocked(&"knife") or unlocked_weapons.is_empty():
+			equip(&"knife")
 	elif event.is_action_pressed("weapon_0"):
 		unequip()

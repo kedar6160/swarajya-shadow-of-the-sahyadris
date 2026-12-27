@@ -8,20 +8,20 @@ var _talk_time: float = 0.0
 
 func _ready() -> void:
 	super._ready()
-	if talk_phase >= 0.0:
-		_speech = Label3D.new()
-		_speech.position.y = 2.2
-		_speech.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		_speech.font_size = 24
-		_speech.no_depth_test = true
-		add_child(_speech)
+	_speech = Label3D.new()
+	_speech.position.y = 2.25
+	_speech.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_speech.font_size = 24
+	_speech.no_depth_test = true
+	add_child(_speech)
 
 
 func _physics_process(delta: float) -> void:
 	super._physics_process(delta)
 	if _dead:
 		return
-	if behavior == Behavior.WANDER:
+	var now_s: float = Time.get_ticks_msec() * 0.001
+	if behavior == Behavior.WANDER or now_s < _flee_until:
 		var height: float = terrain_data.call("get_height", global_position)
 		if is_finite(height):
 			global_position.y = height + 0.05
@@ -30,4 +30,11 @@ func _physics_process(delta: float) -> void:
 			set_physics_process(false)
 	if is_instance_valid(_speech):
 		_talk_time += delta
-		_speech.text = "..." if fmod(_talk_time + talk_phase, 4.0) < 1.8 else ""
+		if not reaction_text.is_empty():
+			_speech.modulate = Color(1.0, 0.72, 0.45)
+			_speech.text = reaction_text
+		elif talk_phase >= 0.0:
+			_speech.modulate = Color.WHITE
+			_speech.text = "..." if fmod(_talk_time + talk_phase, 4.0) < 1.8 else ""
+		else:
+			_speech.text = ""

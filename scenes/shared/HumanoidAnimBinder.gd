@@ -26,9 +26,10 @@ const CLIP_FILES: Dictionary[StringName, String] = {
 	&"dance_2": "dance2",
 	&"dance_3": "dance3",
 	&"dance_4": "dance4",
+	&"look": "res://assets/characters/NM_VIL_R0_01/npcNormalMaleLooking.fbx",
 }
 const LOOPING_STATES: Array[StringName] = [
-	&"idle", &"walk", &"run", &"crouch", &"climb", &"combat_idle",
+	&"idle", &"walk", &"run", &"crouch", &"climb", &"combat_idle", &"look",
 	&"dance_1", &"dance_2", &"dance_3", &"dance_4",
 ]
 
@@ -66,7 +67,7 @@ static func bind_shared(player: AnimationPlayer, skeleton: Skeleton3D, requested
 	return bound
 
 static func _load_remapped_clip(file_stem: String, state: StringName, skeleton_path: NodePath, skeleton: Skeleton3D) -> Animation:
-	var scene_path: String = ANIMATION_DIRECTORY + file_stem + ".fbx"
+	var scene_path: String = file_stem if file_stem.begins_with("res://") else ANIMATION_DIRECTORY + file_stem + ".fbx"
 	var packed_scene: PackedScene = load(scene_path) as PackedScene
 	if packed_scene == null:
 		push_warning("Shared humanoid clip is missing: %s" % scene_path)

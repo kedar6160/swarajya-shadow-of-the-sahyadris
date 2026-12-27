@@ -6,7 +6,7 @@ const ACTION_STATES: Array[StringName] = [
 	&"punch_combo", &"knee_fly", &"impact", &"death_1", &"death_2",
 	&"dance_1", &"dance_2", &"dance_3", &"dance_4",
 ]
-const LOOP_STATES: Array[StringName] = [&"idle", &"combat_idle", &"walk", &"run", &"crouch", &"climb"]
+const LOOP_STATES: Array[StringName] = [&"idle", &"combat_idle", &"look", &"walk", &"run", &"crouch", &"climb"]
 
 @onready var fallback_player: AnimationPlayer = get_node("../AnimationPlayer") as AnimationPlayer
 

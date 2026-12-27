@@ -36,7 +36,7 @@ func _ready() -> void:
 	health = max_health; posture = max_posture; stamina = max_stamina
 	var owner_node: Node = get_parent()
 	owner_node.add_to_group("combatant")
-	if player_controlled: allegiance = "F"; display_name = "Ragho"; owner_node.add_to_group("team_F")
+	if player_controlled: allegiance = "F"; display_name = "Ragho"; weapon_drawn = false; owner_node.add_to_group("team_F")
 	publish_stats()
 func apply_npc_data(data: Dictionary) -> void:
 	allegiance = String(data.get("allegiance", "N"))
@@ -46,6 +46,7 @@ func apply_npc_data(data: Dictionary) -> void:
 	health = max_health
 	faction = 0 if allegiance == "F" else (1 if allegiance == "E" else 2)
 	invulnerable = allegiance == "N" or String(data.get("class", "")) == "VIL"
+	weapon_drawn = not invulnerable and allegiance == "E"
 	var owner_node: Node = get_parent()
 	for grp: String in ["team_F", "team_E", "team_N"]:
 		if owner_node.is_in_group(grp): owner_node.remove_from_group(grp)
@@ -65,23 +66,22 @@ func can_damage(target: CombatComponent) -> bool:
 func _unhandled_input(event: InputEvent) -> void:
 	if not player_controlled:
 		return
-	if event.is_action_pressed("weapon_1") or event.is_action_pressed("weapon_3") or event.is_action_pressed("weapon_4") or event.is_action_pressed("weapon_5"):
-		weapon_drawn = true
-		weapon_dandpatta = false
-	elif event.is_action_pressed("weapon_2"):
-		weapon_drawn = true
-		weapon_dandpatta = true
-	elif event.is_action_pressed("weapon_0"):
-		weapon_drawn = false
-	elif event.is_action_pressed("attack_heavy"):
-		animation_requested.emit(&"heavy_combo")
+	if event.is_action_pressed("attack_heavy"):
+		animation_requested.emit(&"heavy_combo" if weapon_drawn else &"knee_fly")
 	elif event.is_action_pressed("attack_punch"):
 		animation_requested.emit(&"punch_combo")
 	elif event.is_action_pressed("attack_knee"):
 		animation_requested.emit(&"knee_fly")
 	elif event.is_action_pressed("parry_block"):
+		var eq: Node = get_parent().get_node_or_null("EquipmentComponent")
+		var unlocked: Array = eq.get("unlocked_weapons") as Array if eq != null else []
+		if unlocked.is_empty():
+			Events.context_prompt_changed.emit("Unarmed: Speak to Lohar (village ironsmith) for a weapon")
+			return
+		if eq.get("equipped_weapon") == &"":
+			eq.call("equip", unlocked[0])
 		weapon_drawn = true
-		weapon_dandpatta = false
+		weapon_dandpatta = eq.get("equipped_weapon") == &"dandpatta"
 		blocking = true
 		_parry_until = _now() + 0.25
 	elif event.is_action_released("parry_block"):
@@ -126,11 +126,9 @@ func attack() -> void:
 	publish_stats()
 
 func attack_target(target: CombatComponent) -> void:
-	if can_damage(target):
-		target.receive_attack(self, light_damage, posture_damage)
+	if can_damage(target): target.receive_attack(self, light_damage, posture_damage)
 func receive_attack(attacker: CombatComponent, damage: float, impact: float) -> void:
-	if health <= 0.0 or invulnerable or not is_instance_valid(attacker) or not attacker.can_damage(self):
-		return
+	if health <= 0.0 or invulnerable or not is_instance_valid(attacker) or not attacker.can_damage(self): return
 	if attacker.player_controlled:
 		for n: Node in get_tree().get_nodes_in_group("combatant"):
 			var c: CombatComponent = n.get_node_or_null("CombatComponent") as CombatComponent
@@ -150,14 +148,15 @@ func receive_attack(attacker: CombatComponent, damage: float, impact: float) -> 
 		damage *= 0.25
 		impact *= 0.4
 	health = maxf(health - damage, 0.0)
-	if health < 0.5:
-		health = 0.0
+	if health < 0.5: health = 0.0
 	posture = maxf(posture - impact, 0.0)
 	if posture <= 0.0 and health > 0.0:
 		posture_broken = true
 	if health <= 0.0:
 		get_parent().remove_from_group("combatant")
 		publish_stats()
+		if allegiance == "E" or faction == 1:
+			Events.enemy_defeated.emit(get_parent())
 		defeated.emit()
 		return
 	animation_requested.emit(&"impact")
