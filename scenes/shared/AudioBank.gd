@@ -26,6 +26,9 @@ const SOUNDZA_MAP: Dictionary[String, String] = {
 	"animals/cat_meow": "ui_menu/mouth_pop_click.wav",
 	"animals/cow_moo": "hits_impacts/deep_bonk_hit.wav",
 	"ui/voice_blip": "ui_menu/soft_ui_tap.wav",
+	"combat/fire_ignite": "explosions/fire_burst_explosion.wav",
+	"village/door_open": "doors_switches/wooden_door_creak.wav",
+	"village/pickup_wood": "doors_switches/wood_door_knock.wav",
 }
 
 

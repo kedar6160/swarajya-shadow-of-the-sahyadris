@@ -87,12 +87,15 @@ func interact_near_player() -> bool:
 	_refresh_proximity_prompt()
 	match _near_action:
 		"takedown":
-			if is_instance_valid(_near_guard) and _near_guard.has_method("perform_takedown"):
-				_near_guard.call("perform_takedown"); return true
+			if is_instance_valid(_near_guard) and _near_guard.has_method("perform_takedown"): _near_guard.call("perform_takedown"); return true
+		"portal":
+			var im: Node = get_parent().get_node_or_null("InteriorManager")
+			if im != null and is_instance_valid(_near_guard): return bool(im.call("trigger_portal", _near_guard, _player))
+		"wood":
+			if is_instance_valid(_near_guard) and _near_guard.has_method("collect"): return bool(_near_guard.call("collect", _player))
 		"ironsmith": _complete_ironsmith(); return true
 		"guide":
-			if is_instance_valid(_near_guard) and _near_guard.has_method("interact"):
-				_near_guard.call("interact"); return true
+			if is_instance_valid(_near_guard) and _near_guard.has_method("interact"): _near_guard.call("interact"); return true
 		"ruins": _complete_ruins(); return true
 		"fort": _complete_fort(); return true
 	return false
@@ -104,9 +107,16 @@ func _refresh_proximity_prompt() -> void:
 		for g: Node in get_tree().get_nodes_in_group("guards"):
 			if g.has_method("can_player_takedown") and bool(g.call("can_player_takedown", _player)):
 				_near_action = "takedown"; _near_guard = g; next_prompt = "[E] Silent Takedown"; break
+		var im: Node = get_parent().get_node_or_null("InteriorManager")
+		if _near_action.is_empty() and im != null:
+			var portal: Node = im.call("find_nearby_portal", _player) as Node
+			if is_instance_valid(portal): _near_action = "portal"; _near_guard = portal; next_prompt = String(portal.get("prompt_text"))
+		if _near_action.is_empty():
+			for w: Node in get_tree().get_nodes_in_group("wood_pickup"):
+				if w is Node3D and is_instance_valid(w) and _player.global_position.distance_to((w as Node3D).global_position) <= 2.6:
+					_near_action = "wood"; _near_guard = w; next_prompt = "[E] Pick up Dry Wood"; break
 		if _near_action.is_empty() and is_instance_valid(_lohar) and _player.global_position.distance_to(_lohar.global_position) <= 4.2:
-			_near_action = "ironsmith"
-			next_prompt = "[E] Talk to Lohar - Claim Hunting Knife [5]" if not _completed["ironsmith"] else "Lohar: Hunt down Adilshahi scouts along the trail!"
+			_near_action = "ironsmith"; next_prompt = "[E] Talk to Lohar - Claim Hunting Knife [5]" if not _completed["ironsmith"] else "Lohar: Hunt down Adilshahi scouts along the trail!"
 		elif _near_action.is_empty():
 			var guide: Node3D = get_tree().get_first_node_in_group("guide_npc") as Node3D
 			if is_instance_valid(guide) and _player.global_position.distance_to(guide.global_position) <= 4.2:
@@ -115,18 +125,13 @@ func _refresh_proximity_prompt() -> void:
 			_near_action = "ruins"; next_prompt = "[E] Claim Temple War Axe [3]"
 		elif _near_action.is_empty() and not _completed["fort"] and is_instance_valid(_fort_cache) and _player.global_position.distance_to(_fort_cache.global_position) <= 6.5:
 			_near_action = "fort"; next_prompt = "[E] Claim Fort Scout Bow [4]"
-	if next_prompt != _active_prompt:
-		_active_prompt = next_prompt; Events.context_prompt_changed.emit(_active_prompt)
-
+	if next_prompt != _active_prompt: _active_prompt = next_prompt; Events.context_prompt_changed.emit(_active_prompt)
 func _on_enemy_defeated(actor: Node) -> void:
 	if not is_instance_valid(actor) or _defeated_ids.has(actor.get_instance_id()): return
 	_defeated_ids[actor.get_instance_id()] = true
-	if not _completed["scout_1"]:
-		_completed["scout_1"] = true; _grant_weapon(&"talwar", "Soldier defeated! Claimed Talwar Sword [1]")
-	elif not _completed["scout_2"]:
-		_completed["scout_2"] = true; _grant_weapon(&"dandpatta", "2nd Soldier defeated! Claimed Dandpatta [2]")
+	if not _completed["scout_1"]: _completed["scout_1"] = true; _grant_weapon(&"talwar", "Soldier defeated! Claimed Talwar Sword [1]")
+	elif not _completed["scout_2"]: _completed["scout_2"] = true; _grant_weapon(&"dandpatta", "2nd Soldier defeated! Claimed Dandpatta [2]")
 	_publish_state()
-
 func _complete_ironsmith() -> void:
 	if _completed["ironsmith"]:
 		TalkKitHelper.say_brief(_lohar_talk, "Use [5] or [RMB] for your Hunting Knife. Take swords from soldiers!", "Lohar (Ironsmith)", 3.8)
@@ -147,7 +152,6 @@ func _complete_fort() -> void:
 	_completed["fort"] = true
 	if is_instance_valid(_fort_cache): _fort_cache.visible = false
 	_grant_weapon(&"bow", "Fort Gate reached! Claimed Scout Bow [4]!"); _publish_state()
-
 func _grant_weapon(weapon_id: StringName, banner: String) -> void:
 	if not is_instance_valid(_player): _player = get_tree().get_first_node_in_group("player") as CharacterBody3D
 	if is_instance_valid(_player):
@@ -186,7 +190,6 @@ func _box_mesh(box_size: Vector3, albedo: Color, metal: float, rough: float, glo
 	var mat := StandardMaterial3D.new(); mat.albedo_color = albedo; mat.metallic = metal; mat.roughness = rough
 	if glow != Color.BLACK: mat.emission_enabled = true; mat.emission = glow; mat.emission_energy_multiplier = 0.7
 	bm.material = mat; mi.mesh = bm; return mi
-
 func _add_label(parent: Node3D, text: String, y: float, col: Color) -> void:
 	var lbl := Label3D.new(); lbl.text = text; lbl.position.y = y; lbl.font_size = 26; lbl.modulate = col
 	lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED; lbl.no_depth_test = true; parent.add_child(lbl)

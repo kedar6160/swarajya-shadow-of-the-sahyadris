@@ -1,0 +1,174 @@
+[gd_scene load_steps=16 format=3]
+
+[ext_resource type="Script" path="res://scenes/interiors/InteriorPortal.gd" id="1_portal"]
+[ext_resource type="PackedScene" path="res://assets/characters/animals/cow/base_basic_pbr.fbx" id="2_cow"]
+[ext_resource type="PackedScene" path="res://assets/characters/animals/bull/base_basic_pbr.fbx" id="3_bull"]
+
+[sub_resource type="StandardMaterial3D" id="MatFloor"]
+albedo_color = Color(0.24, 0.19, 0.13, 1)
+roughness = 0.96
+
+[sub_resource type="StandardMaterial3D" id="MatWall"]
+albedo_color = Color(0.48, 0.40, 0.28, 1)
+roughness = 0.93
+
+[sub_resource type="StandardMaterial3D" id="MatWood"]
+albedo_color = Color(0.25, 0.15, 0.08, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="MatHay"]
+albedo_color = Color(0.68, 0.56, 0.24, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="MatWater"]
+albedo_color = Color(0.14, 0.42, 0.56, 1)
+roughness = 0.18
+metallic = 0.2
+
+[sub_resource type="BoxMesh" id="MeshFloor"]
+material = SubResource("MatFloor")
+size = Vector3(10.2, 0.4, 8.2)
+
+[sub_resource type="BoxShape3D" id="ShapeFloor"]
+size = Vector3(10.2, 0.4, 8.2)
+
+[sub_resource type="BoxMesh" id="MeshWallFB"]
+material = SubResource("MatWall")
+size = Vector3(10.2, 3.6, 0.35)
+
+[sub_resource type="BoxShape3D" id="ShapeWallFB"]
+size = Vector3(10.2, 3.6, 0.35)
+
+[sub_resource type="BoxMesh" id="MeshWallLR"]
+material = SubResource("MatWall")
+size = Vector3(0.35, 3.6, 8.2)
+
+[sub_resource type="BoxShape3D" id="ShapeWallLR"]
+size = Vector3(0.35, 3.6, 8.2)
+
+[sub_resource type="BoxMesh" id="MeshBlock"]
+material = SubResource("MatWood")
+size = Vector3(1.0, 1.0, 1.0)
+
+[sub_resource type="BoxShape3D" id="ShapeDoor"]
+size = Vector3(2.0, 2.2, 1.4)
+
+[node name="GothaInterior" type="Node3D"]
+
+[node name="Floor" type="StaticBody3D" parent="."]
+position = Vector3(0, -0.2, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Floor"]
+mesh = SubResource("MeshFloor")
+
+[node name="Col" type="CollisionShape3D" parent="Floor"]
+shape = SubResource("ShapeFloor")
+
+[node name="WallNorth" type="StaticBody3D" parent="."]
+position = Vector3(0, 1.8, -3.9)
+
+[node name="Mesh" type="MeshInstance3D" parent="WallNorth"]
+mesh = SubResource("MeshWallFB")
+
+[node name="Col" type="CollisionShape3D" parent="WallNorth"]
+shape = SubResource("ShapeWallFB")
+
+[node name="WallSouth" type="StaticBody3D" parent="."]
+position = Vector3(0, 1.8, 3.9)
+
+[node name="Mesh" type="MeshInstance3D" parent="WallSouth"]
+mesh = SubResource("MeshWallFB")
+
+[node name="Col" type="CollisionShape3D" parent="WallSouth"]
+shape = SubResource("ShapeWallFB")
+
+[node name="WallWest" type="StaticBody3D" parent="."]
+position = Vector3(-4.9, 1.8, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="WallWest"]
+mesh = SubResource("MeshWallLR")
+
+[node name="Col" type="CollisionShape3D" parent="WallWest"]
+shape = SubResource("ShapeWallLR")
+
+[node name="WallEast" type="StaticBody3D" parent="."]
+position = Vector3(4.9, 1.8, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="WallEast"]
+mesh = SubResource("MeshWallLR")
+
+[node name="Col" type="CollisionShape3D" parent="WallEast"]
+shape = SubResource("ShapeWallLR")
+
+[node name="Ceiling" type="MeshInstance3D" parent="."]
+position = Vector3(0, 3.6, 0)
+scale = Vector3(10.4, 0.25, 8.4)
+mesh = SubResource("MeshBlock")
+
+[node name="StallDivider" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.7, -1.6)
+scale = Vector3(0.18, 1.4, 4.0)
+mesh = SubResource("MeshBlock")
+
+[node name="HayTrough" type="MeshInstance3D" parent="."]
+position = Vector3(-2.4, 0.35, -3.2)
+scale = Vector3(3.4, 0.68, 0.9)
+mesh = SubResource("MeshBlock")
+surface_material_override/0 = SubResource("MatHay")
+
+[node name="WaterTrough" type="StaticBody3D" parent="."]
+position = Vector3(2.4, 0.32, -3.2)
+
+[node name="Wood" type="MeshInstance3D" parent="WaterTrough"]
+scale = Vector3(3.0, 0.62, 0.9)
+mesh = SubResource("MeshBlock")
+
+[node name="Water" type="MeshInstance3D" parent="WaterTrough"]
+position = Vector3(0, 0.32, 0)
+scale = Vector3(2.7, 0.08, 0.68)
+mesh = SubResource("MeshBlock")
+surface_material_override/0 = SubResource("MatWater")
+
+[node name="Col" type="CollisionShape3D" parent="WaterTrough"]
+shape = SubResource("ShapeDoor")
+
+[node name="ShelteredCow" parent="." instance=ExtResource("2_cow")]
+position = Vector3(-2.4, 0.02, -1.1)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="ShelteredBull" parent="." instance=ExtResource("3_bull")]
+position = Vector3(2.4, 0.02, -1.1)
+rotation_degrees = Vector3(0, 180, 0)
+
+[node name="LanternLight" type="OmniLight3D" parent="."]
+position = Vector3(0, 2.75, -0.4)
+light_color = Color(1, 0.76, 0.42, 1)
+light_energy = 2.8
+omni_range = 12.0
+
+[node name="EntrySpawn" type="Marker3D" parent="."]
+position = Vector3(0, 0.1, 2.2)
+
+[node name="ExitPortal" type="Area3D" parent="."]
+position = Vector3(0, 1.0, 3.35)
+script = ExtResource("1_portal")
+room_name = "Gotha Cowshed"
+prompt_text = "[E] Exit Gotha to Tabela"
+return_zone = "Tabela / Gotha"
+is_exit = true
+
+[node name="Col" type="CollisionShape3D" parent="ExitPortal"]
+shape = SubResource("ShapeDoor")
+
+[node name="DoorFrame" type="MeshInstance3D" parent="ExitPortal"]
+position = Vector3(0, 0.2, 0.28)
+scale = Vector3(1.8, 2.2, 0.22)
+mesh = SubResource("MeshBlock")
+
+[node name="DoorHint" type="Label3D" parent="ExitPortal"]
+position = Vector3(0, 1.25, -0.1)
+billboard = 1
+no_depth_test = true
+modulate = Color(1, 0.88, 0.45, 1)
+text = "[E] Exit to Tabela"
+font_size = 24

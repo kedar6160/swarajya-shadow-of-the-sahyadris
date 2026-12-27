@@ -17,6 +17,7 @@ const WEAPON_LABELS: Dictionary[StringName, String] = {
 @onready var stamina_bar: ProgressBar = $Root/BottomLeft/VBox/StaminaRow/Stamina
 @onready var posture_bar: ProgressBar = $Root/BottomLeft/VBox/PostureRow/Posture
 @onready var weapon_label: Label = $Root/BottomLeft/VBox/WeaponLabel
+@onready var resource_label: Label = $Root/BottomLeft/VBox/ResourceLabel
 @onready var zone_label: Label = $Root/ZoneBadge/ZoneName
 @onready var stealth_label: Label = $Root/StealthAlert
 @onready var controls_bar: PanelContainer = $Root/ControlsBar
@@ -38,6 +39,8 @@ func _ready() -> void:
 	Events.combat_stats_changed.connect(_on_target_stats_changed)
 	Events.region_changed.connect(_on_region_changed)
 	Events.weapon_equipped_changed.connect(_on_weapon_changed)
+	Events.wood_count_changed.connect(_on_wood_changed)
+	Events.mashal_state_changed.connect(_on_mashal_changed)
 	_ignore_mouse($Root)
 	_apply_styles()
 	_on_weapon_changed(&"")
@@ -55,6 +58,8 @@ func _apply_styles() -> void:
 	controls_label.add_theme_font_size_override("font_size", 12)
 	weapon_label.add_theme_font_size_override("font_size", 13)
 	weapon_label.add_theme_color_override("font_color", Color(1.0, 0.86, 0.38))
+	resource_label.add_theme_font_size_override("font_size", 12)
+	resource_label.add_theme_color_override("font_color", Color(0.92, 0.88, 0.72))
 	zone_label.add_theme_font_size_override("font_size", 13)
 	zone_label.add_theme_color_override("font_color", Color(0.95, 0.96, 0.92))
 	objective_label.add_theme_font_size_override("font_size", 14)
@@ -85,6 +90,19 @@ func _style_bar(bar: ProgressBar, fill_col: Color) -> void:
 
 func _on_weapon_changed(weapon_id: StringName) -> void:
 	weapon_label.text = "WEAPON: " + WEAPON_LABELS.get(weapon_id, String(weapon_id).capitalize())
+
+
+func _on_wood_changed(count: int) -> void:
+	_on_mashal_changed(false, count)
+
+
+func _on_mashal_changed(lit: bool, count: int) -> void:
+	var pl: Node = get_tree().get_first_node_in_group("player")
+	var ms: Node = pl.get_node_or_null("MashalSystem") if is_instance_valid(pl) else null
+	var has_m: bool = bool(ms.get("has_mashal")) if ms != null else lit
+	var ign: bool = bool(ms.get("is_igniting")) if ms != null else false
+	var st: String = "Lighting..." if ign else ("LIT [F]" if lit else ("Extinguished [F]" if has_m else ("Ready! [F] Light" if count >= 1 else "Collect Wood [E]")))
+	resource_label.text = "WOOD: %d | Mashal: %s" % [count, st]
 
 
 func _on_objective_changed(text: String) -> void:

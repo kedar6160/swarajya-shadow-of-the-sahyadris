@@ -16,6 +16,7 @@
 [ext_resource type="Script" path="res://scenes/stages/DayNightCycle.gd" id="14_daynight"]
 [ext_resource type="Script" path="res://scenes/stages/SpatialAudioSetup.gd" id="15_audio"]
 [ext_resource type="Script" path="res://scenes/stages/Stage1VillageProps.gd" id="16_props"]
+[ext_resource type="Script" path="res://scenes/interiors/InteriorManager.gd" id="17_interiors"]
 
 [sub_resource type="BoxShape3D" id="ZoneFarm"]
 size = Vector3(52, 300, 48)
@@ -166,3 +167,6 @@ script = ExtResource("15_audio")
 
 [node name="VillageProps" type="Node3D" parent="."]
 script = ExtResource("16_props")
+
+[node name="InteriorManager" type="Node3D" parent="."]
+script = ExtResource("17_interiors")

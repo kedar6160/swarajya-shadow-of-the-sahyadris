@@ -1,0 +1,201 @@
+[gd_scene load_steps=16 format=3]
+
+[ext_resource type="Script" path="res://scenes/interiors/InteriorPortal.gd" id="1_portal"]
+
+[sub_resource type="StandardMaterial3D" id="MatStone"]
+albedo_color = Color(0.28, 0.26, 0.24, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="MatWall"]
+albedo_color = Color(0.64, 0.56, 0.44, 1)
+roughness = 0.90
+
+[sub_resource type="StandardMaterial3D" id="MatTeak"]
+albedo_color = Color(0.22, 0.13, 0.07, 1)
+roughness = 0.84
+
+[sub_resource type="StandardMaterial3D" id="MatGadi"]
+albedo_color = Color(0.84, 0.80, 0.72, 1)
+roughness = 0.90
+
+[sub_resource type="StandardMaterial3D" id="MatTakya"]
+albedo_color = Color(0.68, 0.14, 0.14, 1)
+roughness = 0.86
+
+[sub_resource type="StandardMaterial3D" id="MatBrass"]
+albedo_color = Color(0.76, 0.56, 0.20, 1)
+metallic = 0.65
+roughness = 0.38
+
+[sub_resource type="BoxMesh" id="MeshFloor"]
+material = SubResource("MatStone")
+size = Vector3(11.2, 0.4, 9.2)
+
+[sub_resource type="BoxShape3D" id="ShapeFloor"]
+size = Vector3(11.2, 0.4, 9.2)
+
+[sub_resource type="BoxMesh" id="MeshWallFB"]
+material = SubResource("MatWall")
+size = Vector3(11.2, 4.2, 0.4)
+
+[sub_resource type="BoxShape3D" id="ShapeWallFB"]
+size = Vector3(11.2, 4.2, 0.4)
+
+[sub_resource type="BoxMesh" id="MeshWallLR"]
+material = SubResource("MatWall")
+size = Vector3(0.4, 4.2, 9.2)
+
+[sub_resource type="BoxShape3D" id="ShapeWallLR"]
+size = Vector3(0.4, 4.2, 9.2)
+
+[sub_resource type="BoxMesh" id="MeshBlock"]
+material = SubResource("MatTeak")
+size = Vector3(1.0, 1.0, 1.0)
+
+[sub_resource type="BoxShape3D" id="ShapeDoor"]
+size = Vector3(2.0, 2.4, 1.4)
+
+[node name="PatilWadaInterior" type="Node3D"]
+
+[node name="Floor" type="StaticBody3D" parent="."]
+position = Vector3(0, -0.2, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Floor"]
+mesh = SubResource("MeshFloor")
+
+[node name="Col" type="CollisionShape3D" parent="Floor"]
+shape = SubResource("ShapeFloor")
+
+[node name="WallNorth" type="StaticBody3D" parent="."]
+position = Vector3(0, 2.1, -4.4)
+
+[node name="Mesh" type="MeshInstance3D" parent="WallNorth"]
+mesh = SubResource("MeshWallFB")
+
+[node name="Col" type="CollisionShape3D" parent="WallNorth"]
+shape = SubResource("ShapeWallFB")
+
+[node name="WallSouth" type="StaticBody3D" parent="."]
+position = Vector3(0, 2.1, 4.4)
+
+[node name="Mesh" type="MeshInstance3D" parent="WallSouth"]
+mesh = SubResource("MeshWallFB")
+
+[node name="Col" type="CollisionShape3D" parent="WallSouth"]
+shape = SubResource("ShapeWallFB")
+
+[node name="WallWest" type="StaticBody3D" parent="."]
+position = Vector3(-5.4, 2.1, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="WallWest"]
+mesh = SubResource("MeshWallLR")
+
+[node name="Col" type="CollisionShape3D" parent="WallWest"]
+shape = SubResource("ShapeWallLR")
+
+[node name="WallEast" type="StaticBody3D" parent="."]
+position = Vector3(5.4, 2.1, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="WallEast"]
+mesh = SubResource("MeshWallLR")
+
+[node name="Col" type="CollisionShape3D" parent="WallEast"]
+shape = SubResource("ShapeWallLR")
+
+[node name="Ceiling" type="MeshInstance3D" parent="."]
+position = Vector3(0, 4.2, 0)
+scale = Vector3(11.4, 0.3, 9.4)
+mesh = SubResource("MeshBlock")
+
+[node name="PillarNW" type="MeshInstance3D" parent="."]
+position = Vector3(-3.2, 2.0, -2.2)
+scale = Vector3(0.32, 4.0, 0.32)
+mesh = SubResource("MeshBlock")
+
+[node name="PillarNE" type="MeshInstance3D" parent="."]
+position = Vector3(3.2, 2.0, -2.2)
+scale = Vector3(0.32, 4.0, 0.32)
+mesh = SubResource("MeshBlock")
+
+[node name="PillarSW" type="MeshInstance3D" parent="."]
+position = Vector3(-3.2, 2.0, 1.8)
+scale = Vector3(0.32, 4.0, 0.32)
+mesh = SubResource("MeshBlock")
+
+[node name="PillarSE" type="MeshInstance3D" parent="."]
+position = Vector3(3.2, 2.0, 1.8)
+scale = Vector3(0.32, 4.0, 0.32)
+mesh = SubResource("MeshBlock")
+
+[node name="GadiMattress" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.14, -2.8)
+scale = Vector3(3.6, 0.28, 1.8)
+mesh = SubResource("MeshBlock")
+surface_material_override/0 = SubResource("MatGadi")
+
+[node name="BolsterBack" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.44, -3.45)
+scale = Vector3(2.4, 0.35, 0.38)
+mesh = SubResource("MeshBlock")
+surface_material_override/0 = SubResource("MatTakya")
+
+[node name="BolsterLeft" type="MeshInstance3D" parent="."]
+position = Vector3(-1.4, 0.42, -2.8)
+scale = Vector3(0.36, 0.32, 1.2)
+mesh = SubResource("MeshBlock")
+surface_material_override/0 = SubResource("MatTakya")
+
+[node name="LedgerTable" type="StaticBody3D" parent="."]
+position = Vector3(2.4, 0.4, 0.2)
+
+[node name="Mesh" type="MeshInstance3D" parent="LedgerTable"]
+scale = Vector3(1.8, 0.78, 1.0)
+mesh = SubResource("MeshBlock")
+
+[node name="Col" type="CollisionShape3D" parent="LedgerTable"]
+shape = SubResource("ShapeDoor")
+
+[node name="LedgerParchment" type="MeshInstance3D" parent="LedgerTable"]
+position = Vector3(-0.2, 0.41, 0)
+scale = Vector3(0.6, 0.04, 0.45)
+mesh = SubResource("MeshBlock")
+surface_material_override/0 = SubResource("MatGadi")
+
+[node name="HangingLamp" type="MeshInstance3D" parent="."]
+position = Vector3(0, 3.0, -0.8)
+scale = Vector3(0.45, 0.28, 0.45)
+mesh = SubResource("MeshBlock")
+surface_material_override/0 = SubResource("MatBrass")
+
+[node name="WadaLight" type="OmniLight3D" parent="."]
+position = Vector3(0, 2.7, -0.8)
+light_color = Color(1, 0.76, 0.42, 1)
+light_energy = 3.1
+omni_range = 13.0
+
+[node name="EntrySpawn" type="Marker3D" parent="."]
+position = Vector3(0, 0.1, 2.4)
+
+[node name="ExitPortal" type="Area3D" parent="."]
+position = Vector3(0, 1.0, 3.85)
+script = ExtResource("1_portal")
+room_name = "Patil Wada"
+prompt_text = "[E] Exit Patil Wada to Village"
+return_zone = "Village"
+is_exit = true
+
+[node name="Col" type="CollisionShape3D" parent="ExitPortal"]
+shape = SubResource("ShapeDoor")
+
+[node name="DoorFrame" type="MeshInstance3D" parent="ExitPortal"]
+position = Vector3(0, 0.3, 0.32)
+scale = Vector3(1.8, 2.4, 0.22)
+mesh = SubResource("MeshBlock")
+
+[node name="DoorHint" type="Label3D" parent="ExitPortal"]
+position = Vector3(0, 1.35, -0.1)
+billboard = 1
+no_depth_test = true
+modulate = Color(1, 0.88, 0.45, 1)
+text = "[E] Exit to Village"
+font_size = 24
