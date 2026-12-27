@@ -18,6 +18,7 @@ const WEAPON_LABELS: Dictionary[StringName, String] = {
 @onready var posture_bar: ProgressBar = $Root/BottomLeft/VBox/PostureRow/Posture
 @onready var weapon_label: Label = $Root/BottomLeft/VBox/WeaponLabel
 @onready var resource_label: Label = $Root/BottomLeft/VBox/ResourceLabel
+@onready var economy_label: Label = $Root/BottomLeft/VBox/EconomyLabel
 @onready var zone_label: Label = $Root/ZoneBadge/ZoneName
 @onready var stealth_label: Label = $Root/StealthAlert
 @onready var controls_bar: PanelContainer = $Root/ControlsBar
@@ -41,9 +42,12 @@ func _ready() -> void:
 	Events.weapon_equipped_changed.connect(_on_weapon_changed)
 	Events.wood_count_changed.connect(_on_wood_changed)
 	Events.mashal_state_changed.connect(_on_mashal_changed)
+	Events.coins_changed.connect(func(_c: int) -> void: _refresh_economy())
+	Events.patil_trust_changed.connect(func(_t: int) -> void: _refresh_economy())
 	_ignore_mouse($Root)
 	_apply_styles()
 	_on_weapon_changed(&"")
+	_refresh_economy()
 
 
 func _apply_styles() -> void:
@@ -60,6 +64,8 @@ func _apply_styles() -> void:
 	weapon_label.add_theme_color_override("font_color", Color(1.0, 0.86, 0.38))
 	resource_label.add_theme_font_size_override("font_size", 12)
 	resource_label.add_theme_color_override("font_color", Color(0.92, 0.88, 0.72))
+	economy_label.add_theme_font_size_override("font_size", 12)
+	economy_label.add_theme_color_override("font_color", Color(0.62, 0.94, 0.68))
 	zone_label.add_theme_font_size_override("font_size", 13)
 	zone_label.add_theme_color_override("font_color", Color(0.95, 0.96, 0.92))
 	objective_label.add_theme_font_size_override("font_size", 14)
@@ -90,6 +96,10 @@ func _style_bar(bar: ProgressBar, fill_col: Color) -> void:
 
 func _on_weapon_changed(weapon_id: StringName) -> void:
 	weapon_label.text = "WEAPON: " + WEAPON_LABELS.get(weapon_id, String(weapon_id).capitalize())
+
+
+func _refresh_economy() -> void:
+	economy_label.text = "COINS: %d Shivrai | PATIL TRUST: %d/100" % [QuestManager.coins, QuestManager.patil_trust]
 
 
 func _on_wood_changed(count: int) -> void:

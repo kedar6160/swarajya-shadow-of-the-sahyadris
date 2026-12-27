@@ -9,6 +9,7 @@ const StageMapData = preload("res://ui/StageMapData.gd")
 @onready var full_map_canvas: Control = $HBox/MapPanel/Margin/VBox/FullMapCanvas
 
 var _tasks: Array[Dictionary] = []
+var _story_tasks: Array[Dictionary] = []
 var _player: Node3D
 var _heading_rad: float = 0.0
 
@@ -19,6 +20,7 @@ func _ready() -> void:
 	minimap_canvas.draw.connect(_on_draw_minimap)
 	full_map_canvas.draw.connect(_on_draw_full_map)
 	Events.tasks_updated.connect(_on_tasks_updated)
+	Events.story_quest_updated.connect(func(_id: String, q: Array[Dictionary]) -> void: _story_tasks = q; _rebuild_task_list())
 	Events.weapon_unlocked.connect(func(_w: StringName) -> void: _rebuild_task_list())
 
 
@@ -155,6 +157,13 @@ func _draw_active_objective(canvas: Control, half: Vector2, center_w: Vector2, p
 func _rebuild_task_list() -> void:
 	for child: Node in task_list.get_children():
 		child.queue_free()
+	for sq: Dictionary in _story_tasks:
+		var done_q: bool = bool(sq.get("done", false))
+		var sl := Label.new(); sl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		sl.text = "%s %s\n   Reward: %s" % ["[DONE]" if done_q else "[STORY]", String(sq["title"]), String(sq["reward"])]
+		sl.add_theme_font_size_override("font_size", 12)
+		sl.add_theme_color_override("font_color", Color(0.55, 0.90, 0.60) if done_q else Color(0.65, 0.90, 1.0))
+		task_list.add_child(sl)
 	var active_found: bool = false
 	for t: Dictionary in _tasks:
 		var done: bool = bool(t.get("done", false))

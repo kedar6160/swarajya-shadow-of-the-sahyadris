@@ -7,7 +7,7 @@ const STEPS: Array[Dictionary] = [
 	{"pos": Vector3(3.0, 0, 3.5), "obj": "Sardar: Grab a blade from the Lohar", "msg": "Sardar: Welcome Ragho! Grab a blade from the Lohar at his forge [E]."},
 	{"pos": Vector3(12.5, 0, 7.0), "obj": "Sardar: Defend the villagers!", "msg": "Sardar: Adilshahi soldiers are harassing the village—defend the villagers!"},
 	{"pos": Vector3(38.0, 0, -14.0), "obj": "Sardar: Meet me at the Temple Ruins to train", "msg": "Sardar: Meet me at the Temple Ruins to train and reclaim the War Axe [3]!"},
-	{"pos": Vector3(395.0, 0, -30.0), "obj": "Sardar: Train here and push toward the Fort Gate!", "msg": "Sardar: Claim the Temple War Axe [3], then infiltrate Fort Gate!"},
+	{"pos": Vector3(345.0, 0, -45.0), "obj": "Sardar: Train here and push toward the Fort Gate!", "msg": "Sardar: Claim the Temple War Axe [3], then infiltrate Fort Gate!"},
 ]
 
 @export var npc_id: String = "FM_INF_R4_01"
@@ -101,7 +101,8 @@ func _on_weapon_unlocked(weapon_id: StringName) -> void:
 	elif weapon_id == &"axe" and current_step < 3: set_step(3); call_deferred("_announce_current", true)
 
 
-func _on_enemy_defeated(_actor: Node) -> void:
+func _on_enemy_defeated(actor: Node) -> void:
+	if is_instance_valid(actor) and actor.is_in_group("wildlife"): return
 	if current_step < 2: set_step(2); call_deferred("_announce_current", true)
 
 

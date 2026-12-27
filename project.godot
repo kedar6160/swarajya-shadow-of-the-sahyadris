@@ -22,6 +22,7 @@ config/features=PackedStringArray("4.8", "Forward Plus")
 
 Events="*res://autoload/Events.gd"
 GameManager="*res://autoload/GameManager.gd"
+QuestManager="*res://autoload/QuestManager.gd"
 MCPRuntimeServer="*res://addons/godot_mcp_toolkit/runtime/mcp_runtime_server.gd"
 
 [display]

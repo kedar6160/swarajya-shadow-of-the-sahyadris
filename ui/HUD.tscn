@@ -112,7 +112,7 @@ anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 18.0
-offset_top = -194.0
+offset_top = -216.0
 offset_right = 310.0
 offset_bottom = -48.0
 grow_vertical = 0
@@ -129,6 +129,10 @@ text = "WEAPON: Unarmed (Fists)"
 [node name="ResourceLabel" type="Label" parent="Root/BottomLeft/VBox"]
 layout_mode = 2
 text = "WOOD: 0 | Mashal: None"
+
+[node name="EconomyLabel" type="Label" parent="Root/BottomLeft/VBox"]
+layout_mode = 2
+text = "COINS: 0 Shivrai | PATIL TRUST: 0/100"
 
 [node name="HealthRow" type="HBoxContainer" parent="Root/BottomLeft/VBox"]
 layout_mode = 2

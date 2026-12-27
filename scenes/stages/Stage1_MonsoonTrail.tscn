@@ -17,6 +17,9 @@
 [ext_resource type="Script" path="res://scenes/stages/SpatialAudioSetup.gd" id="15_audio"]
 [ext_resource type="Script" path="res://scenes/stages/Stage1VillageProps.gd" id="16_props"]
 [ext_resource type="Script" path="res://scenes/interiors/InteriorManager.gd" id="17_interiors"]
+[ext_resource type="Script" path="res://scenes/quests/FarmQuest.gd" id="18_farmq"]
+[ext_resource type="Script" path="res://scenes/quests/HuntingQuest.gd" id="19_huntq"]
+[ext_resource type="Script" path="res://scenes/quests/VillageJobs.gd" id="20_jobs"]
 
 [sub_resource type="BoxShape3D" id="ZoneFarm"]
 size = Vector3(52, 300, 48)
@@ -170,3 +173,14 @@ script = ExtResource("16_props")
 
 [node name="InteriorManager" type="Node3D" parent="."]
 script = ExtResource("17_interiors")
+
+[node name="Quests" type="Node3D" parent="."]
+
+[node name="FarmQuest" type="Node3D" parent="Quests"]
+script = ExtResource("18_farmq")
+
+[node name="HuntingQuest" type="Node3D" parent="Quests"]
+script = ExtResource("19_huntq")
+
+[node name="VillageJobs" type="Node3D" parent="Quests"]
+script = ExtResource("20_jobs")

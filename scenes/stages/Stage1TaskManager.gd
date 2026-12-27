@@ -93,6 +93,8 @@ func interact_near_player() -> bool:
 			if im != null and is_instance_valid(_near_guard): return bool(im.call("trigger_portal", _near_guard, _player))
 		"wood":
 			if is_instance_valid(_near_guard) and _near_guard.has_method("collect"): return bool(_near_guard.call("collect", _player))
+		"quest":
+			if is_instance_valid(_near_guard) and _near_guard.has_method("try_interact"): return bool(_near_guard.call("try_interact", _player))
 		"ironsmith": _complete_ironsmith(); return true
 		"guide":
 			if is_instance_valid(_near_guard) and _near_guard.has_method("interact"): _near_guard.call("interact"); return true
@@ -116,8 +118,12 @@ func _refresh_proximity_prompt() -> void:
 				if w is Node3D and is_instance_valid(w) and _player.global_position.distance_to((w as Node3D).global_position) <= 2.6:
 					_near_action = "wood"; _near_guard = w; next_prompt = "[E] Pick up Dry Wood"; break
 		if _near_action.is_empty() and is_instance_valid(_lohar) and _player.global_position.distance_to(_lohar.global_position) <= 4.2:
-			_near_action = "ironsmith"; next_prompt = "[E] Talk to Lohar - Claim Hunting Knife [5]" if not _completed["ironsmith"] else "Lohar: Hunt down Adilshahi scouts along the trail!"
-		elif _near_action.is_empty():
+			_near_action = "ironsmith"; next_prompt = "[E] Lohar Forge (3 Wood or 30 Coins -> Knife)" if not _completed["ironsmith"] else "Lohar: Hunt Adilshahi scouts along the trail!"
+		if _near_action.is_empty():
+			for qp: Node in get_tree().get_nodes_in_group("quest_provider"):
+				var qp_msg: String = String(qp.call("get_nearby_prompt", _player))
+				if not qp_msg.is_empty(): _near_action = "quest"; _near_guard = qp; next_prompt = qp_msg; break
+		if _near_action.is_empty():
 			var guide: Node3D = get_tree().get_first_node_in_group("guide_npc") as Node3D
 			if is_instance_valid(guide) and _player.global_position.distance_to(guide.global_position) <= 4.2:
 				_near_action = "guide"; _near_guard = guide; next_prompt = "[E] Speak to Guru Sardar"
@@ -127,7 +133,7 @@ func _refresh_proximity_prompt() -> void:
 			_near_action = "fort"; next_prompt = "[E] Claim Fort Scout Bow [4]"
 	if next_prompt != _active_prompt: _active_prompt = next_prompt; Events.context_prompt_changed.emit(_active_prompt)
 func _on_enemy_defeated(actor: Node) -> void:
-	if not is_instance_valid(actor) or _defeated_ids.has(actor.get_instance_id()): return
+	if not is_instance_valid(actor) or actor.is_in_group("wildlife") or _defeated_ids.has(actor.get_instance_id()): return
 	_defeated_ids[actor.get_instance_id()] = true
 	if not _completed["scout_1"]: _completed["scout_1"] = true; _grant_weapon(&"talwar", "Soldier defeated! Claimed Talwar Sword [1]")
 	elif not _completed["scout_2"]: _completed["scout_2"] = true; _grant_weapon(&"dandpatta", "2nd Soldier defeated! Claimed Dandpatta [2]")
@@ -136,21 +142,23 @@ func _complete_ironsmith() -> void:
 	if _completed["ironsmith"]:
 		TalkKitHelper.say_brief(_lohar_talk, "Use [5] or [RMB] for your Hunting Knife. Take swords from soldiers!", "Lohar (Ironsmith)", 3.8)
 		Events.context_prompt_changed.emit("Lohar: Use [5] or [RMB] for Knife. Take swords from soldiers!"); return
-	_completed["ironsmith"] = true
-	TalkKitHelper.say_brief(_lohar_talk, "Here is a sharp Sahyadri Hunting Knife [5 / RMB], Ragho. Defend the village!", "Lohar (Ironsmith)", 4.4)
-	_grant_weapon(&"knife", "Lohar forged your Knife [5 / RMB]! Defeat soldiers for swords.")
+	var paid: String = QuestManager.try_lohar_exchange(_player)
+	if paid.is_empty():
+		var w: int = int(_player.get_node("MashalSystem").get("wood_count")) if is_instance_valid(_player) and _player.has_node("MashalSystem") else 0
+		TalkKitHelper.say_brief(_lohar_talk, "Bring 3 Dry Wood (%d/3) OR 30 Shivrai Coins (%d/30) from Farm/Market/Gotha tasks!" % [w, QuestManager.coins], "Lohar (Ironsmith)", 4.4)
+		Events.context_prompt_changed.emit("Lohar needs 3 Dry Wood (%d/3) or 30 Coins (%d/30)" % [w, QuestManager.coins]); return
+	_completed["ironsmith"] = true; QuestManager.complete_quest("lohar_knife")
+	TalkKitHelper.say_brief(_lohar_talk, "Here is a sharp Hunting Knife [5 / RMB] (%s traded). Defend the village!" % paid, "Lohar (Ironsmith)", 4.4)
+	_grant_weapon(&"knife", "Lohar forged your Knife [5 / RMB]! Meet Guru Sardar to train.")
 	_publish_state()
 
 func _complete_ruins() -> void:
 	if _completed["ruins"]: return
-	_completed["ruins"] = true
-	if is_instance_valid(_ruin_cache): _ruin_cache.visible = false
+	_completed["ruins"] = true; if is_instance_valid(_ruin_cache): _ruin_cache.visible = false
 	_grant_weapon(&"axe", "Claimed Temple War Axe [3] at Old Temple Ruin!"); _publish_state()
-
 func _complete_fort() -> void:
 	if _completed["fort"]: return
-	_completed["fort"] = true
-	if is_instance_valid(_fort_cache): _fort_cache.visible = false
+	_completed["fort"] = true; if is_instance_valid(_fort_cache): _fort_cache.visible = false
 	_grant_weapon(&"bow", "Fort Gate reached! Claimed Scout Bow [4]!"); _publish_state()
 func _grant_weapon(weapon_id: StringName, banner: String) -> void:
 	if not is_instance_valid(_player): _player = get_tree().get_first_node_in_group("player") as CharacterBody3D
@@ -158,33 +166,27 @@ func _grant_weapon(weapon_id: StringName, banner: String) -> void:
 		var eq: Node = _player.get_node_or_null("EquipmentComponent")
 		if eq != null: eq.call("unlock_weapon", weapon_id, true)
 	Events.context_prompt_changed.emit(banner)
-
 func get_tasks() -> Array[Dictionary]:
-	var enemy_pos: Vector3 = _nearest_enemy_pos()
+	var ep: Vector3 = _nearest_enemy_pos()
 	return [
 		{"id": "ironsmith", "title": "Visit Lohar (Ironsmith) in Village", "reward": "Hunting Knife [5 / RMB]", "section": "Lohar Ironsmith Forge", "done": _completed["ironsmith"], "world_pos": _lohar.global_position if is_instance_valid(_lohar) else Vector3(51, 0, 794)},
-		{"id": "scout_1", "title": "Defeat 1st Adilshahi Soldier", "reward": "Talwar Sword [1]", "section": "Sahyadri Base Village", "done": _completed["scout_1"], "world_pos": enemy_pos},
-		{"id": "scout_2", "title": "Defeat 2nd Adilshahi Soldier", "reward": "Dandpatta [2]", "section": "Sahyadri Base Village", "done": _completed["scout_2"], "world_pos": enemy_pos},
-		{"id": "ruins", "title": "Search Old Temple Ruin Cache", "reward": "War Axe [3]", "section": "Old Temple Ruin", "done": _completed["ruins"], "world_pos": _ruin_cache.global_position if is_instance_valid(_ruin_cache) else Vector3(500, 0, 750)},
-		{"id": "fort", "title": "Reach Fort Gate Armory", "reward": "Scout Bow [4]", "section": "Fort Gate", "done": _completed["fort"], "world_pos": _fort_cache.global_position if is_instance_valid(_fort_cache) else Vector3(640, 0, 576)},
+		{"id": "scout_1", "title": "Defeat 1st Adilshahi Soldier", "reward": "Talwar Sword [1]", "section": "Sahyadri Base Village", "done": _completed["scout_1"], "world_pos": ep},
+		{"id": "scout_2", "title": "Defeat 2nd Adilshahi Soldier", "reward": "Dandpatta [2]", "section": "Sahyadri Base Village", "done": _completed["scout_2"], "world_pos": ep},
+		{"id": "ruins", "title": "Search Old Temple Ruin Cache", "reward": "War Axe [3]", "section": "Old Temple Ruin", "done": _completed["ruins"], "world_pos": _ruin_cache.global_position if is_instance_valid(_ruin_cache) else Vector3(435, 0, 742)},
+		{"id": "fort", "title": "Reach Fort Gate Armory", "reward": "Scout Bow [4]", "section": "Fort Gate", "done": _completed["fort"], "world_pos": _fort_cache.global_position if is_instance_valid(_fort_cache) else Vector3(565, 0, 578)},
 	]
-
 func _publish_state() -> void:
-	var tasks: Array[Dictionary] = get_tasks()
-	Events.tasks_updated.emit(tasks)
+	var tasks: Array[Dictionary] = get_tasks(); Events.tasks_updated.emit(tasks)
 	var next_obj: String = "All Stage 1 Tasks Complete! Press [Tab] for Tactical Map"
 	for t: Dictionary in tasks:
-		if not bool(t["done"]):
-			next_obj = "Task: %s (Reward: %s)" % [String(t["title"]), String(t["reward"])]; break
+		if not bool(t["done"]): next_obj = "Task: %s (Reward: %s)" % [String(t["title"]), String(t["reward"])]; break
 	Events.objective_changed.emit(next_obj)
-
 func _nearest_enemy_pos() -> Vector3:
 	for node: Node in get_tree().get_nodes_in_group("team_E"):
 		if node is Node3D and is_instance_valid(node) and not _defeated_ids.has(node.get_instance_id()):
 			var comp: Node = node.get_node_or_null("CombatComponent")
 			if comp != null and float(comp.get("health")) > 0.0: return (node as Node3D).global_position
 	return Vector3(94.0, 0.0, 830.0)
-
 func _box_mesh(box_size: Vector3, albedo: Color, metal: float, rough: float, glow: Color = Color.BLACK) -> MeshInstance3D:
 	var mi := MeshInstance3D.new(); var bm := BoxMesh.new(); bm.size = box_size
 	var mat := StandardMaterial3D.new(); mat.albedo_color = albedo; mat.metallic = metal; mat.roughness = rough

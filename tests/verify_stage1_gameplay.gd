@@ -83,9 +83,12 @@ func _run() -> void:
 	_check(lohar != null, "Lohar (Ironsmith) must exist in Village Forge")
 	player.global_position = lohar.global_position + Vector3(0.0, 0.0, 1.8)
 	await physics_frame
-	await _tap_action("interact_takedown", true)
-	await _tap_action("interact_takedown", false)
-	_check(bool(equip.call("is_unlocked", &"knife")) and equip.get("equipped_weapon") == &"knife", "Speaking to Lohar [E] must unlock Knife")
+	await _tap_action("interact_takedown", true); await _tap_action("interact_takedown", false)
+	_check(not bool(equip.call("is_unlocked", &"knife")), "Lohar must require 3 Wood or 30 Coins before forging")
+	var qm: Node = root.get_node("QuestManager")
+	qm.call("add_coins", 30)
+	await _tap_action("interact_takedown", true); await _tap_action("interact_takedown", false)
+	_check(bool(equip.call("is_unlocked", &"knife")) and equip.get("equipped_weapon") == &"knife" and int(qm.get("coins")) == 0, "Trading 30 Coins to Lohar [E] must unlock Knife")
 	_check(weapon_lbl.text.contains("Knife"), "HUD WeaponLabel must show Knife after unlock: " + weapon_lbl.text)
 	await _tap_action("parry_block", true)
 	_check(bool(combat.get("blocking")), "RMB must block once Knife is unlocked")
@@ -178,21 +181,10 @@ func _run() -> void:
 	quit(0)
 
 func _check(cond: bool, msg: String) -> void:
-	if not cond:
-		push_error("FAIL: " + msg)
-		quit(1)
-		assert(false, msg)
-
+	if not cond: push_error("FAIL: " + msg); quit(1); assert(false, msg)
 func _assert_mouse_ignored(node: Node) -> void:
-	if node is Control:
-		_check((node as Control).mouse_filter == Control.MOUSE_FILTER_IGNORE, "HUD node blocks mouse: " + node.name)
-	for child: Node in node.get_children():
-		_assert_mouse_ignored(child)
-
+	if node is Control: _check((node as Control).mouse_filter == Control.MOUSE_FILTER_IGNORE, "HUD node blocks mouse: " + node.name)
+	for child: Node in node.get_children(): _assert_mouse_ignored(child)
 func _tap_action(action: StringName, pressed: bool) -> void:
-	var ev := InputEventAction.new()
-	ev.action = action
-	ev.pressed = pressed
-	Input.parse_input_event(ev)
-	await process_frame
-	await physics_frame
+	var ev := InputEventAction.new(); ev.action = action; ev.pressed = pressed; Input.parse_input_event(ev)
+	await process_frame; await physics_frame
