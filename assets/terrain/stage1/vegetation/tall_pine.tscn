@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/terrain/stage1/vegetation/tall_pine.res" id="1_ba17u"]
+
+[node name="tall_pine" type="MeshInstance3D" unique_id=855721400]
+mesh = ExtResource("1_ba17u")

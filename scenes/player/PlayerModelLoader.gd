@@ -9,6 +9,7 @@ const AutoSkinBinder = preload("res://scenes/shared/AutoSkinBinder.gd")
 @export var model_y_rotation_degrees: float = 0.0
 @export var model_tint: Color = Color.WHITE
 @export var warn_missing_skeleton: bool = false
+var animation_states: Array[StringName] = []
 
 var model_instance: Node3D
 var animation_player: AnimationPlayer
@@ -54,7 +55,7 @@ func load_for_stage(stage_id: StringName) -> AnimationPlayer:
 		animation_player.name = "AnimationPlayer"
 		model_instance.add_child(animation_player)
 	if is_instance_valid(animation_player) and is_instance_valid(skeleton):
-		HumanoidAnimBinder.bind_shared(animation_player, skeleton)
+		HumanoidAnimBinder.bind_shared(animation_player, skeleton, animation_states)
 	_apply_material_polish(model_instance, model_tint)
 	return animation_player
 

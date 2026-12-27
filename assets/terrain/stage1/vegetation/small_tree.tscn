@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/terrain/stage1/vegetation/small_tree.res" id="1_tllwe"]
+
+[node name="small_tree" type="MeshInstance3D" unique_id=399420528]
+mesh = ExtResource("1_tllwe")

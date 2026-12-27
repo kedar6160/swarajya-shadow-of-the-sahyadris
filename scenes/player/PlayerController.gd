@@ -33,6 +33,7 @@ var _target_camera_pitch: float = deg_to_rad(-12.0)
 var _cursor_released: bool = false
 
 func _ready() -> void:
+	floor_max_angle = deg_to_rad(45.0)
 	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
 	var model_animation_player: AnimationPlayer = model_root.load_for_stage(GameManager.current_stage)
 	animation_driver.bind_model(model_root.model_instance, model_animation_player)

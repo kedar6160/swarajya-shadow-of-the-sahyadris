@@ -9,8 +9,10 @@ extends CanvasLayer
 @onready var controls_bar: PanelContainer = $Root/ControlsBar
 @onready var controls_label: Label = $Root/ControlsBar/ControlsLabel
 @onready var target_status_label: Label = $Root/TargetStatus
+@onready var region_label: Label = $Root/RegionTitle
 
 var _alerted_guards: Dictionary[Node, bool] = {}
+var _region_tween: Tween
 
 
 func _ready() -> void:
@@ -21,6 +23,7 @@ func _ready() -> void:
 	Events.posture_changed.connect(_on_posture_changed)
 	Events.stealth_alert_changed.connect(_on_stealth_alert_changed)
 	Events.combat_stats_changed.connect(_on_target_stats_changed)
+	Events.region_changed.connect(_on_region_changed)
 	_ignore_mouse($Root)
 	var bar_style := StyleBoxFlat.new()
 	bar_style.bg_color = Color(0.05, 0.07, 0.09, 0.72)
@@ -39,6 +42,16 @@ func _on_objective_changed(text: String) -> void:
 func _on_prompt_changed(text: String) -> void:
 	prompt_label.text = text
 	prompt_label.visible = not text.is_empty()
+
+
+func _on_region_changed(text: String) -> void:
+	if is_instance_valid(_region_tween):
+		_region_tween.kill()
+	region_label.text = text
+	region_label.modulate.a = 1.0
+	_region_tween = create_tween()
+	_region_tween.tween_interval(2.5)
+	_region_tween.tween_property(region_label, "modulate:a", 0.0, 0.8)
 
 
 func _on_health_changed(current: float, maximum: float) -> void:

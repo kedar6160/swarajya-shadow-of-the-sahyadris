@@ -20,9 +20,18 @@ func _run() -> void:
 	var equip: Node = player.get_node("EquipmentComponent")
 	var anim: Node = player.get_node("AnimationTree")
 
-	# 1. Verify HUD does not block mouse events
+	# 1. Verify Terrain3D setup & HUD mouse pass-through
+	var terrain: Node = s1.get_node_or_null("Terrain3D")
+	_check(terrain != null and str(terrain.get("data_directory")) == "res://assets/terrain/stage1" and int(terrain.get("collision_mode")) == 3, "Terrain3D node & collision invalid")
+	var t_assets: Resource = ResourceLoader.load(str((terrain.get("assets") as Resource).resource_path), "", ResourceLoader.CACHE_MODE_IGNORE) as Resource
+	var tex_list: Array = t_assets.get("texture_list") as Array
+	_check(tex_list.size() == 5 and str((tex_list[0] as Resource).get("name")) == "muddy_ground" and str((tex_list[1] as Resource).get("name")) == "mossy_rock", "Terrain3DAssets slots invalid")
+	var t_data: Object = terrain.get("data") as Object
+	var ground_height: float = t_data.call("get_height", player.global_position)
+	_check(int(t_data.call("get_region_count")) > 0 and is_finite(ground_height), "Terrain3D has no terrain at the player spawn")
+	_check(player.global_position.y >= ground_height - 0.05 and player.global_position.y <= ground_height + 1.2, "Player must spawn above the Terrain3D surface")
 	_assert_mouse_ignored(hud.get_node("Root"))
-	print("PASS 1: HUD mouse_filter ignores all mouse input")
+	print("PASS 1: Terrain3D setup, collision & HUD mouse_filter verified")
 
 	# 2. Verify mouse motion orbits camera (GTA mouse look)
 	var yaw_before: float = cam_pivot.rotation.y

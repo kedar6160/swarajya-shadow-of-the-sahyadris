@@ -1,17 +1,107 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene format=3 uid="uid://blgprqcxjkd0e"]
 
-[ext_resource type="Script" path="res://scenes/stages/StageBase.gd" id="1_stage"]
-[ext_resource type="Script" path="res://scenes/stages/Stage1CombatSetup.gd" id="2_combat_setup"]
-[ext_resource type="Script" path="res://scenes/stages/Stage1Dressing.gd" id="3_dressing"]
+[ext_resource type="Script" uid="uid://hr8bvl1yhw3n" path="res://scenes/stages/StageBase.gd" id="1_stage"]
+[ext_resource type="Script" uid="uid://pymje4qhpo65" path="res://scenes/stages/Stage1CombatSetup.gd" id="2_combat_setup"]
+[ext_resource type="Script" uid="uid://mt3jinplx66a" path="res://scenes/stages/Stage1Dressing.gd" id="3_dressing"]
+[ext_resource type="Terrain3DMaterial" uid="uid://ciw16wh5071uo" path="res://assets/terrain/stage1/material.tres" id="4_tmat"]
+[ext_resource type="Terrain3DAssets" uid="uid://xr83xaoq3xrv" path="res://assets/terrain/stage1/assets.tres" id="5_tassets"]
+[ext_resource type="Script" path="res://scenes/stages/StageZoneManager.gd" id="6_zones"]
+[ext_resource type="Script" path="res://scenes/stages/Stage1VillageBuilder.gd" id="7_village"]
+[ext_resource type="Script" path="res://scenes/stages/Stage1Forest.gd" id="8_forest"]
+[ext_resource type="Script" path="res://scenes/stages/Stage1Water.gd" id="9_water"]
 
-[node name="Stage1_MonsoonTrail" type="Node3D"]
+[sub_resource type="BoxShape3D" id="ZoneVillage"]
+size = Vector3(100, 300, 160)
+
+[sub_resource type="BoxShape3D" id="ZoneForest"]
+size = Vector3(256, 300, 320)
+
+[sub_resource type="BoxShape3D" id="ZonePlateau"]
+size = Vector3(190, 300, 320)
+
+[sub_resource type="BoxShape3D" id="ZoneFort"]
+size = Vector3(200, 300, 300)
+
+[sub_resource type="BoxShape3D" id="ZoneKill"]
+size = Vector3(4096, 20, 4096)
+
+[node name="Stage1_MonsoonTrail" type="Node3D" unique_id=346405660]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 64, 0, 800)
 script = ExtResource("1_stage")
-stage_id = &"stage1"
-objective_text = "Find Stray Cattle / Talk to Village Patil"
+objective_text = "Explore the village and forest trail"
 stage_tone = Color(0.24, 0.38, 0.31, 1)
 
-[node name="CombatSetup" type="Node3D" parent="."]
+[node name="Terrain3D" type="Terrain3D" parent="." unique_id=227830271]
+data_directory = "res://assets/terrain/stage1"
+material = ExtResource("4_tmat")
+assets = ExtResource("5_tassets")
+collision_mode = 3
+displacement_sharpness = 0.5
+top_level = true
+metadata/_edit_lock_ = true
+
+[node name="CombatSetup" type="Node3D" parent="." unique_id=135104354]
 script = ExtResource("2_combat_setup")
 
-[node name="Dressing" type="Node3D" parent="."]
+[node name="Dressing" type="Node3D" parent="." unique_id=622469276]
 script = ExtResource("3_dressing")
+
+[node name="Anchors" type="Node3D" parent="."]
+
+[node name="PlayerSpawn" type="Marker3D" parent="Anchors"]
+position = Vector3(0, 0, 8)
+
+[node name="VillageCenter" type="Marker3D" parent="Anchors"]
+
+[node name="FortGate" type="Marker3D" parent="Anchors"]
+position = Vector3(576, 0, -224)
+
+[node name="RuinsAnchor" type="Marker3D" parent="Anchors"]
+position = Vector3(436, 0, -50)
+
+[node name="Zones" type="Node3D" parent="."]
+script = ExtResource("6_zones")
+
+[node name="Zone_Village" type="Area3D" parent="Zones"]
+position = Vector3(0, 30, 0)
+collision_layer = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Zones/Zone_Village"]
+shape = SubResource("ZoneVillage")
+
+[node name="Zone_ForestTrail" type="Area3D" parent="Zones"]
+position = Vector3(178, 30, -32)
+collision_layer = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Zones/Zone_ForestTrail"]
+shape = SubResource("ZoneForest")
+
+[node name="Zone_Plateau" type="Area3D" parent="Zones"]
+position = Vector3(401, 30, -32)
+collision_layer = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Zones/Zone_Plateau"]
+shape = SubResource("ZonePlateau")
+
+[node name="Zone_Fort" type="Area3D" parent="Zones"]
+position = Vector3(596, 30, -150)
+collision_layer = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Zones/Zone_Fort"]
+shape = SubResource("ZoneFort")
+
+[node name="CliffKillZone" type="Area3D" parent="Zones"]
+position = Vector3(0, -512, 0)
+collision_layer = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Zones/CliffKillZone"]
+shape = SubResource("ZoneKill")
+
+[node name="VillageBuilder" type="Node3D" parent="."]
+script = ExtResource("7_village")
+
+[node name="Forest" type="Node3D" parent="."]
+script = ExtResource("8_forest")
+
+[node name="Water" type="Node3D" parent="."]
+script = ExtResource("9_water")

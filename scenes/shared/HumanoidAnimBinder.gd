@@ -38,7 +38,7 @@ static func state_names() -> Array[StringName]:
 		names.append(state)
 	return names
 
-static func bind_shared(player: AnimationPlayer, skeleton: Skeleton3D) -> PackedStringArray:
+static func bind_shared(player: AnimationPlayer, skeleton: Skeleton3D, requested_states: Array[StringName] = []) -> PackedStringArray:
 	var bound: PackedStringArray = []
 	if not is_instance_valid(player) or not is_instance_valid(skeleton):
 		return bound
@@ -49,6 +49,8 @@ static func bind_shared(player: AnimationPlayer, skeleton: Skeleton3D) -> Packed
 	var skeleton_path: NodePath = animation_root.get_path_to(skeleton)
 	var library := AnimationLibrary.new()
 	for state: StringName in CLIP_FILES:
+		if not requested_states.is_empty() and not requested_states.has(state):
+			continue
 		var clip: Animation = _load_remapped_clip(str(CLIP_FILES[state]), state, skeleton_path, skeleton)
 		if clip == null:
 			continue
