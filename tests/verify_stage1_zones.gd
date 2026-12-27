@@ -32,9 +32,11 @@ func _run() -> void:
 		if child.get_script() != null and child.get_script().resource_path.ends_with("Stage1MapBoundary.gd"):
 			child.set_physics_process(false)
 	var regions: Array[Dictionary] = [
-		{"position": Vector3(242, 19, 768), "title": "Dense Forest", "zone": &"Zone_DenseForest"},
-		{"position": Vector3(465, 20, 768), "title": "Temple Ruins — Training", "zone": &"Zone_TempleTraining"},
-		{"position": Vector3(640, 110, 576), "title": "Fort", "zone": &"Zone_Fort"},
+		{"position": Vector3(50, 1, 862), "title": "Ragho's Farm & Farmhouse", "zone": &""},
+		{"position": Vector3(20, 1, 832), "title": "Tabela / Gotha", "zone": &""},
+		{"position": Vector3(208, 19, 774), "title": "Dense Forest", "zone": &"Zone_DenseForest"},
+		{"position": Vector3(396, 17, 756), "title": "Temple Ruins — Training", "zone": &"Zone_TempleTraining"},
+		{"position": Vector3(565, 110, 578), "title": "Fort", "zone": &"Zone_Fort"},
 	]
 	for region: Dictionary in regions:
 		player.global_position = region["position"] as Vector3
@@ -44,10 +46,12 @@ func _run() -> void:
 		if title.text != String(region["title"]) or zone_badge.text != "ZONE: " + String(region["title"]):
 			_fail("Region did not announce cleanly: %s / %s" % [title.text, zone_badge.text])
 			return
-		var loaded: Array = streamer.call("get_loaded_zones") as Array
-		if not loaded.has(region["zone"]):
-			_fail("ZoneStreamer failed to stream zone: " + String(region["zone"]))
-			return
+		var z_id: StringName = region["zone"] as StringName
+		if z_id != &"":
+			var loaded: Array = streamer.call("get_loaded_zones") as Array
+			if not loaded.has(z_id):
+				_fail("ZoneStreamer failed to stream zone: " + String(z_id))
+				return
 	if (streamer.call("get_loaded_zones") as Array).has(&"Zone_Village"):
 		_fail("ZoneStreamer failed to unload distant Zone_Village at Fort")
 		return

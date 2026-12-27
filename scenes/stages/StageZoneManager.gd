@@ -1,6 +1,8 @@
 extends Node3D
 
 const REGION_NAMES: Dictionary[StringName, String] = {
+	&"Zone_Farm": "Ragho's Farm & Farmhouse",
+	&"Zone_Tabela": "Tabela / Gotha",
 	&"Zone_Village": "Village",
 	&"Zone_DenseForest": "Dense Forest",
 	&"Zone_TempleTraining": "Temple Ruins — Training",

@@ -1,6 +1,6 @@
 extends Node3D
 
-const TREE_COUNTS: Array[int] = [22, 6, 24]
+const TREE_COUNTS: Array[int] = [28, 8, 28]
 const TREE_NAMES: Array[String] = ["Small Tree", "Medium Tree", "Tall Pine"]
 
 
@@ -33,10 +33,10 @@ func _add_instances(mesh: Mesh, count: int, data: Object, random: RandomNumberGe
 	for attempt: int in range(count * 8):
 		if transforms.size() == count:
 			break
-		var x: float = random.randf_range(145.0, 355.0)
-		var z: float = random.randf_range(690.0, 885.0)
-		var path_z: float = 850.0 - (x - 200.0) * 0.5
-		if absf(z - path_z) < 12.0:
+		var x: float = random.randf_range(115.0, 315.0)
+		var z: float = random.randf_range(685.0, 875.0)
+		var path_z: float = 796.0 - (x - 88.0) * 0.16
+		if absf(z - path_z) < 11.0:
 			continue
 		var height: float = data.call("get_height", Vector3(x, 0, z))
 		var next_height: float = data.call("get_height", Vector3(x + 1.0, 0, z))

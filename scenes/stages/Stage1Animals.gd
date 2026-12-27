@@ -5,14 +5,21 @@ const ANIMALS: Array[Dictionary] = [
 	{"species": AnimalScript.Species.DOG, "pos": Vector3(-17.5, 0, 2.5), "radius": 4.2, "speed": 1.45},
 	{"species": AnimalScript.Species.DOG, "pos": Vector3(-6.5, 0, 17.0), "radius": 4.0, "speed": 1.40},
 	{"species": AnimalScript.Species.CAT, "pos": Vector3(6.5, 0, 9.2), "radius": 2.6, "speed": 0.90},
-	{"species": AnimalScript.Species.COW, "pos": Vector3(12.0, 0, 21.5), "radius": 3.0, "speed": 0.55},
-	{"species": AnimalScript.Species.BULL, "pos": Vector3(22.0, 0, 21.0), "radius": 2.8, "speed": 0.50},
+	{"species": AnimalScript.Species.COW, "pos": Vector3(-34.0, 0, 34.8), "radius": 2.4, "speed": 0.55},
+	{"species": AnimalScript.Species.BULL, "pos": Vector3(-42.0, 0, 34.0), "radius": 2.4, "speed": 0.50},
 ]
 const WILDLIFE: Array[Dictionary] = [
-	{"species": AnimalScript.Species.HORSE, "pos": Vector3(-11.5, 0, -15.5), "radius": 0.0, "speed": 0.0, "yaw": -35.0},
+	{"species": AnimalScript.Species.HORSE, "pos": Vector3(-34.5, 0, 24.5), "radius": 1.8, "speed": 0.85, "yaw": 20.0},
 	{"species": AnimalScript.Species.PEACOCK, "pos": Vector3(31.0, 0, -8.0), "radius": 2.2, "speed": 0.65, "yaw": -90.0},
-	{"species": AnimalScript.Species.BOAR, "pos": Vector3(172.0, 0, 10.0), "radius": 6.0, "speed": 1.35},
-	{"species": AnimalScript.Species.FOX, "pos": Vector3(195.0, 0, -24.0), "radius": 7.5, "speed": 1.65},
+	{"species": AnimalScript.Species.BOAR, "pos": Vector3(132.0, 0, 10.0), "radius": 6.0, "speed": 1.35},
+	{"species": AnimalScript.Species.FOX, "pos": Vector3(156.0, 0, -24.0), "radius": 7.5, "speed": 1.65},
+]
+const FARM_FAUNA: Array[Dictionary] = [
+	{"species": AnimalScript.Species.CHICKEN_BROWN, "pos": Vector3(-16.0, 0, 58.0), "radius": 3.0, "speed": 0.85},
+	{"species": AnimalScript.Species.CHICKEN_WHITE, "pos": Vector3(-12.5, 0, 62.5), "radius": 3.0, "speed": 0.90},
+	{"species": AnimalScript.Species.PIG, "pos": Vector3(-28.0, 0, 56.0), "radius": 3.4, "speed": 0.80},
+	{"species": AnimalScript.Species.PEACOCK_ANIMATED, "pos": Vector3(346.0, 0, -52.0), "radius": 2.5, "speed": 0.65},
+	{"species": AnimalScript.Species.KOMODO, "pos": Vector3(168.0, 0, -18.0), "radius": 5.0, "speed": 1.15},
 ]
 
 
@@ -25,6 +32,10 @@ func _ready() -> void:
 	get_parent().add_child.call_deferred(wildlife)
 	for cfg: Dictionary in WILDLIFE:
 		_spawn_animal(wildlife, cfg, data)
+	var farm_fauna := Node3D.new(); farm_fauna.name = "FarmFauna"
+	get_parent().add_child.call_deferred(farm_fauna)
+	for cfg: Dictionary in FARM_FAUNA:
+		_spawn_animal(farm_fauna, cfg, data)
 
 
 func _spawn_animal(parent_node: Node3D, cfg: Dictionary, data: Object) -> void:

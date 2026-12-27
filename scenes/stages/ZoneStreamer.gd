@@ -2,10 +2,10 @@ class_name ZoneStreamer
 extends Node3D
 
 const ZONES: Array[Dictionary] = [
-	{"id": &"Zone_Village", "anchor": "VillageCenter", "scene": "res://scenes/stages/zones/VillageZone.tscn", "load_r": 120.0, "unload_r": 170.0},
-	{"id": &"Zone_DenseForest", "anchor": "DenseForestAnchor", "scene": "res://scenes/stages/zones/DenseForestZone.tscn", "load_r": 160.0, "unload_r": 215.0},
-	{"id": &"Zone_TempleTraining", "anchor": "TempleTrainingAnchor", "scene": "res://scenes/stages/zones/TempleTrainingZone.tscn", "load_r": 160.0, "unload_r": 215.0},
-	{"id": &"Zone_Fort", "anchor": "FortGate", "scene": "res://scenes/stages/zones/FortZone.tscn", "load_r": 160.0, "unload_r": 215.0},
+	{"id": &"Zone_Village", "anchor": "VillageCenter", "scene": "res://scenes/stages/zones/VillageZone.tscn", "load_r": 135.0, "unload_r": 190.0},
+	{"id": &"Zone_DenseForest", "anchor": "DenseForestAnchor", "scene": "res://scenes/stages/zones/DenseForestZone.tscn", "load_r": 135.0, "unload_r": 190.0},
+	{"id": &"Zone_TempleTraining", "anchor": "TempleTrainingAnchor", "scene": "res://scenes/stages/zones/TempleTrainingZone.tscn", "load_r": 145.0, "unload_r": 200.0},
+	{"id": &"Zone_Fort", "anchor": "FortGate", "scene": "res://scenes/stages/zones/FortZone.tscn", "load_r": 155.0, "unload_r": 215.0},
 ]
 
 var _entries: Array[Dictionary] = []

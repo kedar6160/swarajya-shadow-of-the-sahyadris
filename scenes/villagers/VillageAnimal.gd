@@ -2,24 +2,34 @@ class_name VillageAnimal
 extends CharacterBody3D
 
 const AudioBank = preload("res://scenes/shared/AudioBank.gd")
-enum Species { DOG, CAT, COW, BULL, HORSE, BOAR, FOX, PEACOCK }
+enum Species { DOG, CAT, COW, BULL, HORSE, BOAR, FOX, PEACOCK, CHICKEN_BROWN, CHICKEN_WHITE, PIG, HORSE_STANDING, PEACOCK_ANIMATED, KOMODO }
 
 const MODEL_PATHS: Dictionary[int, String] = {
 	Species.COW: "res://assets/characters/animals/cow/base_basic_pbr.fbx",
 	Species.BULL: "res://assets/characters/animals/bull/base_basic_pbr.fbx",
-	Species.HORSE: "res://assets/characters/animals/horse/npcArabianHorse.fbx",
+	Species.HORSE: "res://assets/characters/animals/horse_standing/horse_standing.fbx",
+	Species.HORSE_STANDING: "res://assets/characters/animals/horse_standing/horse_standing.fbx",
 	Species.BOAR: "res://assets/characters/animals/boar/npcBoar.fbx",
 	Species.FOX: "res://assets/characters/animals/fox/npcFox.glb",
 	Species.PEACOCK: "res://assets/characters/animals/peacock/M_Merak_HM.fbx",
+	Species.PEACOCK_ANIMATED: "res://assets/characters/animals/peacock_animated/peacock_animated.glb",
+	Species.CHICKEN_BROWN: "res://assets/characters/animals/chicken_brown/chicken.fbx",
+	Species.CHICKEN_WHITE: "res://assets/characters/animals/chicken_white/chicken_white.fbx",
+	Species.PIG: "res://assets/characters/animals/pig/pig.glb",
+	Species.KOMODO: "res://assets/characters/animals/komodo_dragon/komodo_dragon.glb",
 }
 const MODEL_SCALES: Dictionary[int, float] = {
-	Species.COW: 1.0, Species.BULL: 1.15, Species.HORSE: 0.82,
-	Species.BOAR: 0.68, Species.FOX: 0.50, Species.PEACOCK: 0.14,
+	Species.COW: 1.0, Species.BULL: 1.15, Species.HORSE: 0.92, Species.HORSE_STANDING: 0.92,
+	Species.BOAR: 0.68, Species.FOX: 0.50, Species.PEACOCK: 0.14, Species.PEACOCK_ANIMATED: 1.25,
+	Species.CHICKEN_BROWN: 0.015, Species.CHICKEN_WHITE: 46.0, Species.PIG: 0.88, Species.KOMODO: 0.65,
 }
+const MODEL_YAW: Dictionary[int, float] = {Species.HORSE: 90.0, Species.HORSE_STANDING: 90.0}
 const NAMES: Dictionary[int, String] = {
 	Species.DOG: "Village Dog", Species.CAT: "Village Cat", Species.COW: "Village Cow",
-	Species.BULL: "Village Bull", Species.HORSE: "Maratha Horse",
+	Species.BULL: "Village Bull", Species.HORSE: "Maratha Horse", Species.HORSE_STANDING: "Tabela Horse",
 	Species.BOAR: "Wild Boar", Species.FOX: "Sahyadri Fox", Species.PEACOCK: "Peacock",
+	Species.PEACOCK_ANIMATED: "Peacock", Species.CHICKEN_BROWN: "Farm Hen",
+	Species.CHICKEN_WHITE: "White Hen", Species.PIG: "Village Pig", Species.KOMODO: "Sahyadri Monitor",
 }
 
 @export var species: Species = Species.DOG
@@ -46,7 +56,7 @@ var _call_timer: float = 0.0
 func _ready() -> void:
 	_origin = global_position
 	_target = _origin + Vector3(randf_range(-1.5, 1.5), 0.0, randf_range(-1.5, 1.5))
-	collision_layer = 2; collision_mask = 1
+	collision_layer = 2; collision_mask = 1; add_to_group("animals")
 	display_name = String(NAMES.get(species, "Animal"))
 	_add_collider()
 	if not _try_load_external(): _build_placeholder()
@@ -72,10 +82,11 @@ func _try_load_external() -> bool:
 	if _model_anchor == null: return false
 	var s: float = float(MODEL_SCALES.get(species, 1.0))
 	_base_scale = Vector3(s, s, s); _model_anchor.scale = _base_scale
+	_model_anchor.rotation_degrees.y = float(MODEL_YAW.get(species, 0.0))
 	add_child(_model_anchor)
 	_polish_materials(_model_anchor)
 	_ext_player = _model_anchor.find_child("AnimationPlayer", true, false) as AnimationPlayer
-	if not is_instance_valid(_ext_player) or species == Species.PEACOCK:
+	if not is_instance_valid(_ext_player) or species in [Species.PEACOCK, Species.PEACOCK_ANIMATED, Species.CHICKEN_BROWN, Species.PIG, Species.KOMODO]:
 		_snap_model_to_floor()
 	if not is_instance_valid(_ext_player):
 		for sk: Node in _model_anchor.find_children("*", "Skeleton3D", true, false): sk.queue_free()
@@ -161,7 +172,7 @@ func _animate_legs(swing: float) -> void:
 
 func _play_ext(is_idle: bool) -> void:
 	if not is_instance_valid(_ext_player): return
-	var cands: PackedStringArray = ["idle", "Idle", "Fox|Fox_Stand"] if is_idle else ["walk", "Walk", "Fox|Fox_WalkFast_F", "idle", "Idle"]
+	var cands: PackedStringArray = ["idle", "Idle", "Horse|Horse_Idle", "Fox|Fox_Stand", "Eat", "Take 001", "Object_0"] if is_idle else ["walk", "Walk", "Horse|Horse_Walk", "Fox|Fox_WalkFast_F", "idle", "Idle", "Take 001", "Object_0"]
 	for c: StringName in cands:
 		if _ext_player.has_animation(c):
 			var anim: Animation = _ext_player.get_animation(c)

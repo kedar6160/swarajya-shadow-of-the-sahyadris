@@ -15,18 +15,25 @@
 [ext_resource type="PackedScene" path="res://scenes/npcs/GuideNPC.tscn" id="13_guide"]
 [ext_resource type="Script" path="res://scenes/stages/DayNightCycle.gd" id="14_daynight"]
 [ext_resource type="Script" path="res://scenes/stages/SpatialAudioSetup.gd" id="15_audio"]
+[ext_resource type="Script" path="res://scenes/stages/Stage1VillageProps.gd" id="16_props"]
+
+[sub_resource type="BoxShape3D" id="ZoneFarm"]
+size = Vector3(52, 300, 48)
+
+[sub_resource type="BoxShape3D" id="ZoneTabela"]
+size = Vector3(24, 300, 28)
 
 [sub_resource type="BoxShape3D" id="ZoneVillage"]
-size = Vector3(100, 300, 160)
+size = Vector3(76, 300, 58)
 
 [sub_resource type="BoxShape3D" id="ZoneForest"]
-size = Vector3(256, 300, 320)
+size = Vector3(190, 300, 220)
 
 [sub_resource type="BoxShape3D" id="ZonePlateau"]
-size = Vector3(190, 300, 320)
+size = Vector3(175, 300, 200)
 
 [sub_resource type="BoxShape3D" id="ZoneFort"]
-size = Vector3(200, 300, 300)
+size = Vector3(190, 300, 220)
 
 [sub_resource type="BoxShape3D" id="ZoneKill"]
 size = Vector3(4096, 20, 4096)
@@ -59,44 +66,64 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 8)
 
 [node name="VillageCenter" type="Marker3D" parent="Anchors" unique_id=1707280592]
 
+[node name="FarmAnchor" type="Marker3D" parent="Anchors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, 62)
+
+[node name="TabelaAnchor" type="Marker3D" parent="Anchors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38, 0, 30)
+
 [node name="DenseForestAnchor" type="Marker3D" parent="Anchors" unique_id=1696315701]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 178, 0, -32)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 144, 0, -26)
 
 [node name="TempleTrainingAnchor" type="Marker3D" parent="Anchors" unique_id=1481439152]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 401, 0, -32)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 332, 0, -44)
 
 [node name="FortGate" type="Marker3D" parent="Anchors" unique_id=393984408]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 576, 0, -224)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 501, 0, -222)
 
 [node name="RuinsAnchor" type="Marker3D" parent="Anchors" unique_id=2133890684]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 436, 0, -50)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 371, 0, -58)
 
 [node name="Zones" type="Node3D" parent="." unique_id=572248166]
 script = ExtResource("6_zones")
 
+[node name="Zone_Farm" type="Area3D" parent="Zones"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 30, 62)
+collision_layer = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Zones/Zone_Farm"]
+shape = SubResource("ZoneFarm")
+
+[node name="Zone_Tabela" type="Area3D" parent="Zones"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -44, 30, 32)
+collision_layer = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Zones/Zone_Tabela"]
+shape = SubResource("ZoneTabela")
+
 [node name="Zone_Village" type="Area3D" parent="Zones" unique_id=2062990375]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 30, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 30, -1)
 collision_layer = 0
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Zones/Zone_Village" unique_id=1090797801]
 shape = SubResource("ZoneVillage")
 
 [node name="Zone_DenseForest" type="Area3D" parent="Zones" unique_id=853620372]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 178, 30, -32)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 144, 30, -26)
 collision_layer = 0
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Zones/Zone_DenseForest" unique_id=1330195843]
 shape = SubResource("ZoneForest")
 
 [node name="Zone_TempleTraining" type="Area3D" parent="Zones" unique_id=1206471120]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 401, 30, -32)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 356, 30, -40)
 collision_layer = 0
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Zones/Zone_TempleTraining" unique_id=1231116438]
 shape = SubResource("ZonePlateau")
 
 [node name="Zone_Fort" type="Area3D" parent="Zones" unique_id=49657977]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 596, 30, -150)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 505, 30, -190)
 collision_layer = 0
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Zones/Zone_Fort" unique_id=2138433569]
@@ -136,3 +163,6 @@ day_duration_seconds = 360.0
 
 [node name="SpatialAudio" type="Node3D" parent="." unique_id=1942100302]
 script = ExtResource("15_audio")
+
+[node name="VillageProps" type="Node3D" parent="."]
+script = ExtResource("16_props")

@@ -18,14 +18,14 @@ func _ready() -> void:
 		"sack": Builder.mat(Color(0.58, 0.49, 0.34), 0.94),
 	}
 	Builder.build_wada(self, _data, self, Vector3(-20, 0, -16), _mats)
-	Builder.build_hut(self, _data, self, "Cottage1", Vector3(-24, 0, 0), Vector2(7, 6), _mats, 90.0)
-	Builder.build_hut(self, _data, self, "Cottage2", Vector3(-24, 0, 16), Vector2(7, 6), _mats, 90.0)
-	Builder.build_hut(self, _data, self, "Cottage3", Vector3(12, 0, -20), Vector2(7, 6), _mats, 0.0)
-	Builder.build_hut(self, _data, self, "Cottage4", Vector3(26, 0, -20), Vector2(7, 6), _mats, 0.0)
-	Builder.build_hut(self, _data, self, "Cottage5", Vector3(-12, 0, 20), Vector2(6.5, 5.5), _mats, 180.0)
-	Builder.build_hut(self, _data, self, "Cottage6", Vector3(27, 0, 4), Vector2(6.5, 5.5), _mats, -90.0)
+	Builder.build_hut(self, _data, self, "Cottage1", Vector3(-26, 0, 2), Vector2(8.5, 7.2), _mats, 90.0)
+	Builder.build_hut(self, _data, self, "Cottage2", Vector3(-26, 0, 17), Vector2(8.5, 7.2), _mats, 90.0)
+	Builder.build_hut(self, _data, self, "Cottage3", Vector3(12, 0, -21), Vector2(8.5, 7.2), _mats, 0.0)
+	Builder.build_hut(self, _data, self, "Cottage4", Vector3(27, 0, -21), Vector2(8.5, 7.2), _mats, 0.0)
+	Builder.build_hut(self, _data, self, "Cottage5", Vector3(-11, 0, 20), Vector2(8.0, 6.8), _mats, 180.0)
+	Builder.build_hut(self, _data, self, "Cottage6", Vector3(28, 0, 3), Vector2(8.0, 6.8), _mats, -90.0)
 	Builder.build_well(self, _data, self, Vector3(-4, 0, -13), _mats)
-	Builder.build_bullock_cart(self, _data, self, Vector3(17, 0, 20), _mats, -35.0)
+	Builder.build_bullock_cart(self, _data, self, Vector3(14, 0, 21), _mats, -35.0)
 	_fences()
 	_ruin()
 	_fort_gate()
@@ -46,11 +46,11 @@ func _ruin() -> void:
 	var marker: Marker3D = get_parent().get_node("Anchors/RuinsAnchor") as Marker3D
 	var ruin: Node3D = Builder.grounded(self, _data, self, "OldTempleRuin", to_local(marker.global_position))
 	if ruin == null: return
-	Builder.box(ruin, Vector3(9, 0.8, 7), Vector3(0, 0.4, 0), _mats["stone"])
-	for x: float in [-3.0, 3.0]:
-		for z: float in [-2.0, 2.0]:
-			var h: float = 2.5 if x == z else 3.5
-			Builder.box(ruin, Vector3(0.65, h, 0.65), Vector3(x, 0.8 + h * 0.5, z), _mats["stone"])
+	Builder.box(ruin, Vector3(11.5, 1.0, 9.0), Vector3(0, 0.5, 0), _mats["stone"])
+	for x: float in [-3.8, 3.8]:
+		for z: float in [-2.6, 2.6]:
+			var h: float = 3.2 if x == z else 4.4
+			Builder.box(ruin, Vector3(0.85, h, 0.85), Vector3(x, 1.0 + h * 0.5, z), _mats["stone"])
 
 
 func _fort_gate() -> void:
@@ -58,5 +58,5 @@ func _fort_gate() -> void:
 	var gate: Node3D = Builder.grounded(self, _data, self, "FortBoundary", to_local(marker.global_position))
 	if gate == null: return
 	for side: int in [-1, 1]:
-		Builder.box(gate, Vector3(12, 6, 1.5), Vector3(side * 9.0, 3, 0), _mats["stone"])
-		Builder.box(gate, Vector3(2, 7, 2), Vector3(side * 3.5, 3.5, 0), _mats["stone"])
+		Builder.box(gate, Vector3(15.0, 7.5, 2.2), Vector3(side * 11.0, 3.75, 0), _mats["stone"])
+		Builder.box(gate, Vector3(2.8, 9.0, 2.8), Vector3(side * 4.4, 4.5, 0), _mats["stone"])
