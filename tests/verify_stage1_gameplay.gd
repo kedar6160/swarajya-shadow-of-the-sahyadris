@@ -8,7 +8,7 @@ func _run() -> void:
 	_check(s1_packed != null, "Stage1 failed to load")
 	var s1: Node = s1_packed.instantiate()
 	root.add_child(s1)
-	for _i: int in range(6):
+	for _i: int in range(12):
 		await process_frame
 		await physics_frame
 
@@ -56,7 +56,18 @@ func _run() -> void:
 	await _tap_action("toggle_map_tasks", false)
 	_check(not bool(tactical.call("is_overlay_open")), "Tab/M must close TacticalOverlay")
 	_check((tm.call("get_tasks") as Array).size() == 5, "Stage1 must publish 5 tasks")
-	print("PASS 2: Mouse camera look, CompassHUD & Tab Map/Tasks overlay verified")
+	var v_zone: Node = s1.get_node_or_null("ZoneStreamer/Zone_Village_Content")
+	_check(v_zone != null and v_zone.get_node_or_null("LoharForgeShop/EmberLight") != null and v_zone.get_node_or_null("BhajiwaliStall/Table") != null, "VillageZone Lohar & Bhajiwali shops missing")
+	_check(s1.get_node("Animals").get_child_count() == 5, "Expected 5 village animals (2 dogs, 1 cat, 2 cows)")
+	var guide: Node3D = get_first_node_in_group("guide_npc") as Node3D
+	_check(guide != null and guide.is_in_group("team_F") and String(guide.get("npc_id")) == "FM_INF_R4_01", "GuideNPC FM_INF_R4_01 missing")
+	var obj_lbl: Label = hud.get_node("Root/ObjectiveBar/Objective") as Label
+	_check(obj_lbl.text.contains("Sardar") or obj_lbl.text.contains("Lohar"), "Guide directive must appear in ObjectiveBar")
+	player.global_position = guide.global_position + Vector3(0.0, 0.0, 1.8)
+	await physics_frame
+	await _tap_action("interact_takedown", true); await _tap_action("interact_takedown", false)
+	_check(hud.get_node("Root/PromptBar/Prompt").text.contains("Sardar"), "Pressing [E] near GuideNPC must show order in PromptBar")
+	print("PASS 2: Mouse camera look, CompassHUD, Tab Map, Shops, Animals & GuideNPC verified")
 
 	# 3. Verify unarmed start, locked weapons, and Lohar Ironsmith knife unlock
 	var weapon_lbl: Label = hud.get_node("Root/BottomLeft/VBox/WeaponLabel") as Label
@@ -147,7 +158,8 @@ func _run() -> void:
 		player.global_position = (an as Node3D).global_position + Vector3(0.0, 0.0, 1.2)
 		await create_timer(0.48).timeout
 		await _tap_action("attack_light", true); await _tap_action("attack_light", false)
-		_check(is_equal_approx(float(an.get_node("CombatComponent").get("health")), ally_hp0) and int(an.get("state")) != 3, "team_F ally must take 0 friendly damage")
+		var st_val: Variant = an.get("state")
+		_check(is_equal_approx(float(an.get_node("CombatComponent").get("health")), ally_hp0) and (st_val == null or int(st_val) != 3), "team_F ally must take 0 friendly damage")
 	var target_guard: Node3D = get_first_node_in_group("guards") as Node3D
 	_check(target_guard.is_in_group("team_E") and float(target_guard.get("patrol_speed")) <= 1.6, "Enemy guard must be team_E")
 	var status_lbl: Label = hud.get_node("Root/TargetStatus") as Label
@@ -157,7 +169,7 @@ func _run() -> void:
 		cam_pivot.rotation.y = 0.0; player.set("_target_camera_yaw", 0.0)
 		await _tap_action("attack_light", true); await _tap_action("attack_light", false)
 		await create_timer(0.48).timeout
-	_check(int(target_guard.get("state")) == 3 and float(target_guard.get("CombatComponent").get("health") if false else target_guard.get_node("CombatComponent").get("health")) <= 0.0, "Enemy team_E guard must drop to 0 HP and die")
+	_check(int(target_guard.get("state")) == 3 and float(target_guard.get_node("CombatComponent").get("health")) <= 0.0, "Enemy team_E guard must drop to 0 HP and die")
 	_check(bool(equip.call("is_unlocked", &"talwar")) and equip.get("equipped_weapon") == &"talwar", "Defeating soldier must unlock Talwar [1]")
 	_check(not status_lbl.text.contains("@CharacterBody3D@") and status_lbl.text.contains("DEFEATED"), "HUD TargetStatus must show character title cleanly: " + status_lbl.text)
 	print("PASS 5: NPCDatabase, friendly-fire block, 0-HP kill, Talwar unlock & HUD title verified")

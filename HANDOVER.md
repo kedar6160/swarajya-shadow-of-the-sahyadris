@@ -138,4 +138,31 @@
     - `scratch/verify_fixes.gd`: all 11 scenes loaded and ran frames with zero `Skeleton3D` warnings.
     - Vulkan 1.3.260 Forward+ capture (`scratch/verify_render_ui.gd` -> `RENDER_UI_OK`): inspected `hud_compass_minimap.png`, `hud_tab_tactical_map.png`, and `lohar_knife_unlocked.png` confirming over-the-shoulder PoP framing, relaxed villager/soldier arms & looking/walking animations, high-contrast HUD bars/badges, clean `[Tab]` map labels, and Knife unlock.
 - **Unverified interactively:** Live manual keyboard/mouse walk-through of timed `> 2.0s` soldier-to-villager harassment cycles and `Zone_TempleTraining` / `Zone_Fort` unlock caches in the running app.
-- **Next action:** Launch Stage 1 (`F5`) to playtest the Village-to-Fort route, enemy villager harassment, over-the-shoulder camera, and Sprint 2 goals.
+- **Next action:** Superseded by Sprint 2 milestone below.
+
+## Sprint 2: Stage 1 Sahyadri village huts, shops, animals & Guru Sardar GuideNPC
+
+- **Task and acceptance criteria:**
+  1. Upgrade village architecture around the main dirt lane (`VillageZone.tscn`, `VillageBuilder.gd`, `Stage1VillageBuilder.gd`): Patil's Wada (deep stone plinth, veranda wooden pillars, courtyard), 6 mud-and-thatch huts (`Cottage1..6`) with pitched thatch roofs & doorways, wooden fences, `VillageWell`, and `BullockCart`—all snapped to Terrain3D with `StaticBody3D` colliders.
+  2. Build 2 distinct shops in `VillageZone.tscn`: `LoharForgeShop` (stone hearth, glowing ember `OmniLight3D`, anvil, weapon rack paired with `Ironsmith_Lohar` `[E]` Hunting Knife task) and `BhajiwaliStall` (bamboo canopy, table, colored produce baskets & terracotta pot with stationary `Bhajiwali (Vendor)` villager in `Stage1Dressing.gd`).
+  3. Add lightweight `VillageAnimal.gd` actors (`res://assets/characters/animals/` drop-in folder + `.gitkeep` with articulated animated placeholders) spawned via `Stage1Animals.gd`: 2 dogs near huts, 1 cat near stalls, and 2 cows/bulls grazing near fence & bullock cart.
+  4. Add friendly `GuideNPC.tscn` / `GuideNPC.gd` (`FM_INF_R4_01`, rigged `FM_INF_R3_V1`) greeting Ragho, walking/waiting along key waypoints, publishing directives to `ObjectiveBar`/`PromptBar`, and repeating/advancing guidance steps on `[E]`.
+  5. Keep all `.gd` scripts strictly typed and `< 200` lines; validate headlessly, render check Vulkan Forward+, update `HANDOVER.md`, commit, and push.
+- **Branch and base commit:** `main`, `8c3a377`.
+- **Changed & added files in commit scope:**
+  - Village Builders & Shops: `scenes/stages/VillageBuilder.gd` (`78` lines), `scenes/stages/Stage1VillageBuilder.gd` (`52` lines), `scenes/stages/zones/VillageZone.tscn`, `scenes/stages/Stage1Dressing.gd` (`53` lines), `scenes/stages/Stage1CombatSetup.gd` (`35` lines), `scenes/stages/Stage1TaskManager.gd` (`166` lines), `ui/StageMapData.gd` (`37` lines).
+  - Animals: `assets/characters/animals/.gitkeep`, `scenes/villagers/VillageAnimal.gd` (`108` lines), `scenes/stages/Stage1Animals.gd` (`23` lines).
+  - Guide NPC: `scenes/npcs/GuideNPC.tscn`, `scenes/npcs/GuideNPC.gd` (`104` lines), `scenes/stages/Stage1_MonsoonTrail.tscn`.
+  - Tests & Handover: `tests/verify_stage1_terrain_placement.gd` (`131` lines), `tests/verify_stage1_gameplay.gd` (`186` lines), `HANDOVER.md`.
+- **User / editor changes preserved outside commit scope:** `assets/terrain/stage1/terrain3d_*.res` (user-sculpted terrain tiles), `addons/terrain_3d/bin/~libterrain.windows.debug.x86_64.dll`, generated `.uid` sidecars, `Download/`, `autoload/GameManager.gd`, deleted `Tree2.obj*`, `.vscode/settings.json`, `addons/godot_ai/`, `addons/guide/`, `assets/terrain/heightmap3-1024-16bit.png*`, `assets/textures/new_terrain_3d_texture_asset.tres`, `default_bus_layout.tres`, `demo/`, `guide_examples/`.
+- **Verification & exact observed results:**
+  - GDScript line-count audit: all `.gd` files in `autoload/`, `scenes/`, `ui/`, `tests/` strictly `< 200` lines (`192` max in `PlayerController.gd`, `186` in `verify_stage1_gameplay.gd`, `167` in `Stage1VillageGuard.gd`, `166` in `Stage1TaskManager.gd`).
+  - Run after all Sprint 2 gameplay/NPC/animal/shop edits (`exit 0`, prior to the final `VillageBuilder.gd` plinth-depth tweak): `tests/verify_terrain_textures.gd`, `tests/verify_player_fall_safety.gd`, `tests/verify_stage1_guard_detection.gd`, `tests/verify_stage1_vegetation.gd` (`ALL_5_FINAL_PASSED`).
+  - Run after the final `VillageBuilder.gd` retaining-plinth edit (`exit 0`, zero failures):
+    - `tests/verify_stage1_terrain_placement.gd`: `PASS: Stage 1 spawn, characters, landmarks and map boundary` (including `PatilsWada`, `Cottage1..6`, `VillageWell`, `BullockCart`, `OldTempleRuin`, `FortBoundary`).
+    - `tests/verify_stage1_gameplay.gd`: `PASS 1`..`PASS 5` (PoP camera/gravity, CompassHUD, `Tab` overlay, streamed `LoharForgeShop` & `BhajiwaliStall`, `5` village animals, `GuideNPC` `FM_INF_R4_01` `[E]` directive & ObjectiveBar, Lohar Knife unlock, free Shift sprint, harassment flee, Talwar unlock).
+    - `tests/verify_stage1_zones.gd`: `PASS: four region titles, ZoneStreamer threaded load/unload, and cliff kill zone`.
+    - `scratch/verify_fixes.gd`: all 11 scenes loaded and ran frames with zero `Skeleton3D` warnings.
+    - Vulkan 1.3.260 Forward+ capture (`scratch/verify_render_ui.gd` -> `RENDER_SPRINT2_OK`): inspected `sprint2_village_lane.png`, `sprint2_guide_directive.png`, and `sprint2_shops_and_animals.png` confirming deep hillside foundation under sloped huts (`Cottage4`), `PatilsWada`, glowing `LoharForgeShop`, `BhajiwaliStall` & produce, `VillageWell`, `BullockCart`, 2 cows, 2 dogs, cat, and `Guru Sardar` directives.
+- **Known limits / unverified interactively:** Drop-in `.fbx`/`.glb` external animal meshes inside `res://assets/characters/animals/` were not supplied yet (articulated placeholder actors are verified active); interactive long-range `GuideNPC` walk-through from Village to `TempleTrainingAnchor` has not been manually played through live.
+- **Next action:** Launch Stage 1 (`F5`) to explore the upgraded village, talk to Guru Sardar and Lohar, fight the harassing Adilshahi soldiers, and begin Sprint 3.

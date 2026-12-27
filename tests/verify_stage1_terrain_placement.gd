@@ -90,7 +90,7 @@ func _run() -> void:
 		_fail("Expected four female, four male and at least two walking villagers")
 		return
 	var builder: Node = stage.get_node("VillageBuilder")
-	for landmark: String in ["PatilsWada", "Cottage1", "Cottage2", "Cottage3", "Cottage4", "OldTempleRuin", "FortBoundary"]:
+	for landmark: String in ["PatilsWada", "Cottage1", "Cottage2", "Cottage3", "Cottage4", "Cottage5", "Cottage6", "VillageWell", "BullockCart", "OldTempleRuin", "FortBoundary"]:
 		var node: Node3D = builder.get_node_or_null(landmark) as Node3D
 		if node == null or not _near_surface(node, data):
 			_fail("Missing or unsnapped landmark: " + landmark)

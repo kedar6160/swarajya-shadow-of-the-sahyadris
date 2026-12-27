@@ -5,12 +5,14 @@
 [ext_resource type="Script" uid="uid://mt3jinplx66a" path="res://scenes/stages/Stage1Dressing.gd" id="3_dressing"]
 [ext_resource type="Terrain3DMaterial" uid="uid://ciw16wh5071uo" path="res://assets/terrain/stage1/material.tres" id="4_tmat"]
 [ext_resource type="Terrain3DAssets" uid="uid://xr83xaoq3xrv" path="res://assets/terrain/stage1/assets.tres" id="5_tassets"]
-[ext_resource type="Script" path="res://scenes/stages/StageZoneManager.gd" id="6_zones"]
-[ext_resource type="Script" path="res://scenes/stages/Stage1VillageBuilder.gd" id="7_village"]
-[ext_resource type="Script" path="res://scenes/stages/Stage1Forest.gd" id="8_forest"]
-[ext_resource type="Script" path="res://scenes/stages/Stage1Water.gd" id="9_water"]
-[ext_resource type="Script" path="res://scenes/stages/Stage1TaskManager.gd" id="10_tasks"]
-[ext_resource type="Script" path="res://scenes/stages/ZoneStreamer.gd" id="11_streamer"]
+[ext_resource type="Script" uid="uid://b8nybjr3ioumh" path="res://scenes/stages/StageZoneManager.gd" id="6_zones"]
+[ext_resource type="Script" uid="uid://bv1rp2kquxs28" path="res://scenes/stages/Stage1VillageBuilder.gd" id="7_village"]
+[ext_resource type="Script" uid="uid://bs8lnttmw0tm1" path="res://scenes/stages/Stage1Forest.gd" id="8_forest"]
+[ext_resource type="Script" uid="uid://blxugx38xy5pn" path="res://scenes/stages/Stage1Water.gd" id="9_water"]
+[ext_resource type="Script" uid="uid://chicljwt4wurq" path="res://scenes/stages/Stage1TaskManager.gd" id="10_tasks"]
+[ext_resource type="Script" uid="uid://dtcq27b0frgu7" path="res://scenes/stages/ZoneStreamer.gd" id="11_streamer"]
+[ext_resource type="Script" uid="uid://4otv4whsn0f0" path="res://scenes/stages/Stage1Animals.gd" id="12_animals"]
+[ext_resource type="PackedScene" path="res://scenes/npcs/GuideNPC.tscn" id="13_guide"]
 
 [sub_resource type="BoxShape3D" id="ZoneVillage"]
 size = Vector3(100, 300, 160)
@@ -48,74 +50,79 @@ script = ExtResource("2_combat_setup")
 [node name="Dressing" type="Node3D" parent="." unique_id=622469276]
 script = ExtResource("3_dressing")
 
-[node name="Anchors" type="Node3D" parent="."]
+[node name="Anchors" type="Node3D" parent="." unique_id=590521503]
 
-[node name="PlayerSpawn" type="Marker3D" parent="Anchors"]
-position = Vector3(0, 0, 8)
+[node name="PlayerSpawn" type="Marker3D" parent="Anchors" unique_id=597278265]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 8)
 
-[node name="VillageCenter" type="Marker3D" parent="Anchors"]
+[node name="VillageCenter" type="Marker3D" parent="Anchors" unique_id=1707280592]
 
-[node name="DenseForestAnchor" type="Marker3D" parent="Anchors"]
-position = Vector3(178, 0, -32)
+[node name="DenseForestAnchor" type="Marker3D" parent="Anchors" unique_id=1696315701]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 178, 0, -32)
 
-[node name="TempleTrainingAnchor" type="Marker3D" parent="Anchors"]
-position = Vector3(401, 0, -32)
+[node name="TempleTrainingAnchor" type="Marker3D" parent="Anchors" unique_id=1481439152]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 401, 0, -32)
 
-[node name="FortGate" type="Marker3D" parent="Anchors"]
-position = Vector3(576, 0, -224)
+[node name="FortGate" type="Marker3D" parent="Anchors" unique_id=393984408]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 576, 0, -224)
 
-[node name="RuinsAnchor" type="Marker3D" parent="Anchors"]
-position = Vector3(436, 0, -50)
+[node name="RuinsAnchor" type="Marker3D" parent="Anchors" unique_id=2133890684]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 436, 0, -50)
 
-[node name="Zones" type="Node3D" parent="."]
+[node name="Zones" type="Node3D" parent="." unique_id=572248166]
 script = ExtResource("6_zones")
 
-[node name="Zone_Village" type="Area3D" parent="Zones"]
-position = Vector3(0, 30, 0)
+[node name="Zone_Village" type="Area3D" parent="Zones" unique_id=2062990375]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 30, 0)
 collision_layer = 0
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Zones/Zone_Village"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Zones/Zone_Village" unique_id=1090797801]
 shape = SubResource("ZoneVillage")
 
-[node name="Zone_DenseForest" type="Area3D" parent="Zones"]
-position = Vector3(178, 30, -32)
+[node name="Zone_DenseForest" type="Area3D" parent="Zones" unique_id=853620372]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 178, 30, -32)
 collision_layer = 0
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Zones/Zone_DenseForest"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Zones/Zone_DenseForest" unique_id=1330195843]
 shape = SubResource("ZoneForest")
 
-[node name="Zone_TempleTraining" type="Area3D" parent="Zones"]
-position = Vector3(401, 30, -32)
+[node name="Zone_TempleTraining" type="Area3D" parent="Zones" unique_id=1206471120]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 401, 30, -32)
 collision_layer = 0
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Zones/Zone_TempleTraining"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Zones/Zone_TempleTraining" unique_id=1231116438]
 shape = SubResource("ZonePlateau")
 
-[node name="Zone_Fort" type="Area3D" parent="Zones"]
-position = Vector3(596, 30, -150)
+[node name="Zone_Fort" type="Area3D" parent="Zones" unique_id=49657977]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 596, 30, -150)
 collision_layer = 0
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Zones/Zone_Fort"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Zones/Zone_Fort" unique_id=2138433569]
 shape = SubResource("ZoneFort")
 
-[node name="CliffKillZone" type="Area3D" parent="Zones"]
-position = Vector3(0, -512, 0)
+[node name="CliffKillZone" type="Area3D" parent="Zones" unique_id=2133632145]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -512, 0)
 collision_layer = 0
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Zones/CliffKillZone"]
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Zones/CliffKillZone" unique_id=201740167]
 shape = SubResource("ZoneKill")
 
-[node name="VillageBuilder" type="Node3D" parent="."]
+[node name="VillageBuilder" type="Node3D" parent="." unique_id=567329527]
 script = ExtResource("7_village")
 
-[node name="Forest" type="Node3D" parent="."]
+[node name="Forest" type="Node3D" parent="." unique_id=1842196689]
 script = ExtResource("8_forest")
 
-[node name="Water" type="Node3D" parent="."]
+[node name="Water" type="Node3D" parent="." unique_id=1329516125]
 script = ExtResource("9_water")
 
-[node name="TaskManager" type="Node3D" parent="."]
+[node name="TaskManager" type="Node3D" parent="." unique_id=1966152694]
 script = ExtResource("10_tasks")
 
-[node name="ZoneStreamer" type="Node3D" parent="."]
+[node name="ZoneStreamer" type="Node3D" parent="." unique_id=1790251021]
 script = ExtResource("11_streamer")
+
+[node name="Animals" type="Node3D" parent="." unique_id=774713418]
+script = ExtResource("12_animals")
+
+[node name="GuideNPC" parent="." unique_id=1881103955 instance=ExtResource("13_guide")]

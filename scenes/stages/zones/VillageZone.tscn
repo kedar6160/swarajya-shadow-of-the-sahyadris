@@ -1,64 +1,244 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=26 format=3]
+
+[sub_resource type="StandardMaterial3D" id="MatStone"]
+albedo_color = Color(0.32, 0.31, 0.29, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="MatEmber"]
+albedo_color = Color(0.95, 0.32, 0.08, 1)
+emission_enabled = true
+emission = Color(1, 0.36, 0.06, 1)
+emission_energy_multiplier = 2.2
+
+[sub_resource type="StandardMaterial3D" id="MatIron"]
+albedo_color = Color(0.20, 0.22, 0.25, 1)
+metallic = 0.8
+roughness = 0.42
 
 [sub_resource type="StandardMaterial3D" id="MatWood"]
-albedo_color = Color(0.32, 0.21, 0.12, 1)
+albedo_color = Color(0.30, 0.19, 0.10, 1)
 roughness = 0.88
 
-[sub_resource type="StandardMaterial3D" id="MatCloth"]
-albedo_color = Color(0.72, 0.28, 0.16, 1)
+[sub_resource type="StandardMaterial3D" id="MatBamboo"]
+albedo_color = Color(0.58, 0.48, 0.26, 1)
 roughness = 0.85
 
-[sub_resource type="StandardMaterial3D" id="MatSack"]
-albedo_color = Color(0.58, 0.49, 0.34, 1)
-roughness = 0.92
+[sub_resource type="StandardMaterial3D" id="MatCanopy"]
+albedo_color = Color(0.68, 0.28, 0.14, 1)
+roughness = 0.86
+
+[sub_resource type="StandardMaterial3D" id="MatGreen"]
+albedo_color = Color(0.20, 0.54, 0.18, 1)
+roughness = 0.82
+
+[sub_resource type="StandardMaterial3D" id="MatRed"]
+albedo_color = Color(0.76, 0.16, 0.12, 1)
+roughness = 0.80
+
+[sub_resource type="StandardMaterial3D" id="MatYellow"]
+albedo_color = Color(0.86, 0.68, 0.16, 1)
+roughness = 0.82
+
+[sub_resource type="StandardMaterial3D" id="MatClay"]
+albedo_color = Color(0.62, 0.34, 0.20, 1)
+roughness = 0.86
+
+[sub_resource type="BoxMesh" id="MeshHearth"]
+material = SubResource("MatStone")
+size = Vector3(1.6, 1.0, 1.3)
+
+[sub_resource type="BoxShape3D" id="ShapeHearth"]
+size = Vector3(1.6, 1.0, 1.3)
+
+[sub_resource type="BoxMesh" id="MeshChimney"]
+material = SubResource("MatStone")
+size = Vector3(0.9, 1.3, 0.8)
+
+[sub_resource type="BoxMesh" id="MeshEmberPit"]
+material = SubResource("MatEmber")
+size = Vector3(0.85, 0.18, 0.65)
+
+[sub_resource type="CylinderMesh" id="MeshStump"]
+material = SubResource("MatWood")
+top_radius = 0.32
+bottom_radius = 0.36
+height = 0.55
+
+[sub_resource type="BoxMesh" id="MeshAnvil"]
+material = SubResource("MatIron")
+size = Vector3(0.75, 0.34, 0.36)
+
+[sub_resource type="BoxShape3D" id="ShapeAnvil"]
+size = Vector3(0.8, 0.9, 0.7)
+
+[sub_resource type="BoxMesh" id="MeshRackPost"]
+material = SubResource("MatWood")
+size = Vector3(0.12, 1.4, 0.12)
+
+[sub_resource type="BoxMesh" id="MeshRackBar"]
+material = SubResource("MatWood")
+size = Vector3(1.5, 0.12, 0.14)
+
+[sub_resource type="BoxMesh" id="MeshBlade"]
+material = SubResource("MatIron")
+size = Vector3(0.08, 0.75, 0.16)
+
+[sub_resource type="CylinderMesh" id="MeshBambooPole"]
+material = SubResource("MatBamboo")
+top_radius = 0.06
+bottom_radius = 0.07
+height = 2.4
+
+[sub_resource type="BoxMesh" id="MeshStallCanopy"]
+material = SubResource("MatCanopy")
+size = Vector3(2.8, 0.14, 2.0)
 
 [sub_resource type="BoxMesh" id="MeshTable"]
 material = SubResource("MatWood")
-size = Vector3(2.2, 0.9, 1.1)
+size = Vector3(2.3, 0.85, 1.1)
 
-[sub_resource type="BoxMesh" id="MeshAwning"]
-material = SubResource("MatCloth")
-size = Vector3(2.5, 0.12, 1.5)
+[sub_resource type="BoxShape3D" id="ShapeTable"]
+size = Vector3(2.3, 0.85, 1.1)
 
-[sub_resource type="BoxMesh" id="MeshCrate"]
-material = SubResource("MatSack")
-size = Vector3(0.75, 0.65, 0.75)
+[sub_resource type="CylinderMesh" id="MeshPot"]
+material = SubResource("MatClay")
+top_radius = 0.18
+bottom_radius = 0.24
+height = 0.42
+
+[sub_resource type="CylinderMesh" id="MeshBasketG"]
+material = SubResource("MatGreen")
+top_radius = 0.28
+bottom_radius = 0.20
+height = 0.26
+
+[sub_resource type="CylinderMesh" id="MeshBasketR"]
+material = SubResource("MatRed")
+top_radius = 0.26
+bottom_radius = 0.18
+height = 0.24
+
+[sub_resource type="CylinderMesh" id="MeshBasketY"]
+material = SubResource("MatYellow")
+top_radius = 0.25
+bottom_radius = 0.18
+height = 0.24
 
 [node name="VillageZone" type="Node3D"]
 
-[node name="MarketStallEast" type="Node3D" parent="."]
-position = Vector3(8, 0, 12)
+[node name="LoharForgeShop" type="Node3D" parent="."]
+position = Vector3(-14.6, 0, -7.2)
 
-[node name="Table" type="MeshInstance3D" parent="MarketStallEast"]
-position = Vector3(0, 0.45, 0)
+[node name="ForgeHearth" type="StaticBody3D" parent="LoharForgeShop"]
+position = Vector3(0, 0.5, -0.4)
+
+[node name="Mesh" type="MeshInstance3D" parent="LoharForgeShop/ForgeHearth"]
+mesh = SubResource("MeshHearth")
+
+[node name="Col" type="CollisionShape3D" parent="LoharForgeShop/ForgeHearth"]
+shape = SubResource("ShapeHearth")
+
+[node name="Chimney" type="MeshInstance3D" parent="LoharForgeShop"]
+position = Vector3(0, 1.65, -0.65)
+mesh = SubResource("MeshChimney")
+
+[node name="EmberPit" type="MeshInstance3D" parent="LoharForgeShop"]
+position = Vector3(0, 1.05, -0.25)
+mesh = SubResource("MeshEmberPit")
+
+[node name="EmberLight" type="OmniLight3D" parent="LoharForgeShop"]
+position = Vector3(0, 1.45, 0.1)
+light_color = Color(1, 0.48, 0.14, 1)
+light_energy = 2.4
+omni_range = 7.0
+
+[node name="Anvil" type="StaticBody3D" parent="LoharForgeShop"]
+position = Vector3(1.1, 0.45, 1.1)
+
+[node name="Stump" type="MeshInstance3D" parent="LoharForgeShop/Anvil"]
+position = Vector3(0, -0.17, 0)
+mesh = SubResource("MeshStump")
+
+[node name="Block" type="MeshInstance3D" parent="LoharForgeShop/Anvil"]
+position = Vector3(0, 0.26, 0)
+mesh = SubResource("MeshAnvil")
+
+[node name="Col" type="CollisionShape3D" parent="LoharForgeShop/Anvil"]
+shape = SubResource("ShapeAnvil")
+
+[node name="WeaponRack" type="Node3D" parent="LoharForgeShop"]
+position = Vector3(-1.3, 0, 1.0)
+rotation_degrees = Vector3(0, 35, 0)
+
+[node name="PostL" type="MeshInstance3D" parent="LoharForgeShop/WeaponRack"]
+position = Vector3(-0.65, 0.7, 0)
+mesh = SubResource("MeshRackPost")
+
+[node name="PostR" type="MeshInstance3D" parent="LoharForgeShop/WeaponRack"]
+position = Vector3(0.65, 0.7, 0)
+mesh = SubResource("MeshRackPost")
+
+[node name="Bar" type="MeshInstance3D" parent="LoharForgeShop/WeaponRack"]
+position = Vector3(0, 1.25, 0)
+mesh = SubResource("MeshRackBar")
+
+[node name="Blade1" type="MeshInstance3D" parent="LoharForgeShop/WeaponRack"]
+position = Vector3(-0.35, 0.85, 0.08)
+mesh = SubResource("MeshBlade")
+
+[node name="Blade2" type="MeshInstance3D" parent="LoharForgeShop/WeaponRack"]
+position = Vector3(0.0, 0.85, 0.08)
+mesh = SubResource("MeshBlade")
+
+[node name="Blade3" type="MeshInstance3D" parent="LoharForgeShop/WeaponRack"]
+position = Vector3(0.35, 0.85, 0.08)
+mesh = SubResource("MeshBlade")
+
+[node name="BhajiwaliStall" type="Node3D" parent="."]
+position = Vector3(8.5, 0, 10.5)
+
+[node name="Table" type="StaticBody3D" parent="BhajiwaliStall"]
+position = Vector3(0, 0.425, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="BhajiwaliStall/Table"]
 mesh = SubResource("MeshTable")
 
-[node name="Awning" type="MeshInstance3D" parent="MarketStallEast"]
-position = Vector3(0, 2.25, 0)
-mesh = SubResource("MeshAwning")
+[node name="Col" type="CollisionShape3D" parent="BhajiwaliStall/Table"]
+shape = SubResource("ShapeTable")
 
-[node name="Crate" type="MeshInstance3D" parent="MarketStallEast"]
-position = Vector3(1.5, 0.325, 0.2)
-mesh = SubResource("MeshCrate")
+[node name="PoleNW" type="MeshInstance3D" parent="BhajiwaliStall"]
+position = Vector3(-1.2, 1.2, -0.8)
+mesh = SubResource("MeshBambooPole")
 
-[node name="MarketStallSouth" type="Node3D" parent="."]
-position = Vector3(-10, 0, 14)
+[node name="PoleNE" type="MeshInstance3D" parent="BhajiwaliStall"]
+position = Vector3(1.2, 1.2, -0.8)
+mesh = SubResource("MeshBambooPole")
 
-[node name="Table" type="MeshInstance3D" parent="MarketStallSouth"]
-position = Vector3(0, 0.45, 0)
-mesh = SubResource("MeshTable")
+[node name="PoleSW" type="MeshInstance3D" parent="BhajiwaliStall"]
+position = Vector3(-1.2, 1.1, 0.8)
+mesh = SubResource("MeshBambooPole")
 
-[node name="Awning" type="MeshInstance3D" parent="MarketStallSouth"]
-position = Vector3(0, 2.25, 0)
-mesh = SubResource("MeshAwning")
+[node name="PoleSE" type="MeshInstance3D" parent="BhajiwaliStall"]
+position = Vector3(1.2, 1.1, 0.8)
+mesh = SubResource("MeshBambooPole")
 
-[node name="GrainSupplyNorth" type="Node3D" parent="."]
-position = Vector3(14, 0, -6)
+[node name="Canopy" type="MeshInstance3D" parent="BhajiwaliStall"]
+position = Vector3(0, 2.35, 0)
+rotation_degrees = Vector3(6, 0, 0)
+mesh = SubResource("MeshStallCanopy")
 
-[node name="CrateA" type="MeshInstance3D" parent="GrainSupplyNorth"]
-position = Vector3(0, 0.325, 0)
-mesh = SubResource("MeshCrate")
+[node name="GreensBasket" type="MeshInstance3D" parent="BhajiwaliStall"]
+position = Vector3(-0.65, 0.98, 0.05)
+mesh = SubResource("MeshBasketG")
 
-[node name="CrateB" type="MeshInstance3D" parent="GrainSupplyNorth"]
-position = Vector3(0.85, 0.325, 0.35)
-mesh = SubResource("MeshCrate")
+[node name="ChiliBasket" type="MeshInstance3D" parent="BhajiwaliStall"]
+position = Vector3(0.0, 0.97, -0.1)
+mesh = SubResource("MeshBasketR")
+
+[node name="TurmericBasket" type="MeshInstance3D" parent="BhajiwaliStall"]
+position = Vector3(0.65, 0.97, 0.08)
+mesh = SubResource("MeshBasketY")
+
+[node name="ClayPot" type="MeshInstance3D" parent="BhajiwaliStall"]
+position = Vector3(1.35, 0.21, 0.35)
+mesh = SubResource("MeshPot")

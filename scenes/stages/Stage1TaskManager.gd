@@ -44,10 +44,6 @@ func _spawn_lohar() -> void:
 	npc.add_to_group("ironsmith")
 	_lohar = npc
 	_add_label(npc, "Lohar (Ironsmith)\n[E] Forge", 2.35, Color(1.0, 0.84, 0.45))
-	var anvil: MeshInstance3D = _box_mesh(Vector3(0.85, 0.72, 0.50), Color(0.18, 0.19, 0.21), 0.75, 0.45)
-	anvil.name = "ForgeAnvil"; anvil.position = Vector3(-1.3, 0.36, 0.4); npc.add_child(anvil)
-	var ember: MeshInstance3D = _box_mesh(Vector3(0.7, 0.28, 0.7), Color(0.95, 0.36, 0.08), 0.0, 0.5, Color(0.9, 0.28, 0.05))
-	ember.name = "ForgeEmber"; ember.position = Vector3(-0.2, 0.14, -1.3); npc.add_child(ember)
 
 func _spawn_ruin_cache() -> void:
 	var marker: Marker3D = get_parent().get_node_or_null("Anchors/RuinsAnchor") as Marker3D
@@ -90,6 +86,9 @@ func interact_near_player() -> bool:
 			if is_instance_valid(_near_guard) and _near_guard.has_method("perform_takedown"):
 				_near_guard.call("perform_takedown"); return true
 		"ironsmith": _complete_ironsmith(); return true
+		"guide":
+			if is_instance_valid(_near_guard) and _near_guard.has_method("interact"):
+				_near_guard.call("interact"); return true
 		"ruins": _complete_ruins(); return true
 		"fort": _complete_fort(); return true
 	return false
@@ -104,7 +103,11 @@ func _refresh_proximity_prompt() -> void:
 		if _near_action.is_empty() and is_instance_valid(_lohar) and _player.global_position.distance_to(_lohar.global_position) <= 4.2:
 			_near_action = "ironsmith"
 			next_prompt = "[E] Talk to Lohar - Claim Hunting Knife [5]" if not _completed["ironsmith"] else "Lohar: Hunt down Adilshahi scouts along the trail!"
-		elif _near_action.is_empty() and not _completed["ruins"] and is_instance_valid(_ruin_cache) and _player.global_position.distance_to(_ruin_cache.global_position) <= 5.5:
+		elif _near_action.is_empty():
+			var guide: Node3D = get_tree().get_first_node_in_group("guide_npc") as Node3D
+			if is_instance_valid(guide) and _player.global_position.distance_to(guide.global_position) <= 4.2:
+				_near_action = "guide"; _near_guard = guide; next_prompt = "[E] Speak to Guru Sardar"
+		if _near_action.is_empty() and not _completed["ruins"] and is_instance_valid(_ruin_cache) and _player.global_position.distance_to(_ruin_cache.global_position) <= 5.5:
 			_near_action = "ruins"; next_prompt = "[E] Claim Temple War Axe [3]"
 		elif _near_action.is_empty() and not _completed["fort"] and is_instance_valid(_fort_cache) and _player.global_position.distance_to(_fort_cache.global_position) <= 6.5:
 			_near_action = "fort"; next_prompt = "[E] Claim Fort Scout Bow [4]"

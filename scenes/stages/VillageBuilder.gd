@@ -1,0 +1,86 @@
+class_name VillageBuilder
+extends RefCounted
+
+static func mat(albedo: Color, rough: float = 0.92, metal: float = 0.0, glow: Color = Color.BLACK) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = albedo; m.roughness = rough; m.metallic = metal
+	if glow != Color.BLACK: m.emission_enabled = true; m.emission = glow; m.emission_energy_multiplier = 1.1
+	return m
+
+static func grounded(parent: Node3D, data: Object, ref: Node3D, node_name: String, local_pos: Vector3, yaw_deg: float = 0.0) -> Node3D:
+	var world_pos: Vector3 = ref.to_global(local_pos)
+	var height: float = data.call("get_height", world_pos)
+	if not is_finite(height):
+		push_error("Stage 1 landmark is outside terrain: %s" % node_name)
+		return null
+	var node := Node3D.new(); node.name = node_name; parent.add_child(node)
+	node.global_position = Vector3(world_pos.x, height, world_pos.z)
+	node.rotation_degrees.y = yaw_deg
+	return node
+
+static func box(parent: Node3D, sz: Vector3, pos: Vector3, material: Material, rot_z: float = 0.0, rot_y: float = 0.0) -> void:
+	var body := StaticBody3D.new(); body.position = pos; body.rotation = Vector3(0.0, rot_y, rot_z)
+	var mesh := BoxMesh.new(); mesh.size = sz; mesh.material = material
+	var vi := MeshInstance3D.new(); vi.mesh = mesh; body.add_child(vi)
+	var col := CollisionShape3D.new(); var sh := BoxShape3D.new(); sh.size = sz; col.shape = sh; body.add_child(col)
+	parent.add_child(body)
+
+static func cyl(parent: Node3D, r_top: float, r_bot: float, h: float, pos: Vector3, material: Material, rot_x: float = 0.0, rot_z: float = 0.0) -> void:
+	var body := StaticBody3D.new(); body.position = pos; body.rotation = Vector3(rot_x, 0.0, rot_z)
+	var mesh := CylinderMesh.new(); mesh.top_radius = r_top; mesh.bottom_radius = r_bot; mesh.height = h; mesh.material = material
+	var vi := MeshInstance3D.new(); vi.mesh = mesh; body.add_child(vi)
+	var col := CollisionShape3D.new(); var sh := CylinderShape3D.new(); sh.radius = maxf(r_top, r_bot); sh.height = h; col.shape = sh; body.add_child(col)
+	parent.add_child(body)
+
+static func build_hut(parent: Node3D, data: Object, ref: Node3D, node_name: String, pos: Vector3, sz: Vector2, mats: Dictionary, yaw_deg: float = 0.0) -> void:
+	var hut: Node3D = grounded(parent, data, ref, node_name, pos, yaw_deg)
+	if hut == null: return
+	var w: float = sz.x; var d: float = sz.y
+	box(hut, Vector3(w + 0.4, 3.0, d + 0.4), Vector3(0, -1.15, 0), mats["stone"])
+	box(hut, Vector3(0.32, 2.7, d), Vector3(-w * 0.5, 1.7, 0), mats["plaster"])
+	box(hut, Vector3(0.32, 2.7, d), Vector3(w * 0.5, 1.7, 0), mats["plaster"])
+	box(hut, Vector3(w, 2.7, 0.32), Vector3(0, 1.7, -d * 0.5), mats["plaster"])
+	var pan: float = (w - 1.5) * 0.5
+	for s: int in [-1, 1]:
+		box(hut, Vector3(pan, 2.7, 0.32), Vector3(s * (0.75 + pan * 0.5), 1.7, d * 0.5), mats["plaster"])
+		box(hut, Vector3(w * 0.62, 0.24, d + 1.2), Vector3(s * w * 0.26, 3.45, 0), mats["thatch"], -s * deg_to_rad(22.0))
+		cyl(hut, 0.11, 0.12, 2.7, Vector3(s * (w * 0.48), 1.7, d * 0.54), mats["wood"])
+	box(hut, Vector3(1.5, 0.65, 0.34), Vector3(0, 2.72, d * 0.5), mats["wood"])
+
+static func build_wada(parent: Node3D, data: Object, ref: Node3D, pos: Vector3, mats: Dictionary) -> void:
+	var wada: Node3D = grounded(parent, data, ref, "PatilsWada", pos, 0.0)
+	if wada == null: return
+	box(wada, Vector3(12.6, 2.35, 10.0), Vector3(0, -0.625, 0.5), mats["stone"])
+	box(wada, Vector3(3.4, 0.28, 1.4), Vector3(0, 0.14, 6.0), mats["stone"])
+	box(wada, Vector3(0.38, 3.3, 8.2), Vector3(-5.8, 2.2, -0.4), mats["plaster"])
+	box(wada, Vector3(0.38, 3.3, 8.2), Vector3(5.8, 2.2, -0.4), mats["plaster"])
+	box(wada, Vector3(11.8, 3.3, 0.38), Vector3(0, 2.2, -4.4), mats["plaster"])
+	var pan: float = 4.9
+	for s: int in [-1, 1]:
+		box(wada, Vector3(pan, 3.3, 0.38), Vector3(s * (1.0 + pan * 0.5), 2.2, 3.6), mats["plaster"])
+		box(wada, Vector3(6.8, 0.28, 9.6), Vector3(s * 3.05, 4.25, -0.4), mats["roof"], -s * deg_to_rad(18.0))
+		box(wada, Vector3(0.35, 1.15, 3.0), Vector3(s * 5.9, 1.1, 4.2), mats["stone"])
+		for px: float in [2.0, 5.4]:
+			cyl(wada, 0.14, 0.16, 3.2, Vector3(s * px, 2.15, 5.1), mats["wood"])
+	box(wada, Vector3(2.0, 0.75, 0.42), Vector3(0, 3.45, 3.6), mats["wood"])
+
+static func build_well(parent: Node3D, data: Object, ref: Node3D, pos: Vector3, mats: Dictionary) -> void:
+	var well: Node3D = grounded(parent, data, ref, "VillageWell", pos, 0.0)
+	if well == null: return
+	cyl(well, 1.25, 1.35, 0.95, Vector3(0, 0.475, 0), mats["stone"])
+	cyl(well, 0.95, 0.95, 0.12, Vector3(0, 0.85, 0), mats["water"])
+	for s: int in [-1, 1]:
+		cyl(well, 0.08, 0.09, 2.0, Vector3(s * 1.1, 1.35, 0), mats["wood"])
+	box(well, Vector3(2.5, 0.14, 0.14), Vector3(0, 2.35, 0), mats["wood"])
+	cyl(well, 0.18, 0.15, 0.34, Vector3(0, 1.55, 0), mats["wood"])
+
+static func build_bullock_cart(parent: Node3D, data: Object, ref: Node3D, pos: Vector3, mats: Dictionary, yaw_deg: float) -> void:
+	var cart: Node3D = grounded(parent, data, ref, "BullockCart", pos, yaw_deg)
+	if cart == null: return
+	box(cart, Vector3(1.55, 0.18, 2.5), Vector3(0, 0.72, 0), mats["wood"])
+	for s: int in [-1, 1]:
+		box(cart, Vector3(0.10, 0.55, 2.45), Vector3(s * 0.75, 1.05, 0), mats["wood"])
+		cyl(cart, 0.68, 0.68, 0.14, Vector3(s * 0.92, 0.68, 0.1), mats["wood"], 0.0, PI * 0.5)
+	box(cart, Vector3(0.12, 0.12, 2.1), Vector3(0, 0.70, 2.1), mats["wood"])
+	box(cart, Vector3(1.75, 0.12, 0.12), Vector3(0, 0.78, 3.05), mats["wood"])
+	box(cart, Vector3(0.85, 0.45, 0.95), Vector3(0, 1.02, -0.3), mats["sack"])

@@ -3,8 +3,8 @@ extends Node3D
 const VILLAGER_SCENE: PackedScene = preload("res://scenes/villagers/Villager.tscn")
 const VILLAGER_SCRIPT: GDScript = preload("res://scenes/stages/Stage1Villager.gd")
 const MARKET_LOOP: Array[Vector3] = [
-	Vector3(-4, 0, 2), Vector3(4, 0, 4), Vector3(12, 0, -2),
-	Vector3(2, 0, -10), Vector3(-10, 0, -4),
+	Vector3(-4, 0, 2), Vector3(4, 0, 5), Vector3(8.5, 0, 7.5),
+	Vector3(2, 0, -9), Vector3(-10, 0, -3),
 ]
 const VILLAGERS: Array[Dictionary] = [
 	{"id": "NM_VIL_R3_01", "model": "NM_VIL_R0_01", "pos": Vector3(-6, 0, 3), "yaw": -90.0, "talk": 0.0},
@@ -12,7 +12,7 @@ const VILLAGERS: Array[Dictionary] = [
 	{"id": "NF_VIL_R0_01", "model": "NF_VIL_R0_01", "pos": Vector3(-6, 0, -4), "yaw": -90.0, "talk": 1.0, "wander": true},
 	{"id": "NF_VIL_R0_02", "model": "NF_VIL_R0_02", "pos": Vector3(-4, 0, -4), "yaw": 90.0, "talk": 3.0},
 	{"id": "NM_VIL_R0_01", "model": "NM_VIL_R0_01", "pos": Vector3(3, 0, 2), "yaw": -90.0, "talk": 2.0, "wander": true},
-	{"id": "NF_VIL_R0_01", "model": "NF_VIL_R0_01", "pos": Vector3(5, 0, 2), "yaw": 90.0, "talk": 0.0},
+	{"id": "NF_VIL_R0_01", "model": "NF_VIL_R0_01", "pos": Vector3(8.5, 0, 12.1), "yaw": 180.0, "talk": 0.5, "vendor": true},
 	{"id": "NM_VIL_R0_02", "model": "NM_VIL_R0_02", "pos": Vector3(14, 0, 10), "wander": true, "offset": 2},
 	{"id": "NF_VIL_R0_02", "model": "NF_VIL_R0_02", "pos": Vector3(12, 0, 13), "wander": true, "offset": 4},
 ]
@@ -47,3 +47,10 @@ func _ready() -> void:
 		visual.animation_states = [&"idle", &"look", &"walk", &"impact", &"death_1", &"death_2"]
 		visual.rotation_degrees.y = float(config.get("yaw", 0.0))
 		add_child(villager)
+		if bool(config.get("vendor", false)):
+			villager.display_name = "Bhajiwali (Vendor)"
+			villager.get_node("CombatComponent").set("display_name", "Bhajiwali (Vendor)")
+			var lbl := Label3D.new()
+			lbl.text = "Bhajiwali (Produce)"; lbl.position.y = 2.4; lbl.font_size = 24
+			lbl.modulate = Color(0.58, 0.95, 0.45); lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED; lbl.no_depth_test = true
+			villager.add_child(lbl)
