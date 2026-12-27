@@ -1,6 +1,7 @@
 class_name VillageAnimal
 extends CharacterBody3D
 
+const AudioBank = preload("res://scenes/shared/AudioBank.gd")
 enum Species { DOG, CAT, COW }
 
 @export var species: Species = Species.DOG
@@ -19,6 +20,8 @@ var _head_pivot: Node3D
 var _tail_pivot: Node3D
 var _legs: Array[Node3D] = []
 var _ext_player: AnimationPlayer
+var _animal_audio: AudioStreamPlayer3D
+var _call_timer: float = 0.0
 
 
 func _ready() -> void:
@@ -30,6 +33,8 @@ func _ready() -> void:
 	if not _try_load_external():
 		_build_placeholder()
 	_pause_time = randf_range(0.4, 2.0)
+	_animal_audio = AudioBank.make_player_3d(self, "AnimalAudio", 15.0, -6.0)
+	_call_timer = randf_range(3.0, 8.0)
 
 
 func _add_collider() -> void:
@@ -89,6 +94,11 @@ func _part(sz: Vector3, pos: Vector3, mat: Material) -> MeshInstance3D:
 
 
 func _physics_process(delta: float) -> void:
+	_call_timer -= delta
+	if _call_timer <= 0.0:
+		_call_timer = randf_range(4.5, 9.5)
+		var stem: String = "animals/dog_bark" if species == Species.DOG else ("animals/cat_meow" if species == Species.CAT else "animals/cow_moo")
+		AudioBank.play_3d(_animal_audio, PackedStringArray([stem]), 0.10)
 	_walk_phase += delta * (7.0 if velocity.length() > 0.1 else 2.5)
 	if is_instance_valid(_tail_pivot):
 		_tail_pivot.rotation.y = sin(_walk_phase * (2.5 if species == Species.DOG else 1.2)) * 0.45

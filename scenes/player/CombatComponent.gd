@@ -2,6 +2,7 @@ class_name CombatComponent
 extends Node
 
 const DeathHandlerScript = preload("res://scenes/player/CombatDeathHandler.gd")
+const AudioBank = preload("res://scenes/shared/AudioBank.gd")
 
 signal defeated
 signal animation_requested(state_name: StringName)
@@ -99,6 +100,7 @@ func attack() -> void:
 	combo_step = combo_step % 3 + 1
 	_combo_reset_at = _now() + 0.9
 	animation_requested.emit(_attack_animation())
+	AudioBank.play_one_shot(get_parent() as Node3D, "CombatSlashAudio", PackedStringArray(["combat/sword_slash"]), 18.0, 0.10)
 	_attack_ready_at = _now() + (0.85 if sweep else 0.42)
 	var candidates: Array[Dictionary] = []
 	var owner_body: Node3D = get_parent() as Node3D
@@ -138,35 +140,23 @@ func receive_attack(attacker: CombatComponent, damage: float, impact: float) -> 
 	var toward_attacker: Vector3 = ((attacker.get_parent() as Node3D).global_position - (get_parent() as Node3D).global_position).normalized()
 	var directional_block: bool = blocking and forward.dot(toward_attacker) > 0.25
 	if directional_block and _now() <= _parry_until:
-		_spawn_parry_sparks()
-		attacker.break_posture()
-		attacker.animation_requested.emit(&"impact")
-		_trigger_hitstop()
-		publish_stats()
-		return
-	if directional_block:
-		damage *= 0.25
-		impact *= 0.4
+		_spawn_parry_sparks(); AudioBank.play_one_shot(get_parent() as Node3D, "CombatParryAudio", PackedStringArray(["combat/parry_clang"]), 18.0, 0.06)
+		attacker.break_posture(); attacker.animation_requested.emit(&"impact"); _trigger_hitstop(); publish_stats(); return
+	if directional_block: damage *= 0.25; impact *= 0.4
+	AudioBank.play_one_shot(get_parent() as Node3D, "CombatHitAudio", PackedStringArray(["combat/hit_impact"]), 18.0, 0.10)
 	health = maxf(health - damage, 0.0)
 	if health < 0.5: health = 0.0
 	posture = maxf(posture - impact, 0.0)
-	if posture <= 0.0 and health > 0.0:
-		posture_broken = true
+	if posture <= 0.0 and health > 0.0: posture_broken = true
 	if health <= 0.0:
-		get_parent().remove_from_group("combatant")
-		publish_stats()
-		if allegiance == "E" or faction == 1:
-			Events.enemy_defeated.emit(get_parent())
-		defeated.emit()
-		return
-	animation_requested.emit(&"impact")
-	publish_stats()
+		get_parent().remove_from_group("combatant"); publish_stats()
+		if allegiance == "E" or faction == 1: Events.enemy_defeated.emit(get_parent())
+		defeated.emit(); return
+	animation_requested.emit(&"impact"); publish_stats()
 	if posture_broken:
 		await get_tree().create_timer(1.6).timeout
 		if is_instance_valid(self) and health > 0.0:
-			posture = max_posture * 0.5
-			posture_broken = false
-			publish_stats()
+			posture = max_posture * 0.5; posture_broken = false; publish_stats()
 
 func break_posture() -> void:
 	if posture_broken: return

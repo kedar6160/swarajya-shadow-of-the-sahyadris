@@ -7,6 +7,10 @@ extends Node3D
 const PLAYER_SCENE: PackedScene = preload("res://scenes/player/Player.tscn")
 const HUD_SCENE: PackedScene = preload("res://ui/HUD.tscn")
 
+var world_env: WorldEnvironment
+var sun_light: DirectionalLight3D
+var sky_material: ProceduralSkyMaterial
+
 func _ready() -> void:
 	GameManager.current_stage = stage_id
 	_create_world()
@@ -18,16 +22,17 @@ func _ready() -> void:
 
 func _create_world() -> void:
 	var environment := WorldEnvironment.new()
+	environment.name = "WorldEnvironment"
 	var env := Environment.new()
 	if stage_id == &"stage1":
-		var sky_mat := ProceduralSkyMaterial.new()
-		sky_mat.sky_top_color = Color(0.32, 0.42, 0.50)
-		sky_mat.sky_horizon_color = Color(0.58, 0.64, 0.66)
-		sky_mat.ground_bottom_color = Color(0.18, 0.20, 0.16)
-		sky_mat.ground_horizon_color = Color(0.36, 0.40, 0.38)
-		sky_mat.energy_multiplier = 0.90
+		sky_material = ProceduralSkyMaterial.new()
+		sky_material.sky_top_color = Color(0.32, 0.42, 0.50)
+		sky_material.sky_horizon_color = Color(0.58, 0.64, 0.66)
+		sky_material.ground_bottom_color = Color(0.18, 0.20, 0.16)
+		sky_material.ground_horizon_color = Color(0.36, 0.40, 0.38)
+		sky_material.energy_multiplier = 0.90
 		var sky := Sky.new()
-		sky.sky_material = sky_mat
+		sky.sky_material = sky_material
 		env.background_mode = Environment.BG_SKY
 		env.sky = sky
 		env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
@@ -50,14 +55,17 @@ func _create_world() -> void:
 	env.adjustment_contrast = 1.06
 	env.adjustment_saturation = 1.05
 	environment.environment = env
+	world_env = environment
 	add_child(environment)
 	var sun := DirectionalLight3D.new()
+	sun.name = "SunLight"
 	sun.rotation_degrees = Vector3(-42.0, -28.0, 0.0)
 	sun.light_energy = 1.25 if stage_id == &"stage1" else 0.95
 	sun.shadow_enabled = true
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
 	sun.shadow_blur = 1.2
 	sun.light_color = Color(0.95, 0.96, 0.94) if stage_id == &"stage1" else Color.WHITE
+	sun_light = sun
 	add_child(sun)
 	var terrain: Node = get_node_or_null("Terrain3D")
 	if terrain != null:

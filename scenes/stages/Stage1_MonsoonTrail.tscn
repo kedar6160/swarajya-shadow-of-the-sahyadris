@@ -13,6 +13,8 @@
 [ext_resource type="Script" uid="uid://dtcq27b0frgu7" path="res://scenes/stages/ZoneStreamer.gd" id="11_streamer"]
 [ext_resource type="Script" uid="uid://4otv4whsn0f0" path="res://scenes/stages/Stage1Animals.gd" id="12_animals"]
 [ext_resource type="PackedScene" path="res://scenes/npcs/GuideNPC.tscn" id="13_guide"]
+[ext_resource type="Script" path="res://scenes/stages/DayNightCycle.gd" id="14_daynight"]
+[ext_resource type="Script" path="res://scenes/stages/SpatialAudioSetup.gd" id="15_audio"]
 
 [sub_resource type="BoxShape3D" id="ZoneVillage"]
 size = Vector3(100, 300, 160)
@@ -126,3 +128,11 @@ script = ExtResource("11_streamer")
 script = ExtResource("12_animals")
 
 [node name="GuideNPC" parent="." unique_id=1881103955 instance=ExtResource("13_guide")]
+
+[node name="DayNight" type="Node3D" parent="." unique_id=1942100301]
+script = ExtResource("14_daynight")
+time_of_day = 8.5
+day_duration_seconds = 360.0
+
+[node name="SpatialAudio" type="Node3D" parent="." unique_id=1942100302]
+script = ExtResource("15_audio")

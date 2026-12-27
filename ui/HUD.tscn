@@ -197,7 +197,7 @@ mouse_filter = 2
 
 [node name="ControlsLabel" type="Label" parent="Root/ControlsBar" unique_id=408465986]
 layout_mode = 2
-text = "[WASD] Move | [Shift] Sprint | [C] Crouch | [Space] Jump / Climb | [LMB] Attack | [RMB] Dagger / Parry | [E] Interact / Takedown | [1-5 / 0] Weapons | [G] Dance | [Tab/M] Map & Tasks | [Esc] Menu"
+text = "[WASD] Move | [Shift] Sprint | [C] Crouch | [Space] Jump / Climb | [LMB] Attack | [RMB] Dagger / Parry | [E] Interact / Takedown | [1-5 / 0] Weapons | [G] Dance | [T] Time | [Tab/M] Map & Tasks | [Esc] Menu"
 horizontal_alignment = 1
 vertical_alignment = 1
 

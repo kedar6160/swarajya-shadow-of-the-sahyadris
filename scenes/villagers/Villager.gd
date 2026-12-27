@@ -2,6 +2,7 @@ class_name Villager
 extends CharacterBody3D
 
 const NPCDatabase = preload("res://scenes/shared/NPCDatabase.gd")
+const AudioBank = preload("res://scenes/shared/AudioBank.gd")
 enum Behavior { IDLE, WANDER, DANCE }
 
 @export var npc_id: String = "NM_VIL_R0_01"
@@ -27,6 +28,8 @@ var _paused: bool = false
 var _waypoint_idx: int = 0
 var _flee_until: float = 0.0
 var _gesture_timer: float = 0.0
+var _chatter_timer: float = 0.0
+var _voice_audio: AudioStreamPlayer3D
 var _dead: bool = false
 
 func _ready() -> void:
@@ -46,6 +49,8 @@ func _ready() -> void:
 	animation_driver.bind_model(visual.model_instance, player)
 	combat.defeated.connect(die)
 	_gesture_timer = randf_range(0.5, 3.0)
+	_chatter_timer = randf_range(2.0, 7.0)
+	_voice_audio = AudioBank.make_player_3d(self, "VillagerVoiceAudio", 10.0, -8.0)
 	if behavior == Behavior.DANCE:
 		animation_driver.set_state(&"dance_1")
 
@@ -59,6 +64,7 @@ func react_to_harassment(source_pos: Vector3) -> void:
 	_target = _origin + away * clampf(wander_radius + 3.0, 4.0, 10.0)
 	var lines: PackedStringArray = ["Forgive us, Huzoor!", "I am leaving, sir!", "Do not strike!"]
 	reaction_text = lines[randi() % lines.size()]
+	AudioBank.play_3d(_voice_audio, PackedStringArray(["village/chatter_1", "village/chatter_2"]), 0.10)
 	animation_driver.set_state(&"impact")
 
 func _physics_process(delta: float) -> void:
@@ -68,6 +74,11 @@ func _physics_process(delta: float) -> void:
 	if animation_driver.is_action_playing():
 		velocity = Vector3.ZERO; animation_driver.set_speed_scale(1.0); return
 	var now_s: float = Time.get_ticks_msec() * 0.001
+	_chatter_timer -= delta
+	if _chatter_timer <= 0.0:
+		_chatter_timer = randf_range(5.5, 11.5)
+		if is_instance_valid(_voice_audio) and not _voice_audio.playing:
+			AudioBank.play_3d(_voice_audio, PackedStringArray(["village/chatter_1", "village/chatter_2"]), 0.08)
 	var fleeing: bool = now_s < _flee_until
 	if not fleeing: reaction_text = ""
 	if behavior != Behavior.WANDER and not fleeing:

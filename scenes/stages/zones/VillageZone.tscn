@@ -152,6 +152,11 @@ light_color = Color(1, 0.48, 0.14, 1)
 light_energy = 2.4
 omni_range = 7.0
 
+[node name="ForgeAudio" type="AudioStreamPlayer3D" parent="LoharForgeShop"]
+position = Vector3(0, 1.0, 0)
+max_distance = 18.0
+volume_db = -4.0
+
 [node name="Anvil" type="StaticBody3D" parent="LoharForgeShop"]
 position = Vector3(1.1, 0.45, 1.1)
 
@@ -242,3 +247,8 @@ mesh = SubResource("MeshBasketY")
 [node name="ClayPot" type="MeshInstance3D" parent="BhajiwaliStall"]
 position = Vector3(1.35, 0.21, 0.35)
 mesh = SubResource("MeshPot")
+
+[node name="BhajiwaliAudio" type="AudioStreamPlayer3D" parent="BhajiwaliStall"]
+position = Vector3(0, 1.2, 0)
+max_distance = 15.0
+volume_db = -4.0
