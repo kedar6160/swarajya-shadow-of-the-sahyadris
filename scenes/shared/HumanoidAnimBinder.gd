@@ -26,11 +26,21 @@ const CLIP_FILES: Dictionary[StringName, String] = {
 	&"dance_2": "dance2",
 	&"dance_3": "dance3",
 	&"dance_4": "dance4",
+	&"talking": "talking",
+	&"talking_2": "talking_2",
+	&"telling_secret": "telling_secret",
+	&"praying": "praying",
+	&"terrified": "terrified",
+	&"child_walk": "child_walk",
+	&"happy_walk": "happy_walk",
+	&"silly_dance": "silly_dance",
+	&"sitting_pose": "sitting_pose",
 	&"look": "res://assets/characters/NM_VIL_R0_01/npcNormalMaleLooking.fbx",
 }
 const LOOPING_STATES: Array[StringName] = [
 	&"idle", &"walk", &"run", &"crouch", &"climb", &"combat_idle", &"look",
 	&"dance_1", &"dance_2", &"dance_3", &"dance_4",
+	&"talking", &"talking_2", &"telling_secret", &"praying", &"child_walk", &"happy_walk", &"silly_dance", &"sitting_pose",
 ]
 
 static func state_names() -> Array[StringName]:

@@ -40,9 +40,11 @@ func _ready() -> void:
 	floor_max_angle = deg_to_rad(45.0)
 	camera_pivot.position = Vector3(0.0, 1.65, 0.0)
 	var spring: SpringArm3D = $CameraPivot/SpringArm3D as SpringArm3D
-	if spring != null: spring.position.x = 0.45; spring.spring_length = 3.0
+	if spring != null:
+		spring.position.x = 0.45; spring.spring_length = 3.0; spring.margin = 0.24
+		spring.add_excluded_object(get_rid())
 	var cam: Camera3D = $CameraPivot/SpringArm3D/Camera3D as Camera3D
-	if cam != null: cam.fov = 64.0
+	if cam != null: cam.fov = 64.0; cam.near = 0.08
 	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
 	var model_animation_player: AnimationPlayer = model_root.load_for_stage(GameManager.current_stage)
 	animation_driver.bind_model(model_root.model_instance, model_animation_player)
@@ -99,7 +101,7 @@ func _physics_process(delta: float) -> void:
 	var move_direction: Vector3 = raw_move / move_length if move_length > 0.1 else Vector3.ZERO
 	var speed: float = walk_speed
 	is_crouching = Input.is_action_pressed("crouch")
-	var sprinting: bool = Input.is_action_pressed("sprint") and not Input.is_action_pressed("crouch")
+	var sprinting: bool = Input.is_action_pressed("sprint") and not is_crouching and move_length > 0.1
 	if is_crouching:
 		speed = crouch_speed; state = PlayerState.CROUCH; animation_driver.set_state(&"crouch")
 	elif sprinting:

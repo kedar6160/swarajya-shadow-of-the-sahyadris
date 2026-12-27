@@ -3,10 +3,13 @@ extends AnimationTree
 
 const ACTION_STATES: Array[StringName] = [
 	&"jump", &"run_jump", &"attack", &"attack_1", &"attack_2", &"heavy_combo",
-	&"punch_combo", &"knee_fly", &"impact", &"death_1", &"death_2",
-	&"dance_1", &"dance_2", &"dance_3", &"dance_4",
+	&"punch_combo", &"knee_fly", &"impact", &"terrified", &"death_1", &"death_2",
+	&"dance_1", &"dance_2", &"dance_3", &"dance_4", &"silly_dance",
 ]
-const LOOP_STATES: Array[StringName] = [&"idle", &"combat_idle", &"look", &"walk", &"run", &"crouch", &"climb"]
+const LOOP_STATES: Array[StringName] = [
+	&"idle", &"combat_idle", &"look", &"walk", &"run", &"crouch", &"climb",
+	&"talking", &"talking_2", &"telling_secret", &"praying", &"child_walk", &"happy_walk", &"sitting_pose",
+]
 
 @onready var fallback_player: AnimationPlayer = get_node("../AnimationPlayer") as AnimationPlayer
 
@@ -20,6 +23,7 @@ var _action_elapsed: float = 0.0
 var _action_duration: float = 0.0
 var _death_locked: bool = false
 var _dance_index: int = 0
+var _bound_states: Dictionary[StringName, bool] = {}
 
 
 func _ready() -> void:
@@ -32,19 +36,22 @@ func bind_model(model_root: Node3D, source_player: AnimationPlayer) -> void:
 		return
 	var fallback_library := AnimationLibrary.new()
 	var machine := AnimationNodeStateMachine.new()
+	_bound_states.clear()
+	var states: Array[StringName] = []
 	for state: StringName in HumanoidAnimBinder.state_names():
 		var clip: StringName = StringName("shared/" + String(state))
-		if not active_player.has_animation(clip):
-			var fallback := Animation.new()
-			fallback.length = 0.1
-			fallback_library.add_animation(String(state), fallback)
-			clip = StringName("Fallback/" + String(state))
-		var animation_node := AnimationNodeAnimation.new()
-		animation_node.animation = clip
-		machine.add_node(String(state), animation_node)
+		if active_player.has_animation(clip) or state in [&"idle", &"walk", &"run"]:
+			states.append(state)
+			_bound_states[state] = true
+			if not active_player.has_animation(clip):
+				var fallback := Animation.new(); fallback.length = 0.1
+				fallback_library.add_animation(String(state), fallback)
+				clip = StringName("Fallback/" + String(state))
+			var animation_node := AnimationNodeAnimation.new(); animation_node.animation = clip
+			machine.add_node(String(state), animation_node)
 	machine.add_transition("Start", "idle", AnimationNodeStateMachineTransition.new())
-	for source: StringName in HumanoidAnimBinder.state_names():
-		for destination: StringName in HumanoidAnimBinder.state_names():
+	for source: StringName in states:
+		for destination: StringName in states:
 			if source == destination:
 				continue
 			var transition := AnimationNodeStateMachineTransition.new()
@@ -83,6 +90,8 @@ func set_state(state_name: StringName) -> void:
 		_resume_state = _combat_idle_or(state_name)
 		return
 	var requested: StringName = _combat_idle_or(state_name)
+	if not _bound_states.is_empty() and not _bound_states.has(requested):
+		requested = &"walk" if (requested == &"child_walk" or requested == &"happy_walk") else &"idle"
 	if ACTION_STATES.has(requested):
 		set_speed_scale(1.0)
 		_play_action(requested)

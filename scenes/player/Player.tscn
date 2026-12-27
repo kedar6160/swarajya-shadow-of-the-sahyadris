@@ -13,11 +13,13 @@ radius = 0.32
 height = 1.75
 
 [sub_resource type="SphereShape3D" id="SpringArmShape3D_camera"]
-radius = 0.18
+radius = 0.12
 
 [sub_resource type="AnimationNodeStateMachine" id="AnimationNodeStateMachine_skeleton"]
 
 [node name="Player" type="CharacterBody3D"]
+collision_layer = 1
+collision_mask = 3
 script = ExtResource("1_player")
 
 [node name="Visual" type="Node3D" parent="."]
@@ -38,13 +40,14 @@ position = Vector3(0, 1.65, 0)
 [node name="SpringArm3D" type="SpringArm3D" parent="CameraPivot"]
 position = Vector3(0.45, 0, 0)
 spring_length = 3.0
-margin = 0.15
+margin = 0.24
 collision_mask = 1
 shape = SubResource("SpringArmShape3D_camera")
 
 [node name="Camera3D" type="Camera3D" parent="CameraPivot/SpringArm3D"]
 current = true
 fov = 64.0
+near = 0.08
 
 [node name="WallRay" type="RayCast3D" parent="."]
 position = Vector3(0, 1.05, 0)

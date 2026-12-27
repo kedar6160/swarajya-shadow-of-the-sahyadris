@@ -10,6 +10,8 @@ radius = 0.35
 height = 1.8
 
 [node name="Villager" type="CharacterBody3D"]
+collision_layer = 2
+collision_mask = 3
 script = ExtResource("1")
 npc_id = "NM_VIL_R0_01"
 

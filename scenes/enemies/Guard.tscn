@@ -21,6 +21,8 @@ height = 1.8
 [sub_resource type="AnimationNodeStateMachine" id="GuardAnimationStateMachine"]
 
 [node name="Guard" type="CharacterBody3D"]
+collision_layer = 2
+collision_mask = 3
 script = ExtResource("1_ai")
 npc_id = "EM_GRD_R0_01"
 

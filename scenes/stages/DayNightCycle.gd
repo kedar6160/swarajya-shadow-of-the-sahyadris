@@ -2,14 +2,14 @@ class_name DayNightCycle
 extends Node3D
 
 const KEYS: Array[Dictionary] = [
-	{"h": 0.0, "p": -38.0, "y": 135.0, "sc": Color(0.52, 0.64, 0.90), "se": 0.34, "ac": Color(0.18, 0.24, 0.36), "ae": 0.31, "st": Color(0.04, 0.07, 0.16), "sh": Color(0.13, 0.19, 0.32), "gh": Color(0.05, 0.08, 0.14), "ske": 0.32, "fc": Color(0.09, 0.13, 0.22), "fd": 0.0055},
-	{"h": 4.5, "p": -32.0, "y": 100.0, "sc": Color(0.52, 0.64, 0.90), "se": 0.34, "ac": Color(0.18, 0.24, 0.36), "ae": 0.31, "st": Color(0.05, 0.08, 0.17), "sh": Color(0.14, 0.20, 0.33), "gh": Color(0.06, 0.09, 0.16), "ske": 0.33, "fc": Color(0.10, 0.14, 0.23), "fd": 0.0055},
-	{"h": 6.5, "p": -22.0, "y": -55.0, "sc": Color(0.95, 0.72, 0.52), "se": 0.85, "ac": Color(0.32, 0.34, 0.38), "ae": 0.35, "st": Color(0.24, 0.34, 0.44), "sh": Color(0.62, 0.54, 0.50), "gh": Color(0.32, 0.34, 0.34), "ske": 0.72, "fc": Color(0.42, 0.44, 0.46), "fd": 0.0055},
+	{"h": 0.0, "p": -38.0, "y": 135.0, "sc": Color(0.72, 0.82, 1.0), "se": 0.46, "ac": Color(0.20, 0.27, 0.40), "ae": 0.34, "st": Color(0.04, 0.07, 0.16), "sh": Color(0.14, 0.20, 0.34), "gh": Color(0.05, 0.08, 0.14), "ske": 0.34, "fc": Color(0.09, 0.13, 0.22), "fd": 0.0048},
+	{"h": 4.5, "p": -28.0, "y": 100.0, "sc": Color(0.72, 0.82, 1.0), "se": 0.42, "ac": Color(0.20, 0.26, 0.38), "ae": 0.33, "st": Color(0.05, 0.08, 0.17), "sh": Color(0.15, 0.21, 0.34), "gh": Color(0.06, 0.09, 0.16), "ske": 0.35, "fc": Color(0.10, 0.14, 0.23), "fd": 0.0050},
+	{"h": 6.5, "p": -22.0, "y": -55.0, "sc": Color(0.95, 0.72, 0.52), "se": 0.85, "ac": Color(0.32, 0.34, 0.38), "ae": 0.36, "st": Color(0.24, 0.34, 0.44), "sh": Color(0.62, 0.54, 0.50), "gh": Color(0.32, 0.34, 0.34), "ske": 0.72, "fc": Color(0.42, 0.44, 0.46), "fd": 0.0055},
 	{"h": 8.5, "p": -42.0, "y": -28.0, "sc": Color(0.95, 0.96, 0.94), "se": 1.25, "ac": Color(0.34, 0.40, 0.42), "ae": 0.42, "st": Color(0.32, 0.42, 0.50), "sh": Color(0.58, 0.64, 0.66), "gh": Color(0.36, 0.40, 0.38), "ske": 0.90, "fc": Color(0.45, 0.51, 0.53), "fd": 0.005},
 	{"h": 13.5, "p": -62.0, "y": -45.0, "sc": Color(1.0, 0.97, 0.90), "se": 1.38, "ac": Color(0.38, 0.42, 0.44), "ae": 0.46, "st": Color(0.28, 0.44, 0.58), "sh": Color(0.62, 0.66, 0.64), "gh": Color(0.38, 0.42, 0.38), "ske": 0.96, "fc": Color(0.48, 0.54, 0.54), "fd": 0.0045},
-	{"h": 18.2, "p": -12.0, "y": 65.0, "sc": Color(0.98, 0.54, 0.28), "se": 0.65, "ac": Color(0.30, 0.22, 0.24), "ae": 0.30, "st": Color(0.16, 0.18, 0.30), "sh": Color(0.72, 0.40, 0.24), "gh": Color(0.24, 0.18, 0.18), "ske": 0.60, "fc": Color(0.38, 0.26, 0.24), "fd": 0.006},
-	{"h": 20.5, "p": -35.0, "y": 115.0, "sc": Color(0.52, 0.64, 0.90), "se": 0.34, "ac": Color(0.18, 0.24, 0.36), "ae": 0.31, "st": Color(0.04, 0.07, 0.16), "sh": Color(0.13, 0.19, 0.32), "gh": Color(0.05, 0.08, 0.14), "ske": 0.32, "fc": Color(0.09, 0.13, 0.22), "fd": 0.0055},
-	{"h": 24.0, "p": -38.0, "y": 135.0, "sc": Color(0.52, 0.64, 0.90), "se": 0.34, "ac": Color(0.18, 0.24, 0.36), "ae": 0.31, "st": Color(0.04, 0.07, 0.16), "sh": Color(0.13, 0.19, 0.32), "gh": Color(0.05, 0.08, 0.14), "ske": 0.32, "fc": Color(0.09, 0.13, 0.22), "fd": 0.0055},
+	{"h": 18.2, "p": -18.0, "y": 145.0, "sc": Color(0.96, 0.58, 0.36), "se": 0.65, "ac": Color(0.30, 0.24, 0.28), "ae": 0.32, "st": Color(0.14, 0.16, 0.28), "sh": Color(0.68, 0.40, 0.26), "gh": Color(0.22, 0.17, 0.18), "ske": 0.58, "fc": Color(0.34, 0.25, 0.24), "fd": 0.0055},
+	{"h": 20.5, "p": -34.0, "y": 150.0, "sc": Color(0.72, 0.82, 1.0), "se": 0.46, "ac": Color(0.20, 0.27, 0.40), "ae": 0.34, "st": Color(0.04, 0.07, 0.16), "sh": Color(0.14, 0.20, 0.34), "gh": Color(0.05, 0.08, 0.14), "ske": 0.34, "fc": Color(0.09, 0.13, 0.22), "fd": 0.0048},
+	{"h": 24.0, "p": -38.0, "y": 135.0, "sc": Color(0.72, 0.82, 1.0), "se": 0.46, "ac": Color(0.20, 0.27, 0.40), "ae": 0.34, "st": Color(0.04, 0.07, 0.16), "sh": Color(0.14, 0.20, 0.34), "gh": Color(0.05, 0.08, 0.14), "ske": 0.34, "fc": Color(0.09, 0.13, 0.22), "fd": 0.0048},
 ]
 const DEBUG_HOURS: Array[float] = [8.5, 14.0, 18.2, 22.5]
 
@@ -21,15 +21,15 @@ var _is_night: bool = false
 var _sun: DirectionalLight3D
 var _world_env: WorldEnvironment
 var _sky: ProceduralSkyMaterial
+var _moon: MeshInstance3D
 var _torches: Array[OmniLight3D] = []
 var _flames: Array[MeshInstance3D] = []
 var _debug_idx: int = 0
 
-
 func _ready() -> void:
 	_spawn_torches()
+	_spawn_moon()
 	call_deferred("_bind_and_apply")
-
 
 func _bind_and_apply() -> void:
 	var stage: Node = get_parent()
@@ -39,13 +39,11 @@ func _bind_and_apply() -> void:
 	_apply_lighting()
 	Events.time_phase_changed.emit(_is_night)
 
-
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("toggle_day_night"):
 		_debug_idx = (_debug_idx + 1) % DEBUG_HOURS.size()
 		set_time_of_day(DEBUG_HOURS[_debug_idx])
 		Events.context_prompt_changed.emit("Time: %02d:%02d (%s)" % [int(time_of_day), int((time_of_day - floorf(time_of_day)) * 60.0), "Night" if _is_night else "Day"])
-
 
 func _process(delta: float) -> void:
 	if cycle_enabled and day_duration_seconds > 0.0:
@@ -53,19 +51,15 @@ func _process(delta: float) -> void:
 	_apply_lighting()
 	_flicker_torches()
 
-
 func set_time_of_day(hour: float) -> void:
 	time_of_day = fposmod(hour, 24.0)
 	_apply_lighting()
 
-
 func is_night_time() -> bool:
 	return _is_night
 
-
 func get_torches() -> Array[OmniLight3D]:
 	return _torches
-
 
 func _apply_lighting() -> void:
 	var prev_night: bool = _is_night
@@ -75,6 +69,7 @@ func _apply_lighting() -> void:
 		_sun.rotation_degrees = Vector3(float(s["p"]), float(s["y"]), 0.0)
 		_sun.light_energy = float(s["se"])
 		_sun.light_color = s["sc"] as Color
+		_sun.shadow_enabled = true
 	if is_instance_valid(_world_env) and _world_env.environment != null:
 		var e: Environment = _world_env.environment
 		e.ambient_light_color = s["ac"] as Color; e.ambient_light_energy = float(s["ae"])
@@ -83,12 +78,41 @@ func _apply_lighting() -> void:
 		_sky.sky_top_color = s["st"] as Color; _sky.sky_horizon_color = s["sh"] as Color
 		_sky.ground_horizon_color = s["gh"] as Color; _sky.ground_bottom_color = (s["gh"] as Color).darkened(0.50)
 		_sky.energy_multiplier = float(s["ske"])
+	_update_moon(s)
 	for i: int in range(_torches.size()):
 		if is_instance_valid(_torches[i]): _torches[i].visible = _is_night
 		if i < _flames.size() and is_instance_valid(_flames[i]): _flames[i].visible = _is_night
-	if prev_night != _is_night:
-		Events.time_phase_changed.emit(_is_night)
+	if prev_night != _is_night: Events.time_phase_changed.emit(_is_night)
 
+func _update_moon(s: Dictionary) -> void:
+	if not is_instance_valid(_moon): return
+	_moon.visible = _is_night
+	if not _is_night: return
+	var cam: Camera3D = get_viewport().get_camera_3d()
+	var center: Vector3 = cam.global_position if is_instance_valid(cam) else (get_parent() as Node3D).global_position
+	var sun_basis := Basis.from_euler(Vector3(deg_to_rad(float(s["p"])), deg_to_rad(float(s["y"])), 0.0))
+	var sky_dir: Vector3 = sun_basis.z
+	sky_dir.y = maxf(absf(sky_dir.y), 0.24)
+	_moon.global_position = center + sky_dir.normalized() * 440.0
+
+func _spawn_moon() -> void:
+	_moon = MeshInstance3D.new(); _moon.name = "Moon"
+	_moon.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var sm := SphereMesh.new(); sm.radius = 15.0; sm.height = 30.0; sm.radial_segments = 24; sm.rings = 12
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.disable_fog = true
+	mat.albedo_color = Color(0.92, 0.96, 1.0)
+	mat.emission_enabled = true; mat.emission = Color(0.84, 0.92, 1.0); mat.emission_energy_multiplier = 2.4
+	sm.material = mat; _moon.mesh = sm; _moon.visible = false
+	var halo := MeshInstance3D.new(); var hm := SphereMesh.new(); hm.radius = 24.0; hm.height = 48.0
+	var hmat := StandardMaterial3D.new(); hmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	hmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; hmat.disable_fog = true
+	hmat.albedo_color = Color(0.70, 0.82, 1.0, 0.14); hmat.emission_enabled = true
+	hmat.emission = Color(0.70, 0.82, 1.0); hmat.emission_energy_multiplier = 0.8
+	hm.material = hmat; halo.mesh = hm; halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_moon.add_child(halo)
+	add_child(_moon)
 
 func _flicker_torches() -> void:
 	if not _is_night: return
@@ -96,7 +120,6 @@ func _flicker_torches() -> void:
 	for i: int in range(_torches.size()):
 		if is_instance_valid(_torches[i]):
 			_torches[i].light_energy = 3.2 * (0.88 + 0.10 * sin(t * 9.0 + float(i) * 1.7) + 0.06 * cos(t * 15.0 + float(i)))
-
 
 func _spawn_torches() -> void:
 	var stage: Node3D = get_parent() as Node3D
@@ -128,7 +151,6 @@ func _spawn_torches() -> void:
 		var light := OmniLight3D.new(); light.position.y = 2.3; light.light_color = Color(1.0, 0.58, 0.20)
 		light.omni_range = 11.5; light.omni_attenuation = 1.25; light.light_energy = 3.2; light.visible = false
 		holder.add_child(light); _torches.append(light)
-
 
 func _sample(hour: float) -> Dictionary:
 	for i: int in range(KEYS.size() - 1):

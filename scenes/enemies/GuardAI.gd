@@ -130,12 +130,13 @@ func _move_to_navigation_point(delta: float, move_speed: float, move_anim: Strin
 		animation_driver.set_state(&"idle")
 	else:
 		direction = direction.normalized()
-		velocity.x = direction.x * move_speed
-		velocity.z = direction.z * move_speed
+		var desired := Vector2(direction.x, direction.z) * move_speed
+		var cur := Vector2(velocity.x, velocity.z).move_toward(desired, maxf(move_speed * 7.5, 8.0) * delta)
+		velocity.x = cur.x; velocity.z = cur.y
 		rotation.y = lerp_angle(rotation.y, atan2(-direction.x, -direction.z), clampf(6.0 * delta, 0.0, 1.0))
-		var horiz_speed: float = Vector2(velocity.x, velocity.z).length()
+		var horiz_speed: float = cur.length()
 		animation_driver.set_state(move_anim if horiz_speed > 0.15 else &"idle")
-		animation_driver.set_speed_scale(clampf(horiz_speed / patrol_speed, 0.7, 1.6))
+		animation_driver.set_speed_scale(clampf(horiz_speed / patrol_speed, 0.75, 1.55))
 	move_and_slide()
 func _face_player(delta: float) -> void:
 	velocity.x = 0.0; velocity.z = 0.0

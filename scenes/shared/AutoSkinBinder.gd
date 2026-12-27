@@ -13,24 +13,20 @@ const SKIN_MAP: Dictionary[String, String] = {
 	"NF_VIL_R0_02": "res://assets/characters/NF_VIL_R0_02/npcNormalFemale2Standing.fbx",
 	"NM_VIL_R0_01": "res://assets/characters/NM_VIL_R0_01/npcNormalMaleIdle.fbx",
 	"NM_VIL_R0_02": "res://assets/characters/NM_VIL_R0_02/npcOldNormalMaleIdle.fbx",
+	"NF_CHD_R0_01": "res://assets/characters/NF_CHD_R0_01/Walk.fbx",
+	"NM_CHD_R0_01": "res://assets/characters/NM_CHD_R0_01/Brutal To Happy Walking.fbx",
 }
 
 static func rig_from_companion(model_root: Node3D, model_path: String) -> Skeleton3D:
 	var skel_path: String = _companion_path(model_path)
-	if skel_path.is_empty() or not ResourceLoader.exists(skel_path):
-		return null
+	if skel_path.is_empty() or not ResourceLoader.exists(skel_path): return null
 	var packed: PackedScene = load(skel_path) as PackedScene
-	if packed == null:
-		return null
+	if packed == null: return null
 	var companion: Node = packed.instantiate()
 	var src_skel: Skeleton3D = companion.find_child("Skeleton3D", true, false) as Skeleton3D
-	if src_skel == null:
-		companion.free()
-		return null
+	if src_skel == null: companion.free(); return null
 	var meshes: Array[Node] = model_root.find_children("*", "MeshInstance3D", true, false)
-	if meshes.is_empty():
-		companion.free()
-		return null
+	if meshes.is_empty(): companion.free(); return null
 	var mi: MeshInstance3D = meshes[0] as MeshInstance3D
 	var mesh_xform: Transform3D = _relative_transform(mi, model_root)
 	var skel_xform: Transform3D = _relative_transform(src_skel, companion)

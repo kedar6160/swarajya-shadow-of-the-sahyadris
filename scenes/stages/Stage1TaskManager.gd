@@ -2,11 +2,14 @@ class_name Stage1TaskManager
 extends Node3D
 
 const VILLAGER_SCENE: PackedScene = preload("res://scenes/villagers/Villager.tscn")
+const TalkKitHelper = preload("res://scenes/shared/TalkKitHelper.gd")
+const LOHAR_RIG: String = "res://assets/characters/NM_VIL_R0_01/npcNormalMaleIdle.fbx"
 const REWARD_COLOR := Color(1.0, 0.85, 0.25)
 
 var _terrain_data: Object
 var _player: CharacterBody3D
 var _lohar: Node3D
+var _lohar_talk: NPCTalkKit
 var _ruin_cache: Node3D
 var _fort_cache: Node3D
 var _completed: Dictionary[String, bool] = {"ironsmith": false, "scout_1": false, "scout_2": false, "ruins": false, "fort": false}
@@ -25,24 +28,25 @@ func _ready() -> void:
 	call_deferred("_publish_state")
 
 func _spawn_lohar() -> void:
-	if _terrain_data == null or not ResourceLoader.exists("res://assets/characters/NM_VIL_R0_01/base_basic_pbr.fbx"): return
-	var h: float = _terrain_data.call("get_height", to_global(Vector3(-13.0, 0.0, -6.0)))
+	if _terrain_data == null or not ResourceLoader.exists(LOHAR_RIG): return
+	var h: float = _terrain_data.call("get_height", to_global(Vector3(-12.2, 0.0, -5.8)))
 	if not is_finite(h): return
 	var npc: Villager = VILLAGER_SCENE.instantiate() as Villager
 	npc.name = "Ironsmith_Lohar"; npc.npc_id = "NM_VIL_R3_01"
-	npc.model_path = "res://assets/characters/NM_VIL_R0_01/base_basic_pbr.fbx"
-	npc.model_tint = Color(0.92, 0.80, 0.68)
-	npc.behavior = Villager.Behavior.IDLE
-	npc.position = Vector3(-13.0, h - global_position.y + 0.05, -6.0)
+	npc.model_path = LOHAR_RIG; npc.display_name = "Lohar (Ironsmith)"
+	npc.model_tint = Color(0.84, 0.75, 0.65); npc.behavior = Villager.Behavior.IDLE
+	npc.idle_states = [&"idle", &"talking", &"look"]
+	npc.proximity_lines = PackedStringArray(["Need steel? Step to my forge!", "A sharp blade saves a warrior's life."])
+	npc.position = Vector3(-12.2, h - global_position.y + 0.05, -5.8)
 	var visual: PlayerModelLoader = npc.get_node("Visual") as PlayerModelLoader
-	visual.animation_states = [&"idle", &"look", &"walk", &"impact", &"death_1", &"death_2"]
-	visual.rotation_degrees.y = 145.0
+	visual.animation_states = [&"idle", &"look", &"talking", &"talking_2", &"walk", &"terrified", &"impact", &"death_1", &"death_2"]
+	visual.rotation_degrees.y = 135.0
 	add_child(npc)
 	npc.display_name = "Lohar (Ironsmith)"
 	var combat: Node = npc.get_node_or_null("CombatComponent")
 	if combat != null: combat.set("display_name", "Lohar (Ironsmith)")
-	npc.add_to_group("ironsmith")
-	_lohar = npc
+	npc.add_to_group("ironsmith"); _lohar = npc
+	_lohar_talk = npc.get_node_or_null("TalkKit") as NPCTalkKit
 	_add_label(npc, "Lohar (Ironsmith)\n[E] Forge", 2.35, Color(1.0, 0.84, 0.45))
 
 func _spawn_ruin_cache() -> void:
@@ -125,8 +129,10 @@ func _on_enemy_defeated(actor: Node) -> void:
 
 func _complete_ironsmith() -> void:
 	if _completed["ironsmith"]:
+		TalkKitHelper.say_brief(_lohar_talk, "Use [5] or [RMB] for your Hunting Knife. Take swords from soldiers!", "Lohar (Ironsmith)", 3.8)
 		Events.context_prompt_changed.emit("Lohar: Use [5] or [RMB] for Knife. Take swords from soldiers!"); return
 	_completed["ironsmith"] = true
+	TalkKitHelper.say_brief(_lohar_talk, "Here is a sharp Sahyadri Hunting Knife [5 / RMB], Ragho. Defend the village!", "Lohar (Ironsmith)", 4.4)
 	_grant_weapon(&"knife", "Lohar forged your Knife [5 / RMB]! Defeat soldiers for swords.")
 	_publish_state()
 

@@ -77,6 +77,25 @@ static func build_well(parent: Node3D, data: Object, ref: Node3D, pos: Vector3, 
 static func build_bullock_cart(parent: Node3D, data: Object, ref: Node3D, pos: Vector3, mats: Dictionary, yaw_deg: float) -> void:
 	var cart: Node3D = grounded(parent, data, ref, "BullockCart", pos, yaw_deg)
 	if cart == null: return
+	var model_path: String = "res://assets/environment/props/bullock_cart/base_basic_pbr.fbx"
+	if ResourceLoader.exists(model_path):
+		var packed: PackedScene = load(model_path) as PackedScene
+		var inst: Node3D = packed.instantiate() as Node3D if packed != null else null
+		if inst != null:
+			inst.scale = Vector3(1.55, 1.55, 1.55)
+			for node: Node in inst.find_children("*", "MeshInstance3D", true, false):
+				var mi: MeshInstance3D = node as MeshInstance3D
+				if mi == null or mi.mesh == null: continue
+				for s: int in range(mi.mesh.get_surface_count()):
+					var m: Material = mi.get_active_material(s)
+					if m is StandardMaterial3D:
+						var std: StandardMaterial3D = (m as StandardMaterial3D).duplicate() as StandardMaterial3D
+						std.roughness = maxf(std.roughness, 0.85); std.metallic_specular = 0.12
+						mi.set_surface_override_material(s, std)
+			cart.add_child(inst)
+			var col_body := StaticBody3D.new(); var cs := CollisionShape3D.new(); var bx := BoxShape3D.new()
+			bx.size = Vector3(1.15, 1.0, 2.75); cs.shape = bx; cs.position = Vector3(0.0, 0.5, 0.0)
+			col_body.add_child(cs); cart.add_child(col_body); return
 	box(cart, Vector3(1.55, 0.18, 2.5), Vector3(0, 0.72, 0), mats["wood"])
 	for s: int in [-1, 1]:
 		box(cart, Vector3(0.10, 0.55, 2.45), Vector3(s * 0.75, 1.05, 0), mats["wood"])

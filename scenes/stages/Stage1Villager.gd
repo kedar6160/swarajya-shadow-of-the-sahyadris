@@ -22,6 +22,7 @@ func _physics_process(delta: float) -> void:
 		return
 	var now_s: float = Time.get_ticks_msec() * 0.001
 	if behavior == Behavior.WANDER or now_s < _flee_until:
+		if terrain_data == null: return
 		var height: float = terrain_data.call("get_height", global_position)
 		if is_finite(height):
 			global_position.y = height + 0.05

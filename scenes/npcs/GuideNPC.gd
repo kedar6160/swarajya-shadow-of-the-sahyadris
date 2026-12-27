@@ -2,6 +2,7 @@ class_name GuideNPC
 extends CharacterBody3D
 
 const NPCDatabase = preload("res://scenes/shared/NPCDatabase.gd")
+const TalkKitHelper = preload("res://scenes/shared/TalkKitHelper.gd")
 const STEPS: Array[Dictionary] = [
 	{"pos": Vector3(3.0, 0, 3.5), "obj": "Sardar: Grab a blade from the Lohar", "msg": "Sardar: Welcome Ragho! Grab a blade from the Lohar at his forge [E]."},
 	{"pos": Vector3(12.5, 0, 7.0), "obj": "Sardar: Defend the villagers!", "msg": "Sardar: Adilshahi soldiers are harassing the village—defend the villagers!"},
@@ -25,6 +26,8 @@ var _player: Node3D
 var _last_greet_ms: int = -10000
 var _target_world: Vector3 = Vector3.ZERO
 var _label: Label3D
+var _talkkit: NPCTalkKit
+var _greeted_once: bool = false
 
 
 func _ready() -> void:
@@ -37,12 +40,13 @@ func _ready() -> void:
 	combat.weapon_drawn = false
 	add_to_group("guide_npc")
 	add_to_group("team_F")
-	visual.animation_states = [&"idle", &"look", &"walk", &"run"]
+	visual.animation_states = [&"idle", &"look", &"talking", &"walk", &"run"]
 	var ap: AnimationPlayer = visual.load_for_stage(&"stage1")
 	animation_driver.bind_model(visual.model_instance, ap)
 	_stage_root = get_parent() as Node3D
 	var terrain: Node = _stage_root.get_node_or_null("Terrain3D") if _stage_root != null else null
 	if terrain != null: _terrain_data = terrain.get("data")
+	_talkkit = TalkKitHelper.attach(self, &"guru_sardar", "Guru Sardar", true, 2.35)
 	_label = Label3D.new()
 	_label.text = "Guru Sardar\n[E] Speak"; _label.position.y = 2.4; _label.font_size = 26
 	_label.modulate = Color(0.55, 0.96, 0.65); _label.billboard = BaseMaterial3D.BILLBOARD_ENABLED; _label.no_depth_test = true
@@ -69,7 +73,8 @@ func interact() -> void:
 	else:
 		_announce_current(true)
 	_last_greet_ms = now
-	animation_driver.set_state(&"look")
+	animation_driver.set_state(&"talking")
+	TalkKitHelper.say_brief(_talkkit, String(STEPS[current_step]["msg"]), "Guru Sardar", 4.2)
 
 
 func set_step(step_idx: int) -> void:
@@ -123,4 +128,7 @@ func _physics_process(delta: float) -> void:
 			var to_p: Vector3 = _player.global_position - global_position; to_p.y = 0.0
 			if to_p.length() > 0.2 and to_p.length() < 8.0:
 				rotation.y = lerp_angle(rotation.y, atan2(-to_p.x, -to_p.z), clampf(4.0 * delta, 0.0, 1.0))
-		animation_driver.set_state(&"look" if fmod(Time.get_ticks_msec() * 0.001, 5.0) < 2.4 else &"idle")
+				if not _greeted_once and to_p.length() < 4.5:
+					_greeted_once = true
+					TalkKitHelper.say_brief(_talkkit, String(STEPS[current_step]["msg"]), "Guru Sardar", 4.0)
+		animation_driver.set_state(&"talking" if is_instance_valid(_talkkit) and _talkkit.is_running() else (&"look" if fmod(Time.get_ticks_msec() * 0.001, 5.0) < 2.4 else &"idle"))

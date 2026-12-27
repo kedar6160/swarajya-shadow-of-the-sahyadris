@@ -165,12 +165,16 @@ func _walk_towards(target: Vector3, speed: float, delta: float) -> void:
 	direction.y = 0.0
 	if direction.length() <= 0.1:
 		_stand(delta); return
+	var horiz_before: Vector2 = Vector2(velocity.x, velocity.z)
 	direction = direction.normalized()
-	velocity.x = direction.x * speed; velocity.z = direction.z * speed
+	var desired: Vector2 = Vector2(direction.x, direction.z) * speed
+	var next_vel: Vector2 = horiz_before.move_toward(desired, maxf(speed * 7.5, 8.0) * delta)
+	velocity.x = next_vel.x; velocity.z = next_vel.y
 	velocity.y = velocity.y - 9.8 * delta if not is_on_floor() else 0.0
 	rotation.y = lerp_angle(rotation.y, atan2(-direction.x, -direction.z), clampf(6.0 * delta, 0.0, 1.0))
-	animation_driver.set_speed_scale(clampf(speed / maxf(patrol_speed, 0.1), 0.7, 1.6))
-	animation_driver.set_state(&"run" if speed > patrol_speed else &"walk")
+	var actual_spd: float = next_vel.length()
+	animation_driver.set_speed_scale(clampf(actual_spd / maxf(patrol_speed, 0.1), 0.75, 1.55))
+	animation_driver.set_state(&"run" if actual_spd > patrol_speed * 1.15 else &"walk")
 	move_and_slide()
 	_snap_terrain()
 

@@ -1,4 +1,6 @@
-[gd_scene load_steps=26 format=3]
+[gd_scene load_steps=27 format=3]
+
+[ext_resource type="Script" path="res://scenes/stages/VillageKidsSpawner.gd" id="1_kids"]
 
 [sub_resource type="StandardMaterial3D" id="MatStone"]
 albedo_color = Color(0.32, 0.31, 0.29, 1)
@@ -252,3 +254,6 @@ mesh = SubResource("MeshPot")
 position = Vector3(0, 1.2, 0)
 max_distance = 15.0
 volume_db = -4.0
+
+[node name="VillageKids" type="Node3D" parent="."]
+script = ExtResource("1_kids")
