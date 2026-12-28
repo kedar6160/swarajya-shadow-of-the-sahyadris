@@ -68,6 +68,9 @@ func _snap_to_local(local_pos: Vector3) -> void:
 
 func interact() -> void:
 	var now: int = Time.get_ticks_msec()
+	if _at_temple_ruins() and QuestManager.is_quest_completed("lohar_knife") and QuestManager.is_quest_completed("village_defended"):
+		if not QuestManager.is_quest_completed("sardar_temple_meeting"):
+			QuestManager.complete_quest("sardar_temple_meeting")
 	if now - _last_greet_ms < 4500 and current_step < STEPS.size() - 1:
 		set_step(current_step + 1)
 	else:
@@ -75,6 +78,11 @@ func interact() -> void:
 	_last_greet_ms = now
 	animation_driver.set_state(&"talking")
 	TalkKitHelper.say_brief(_talkkit, String(STEPS[current_step]["msg"]), "Guru Sardar", 4.2)
+
+
+func _at_temple_ruins() -> bool:
+	var ruins: Node3D = _stage_root.get_node_or_null("Anchors/RuinsAnchor") as Node3D if is_instance_valid(_stage_root) else null
+	return current_step >= 3 or (is_instance_valid(ruins) and global_position.distance_to(ruins.global_position) <= 65.0)
 
 
 func set_step(step_idx: int) -> void:
@@ -103,7 +111,10 @@ func _on_weapon_unlocked(weapon_id: StringName) -> void:
 
 func _on_enemy_defeated(actor: Node) -> void:
 	if is_instance_valid(actor) and actor.is_in_group("wildlife"): return
-	if current_step < 2: set_step(2); call_deferred("_announce_current", true)
+	if current_step < 2 and QuestManager.is_quest_completed("village_defended"):
+		set_step(3); call_deferred("_announce_current", true)
+	elif current_step < 2:
+		set_step(2); call_deferred("_announce_current", true)
 
 
 func _on_region_changed(region_name: String) -> void:
@@ -132,4 +143,6 @@ func _physics_process(delta: float) -> void:
 				if not _greeted_once and to_p.length() < 4.5:
 					_greeted_once = true
 					TalkKitHelper.say_brief(_talkkit, String(STEPS[current_step]["msg"]), "Guru Sardar", 4.0)
+				if to_p.length() < 3.0 and _at_temple_ruins() and QuestManager.is_quest_completed("lohar_knife") and QuestManager.is_quest_completed("village_defended") and not QuestManager.is_quest_completed("sardar_temple_meeting"):
+					QuestManager.complete_quest("sardar_temple_meeting")
 		animation_driver.set_state(&"talking" if is_instance_valid(_talkkit) and _talkkit.is_running() else (&"look" if fmod(Time.get_ticks_msec() * 0.001, 5.0) < 2.4 else &"idle"))

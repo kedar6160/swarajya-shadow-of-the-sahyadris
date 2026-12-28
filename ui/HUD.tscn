@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://2ckqvlh1ssih" path="res://ui/HUD.gd" id="1_hud"]
 [ext_resource type="Script" path="res://ui/CompassHUD.gd" id="2_compass"]
 [ext_resource type="Script" path="res://ui/TacticalMapHUD.gd" id="3_tactical"]
+[ext_resource type="PackedScene" path="res://ui/StageEndOverlay.tscn" id="4_end_overlay"]
 
 [node name="HUD" type="CanvasLayer" unique_id=739695228]
 script = ExtResource("1_hud")
@@ -345,3 +346,5 @@ text = "GUNJAVANE TACTICAL MAP  [Tab / M Close]"
 clip_contents = true
 layout_mode = 2
 size_flags_vertical = 3
+
+[node name="StageEndOverlay" parent="." instance=ExtResource("4_end_overlay")]

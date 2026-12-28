@@ -23,7 +23,7 @@ const MODEL_SCALES: Dictionary[int, float] = {
 	Species.BOAR: 0.68, Species.FOX: 0.50, Species.PEACOCK: 0.14, Species.PEACOCK_ANIMATED: 1.25,
 	Species.CHICKEN_BROWN: 0.015, Species.CHICKEN_WHITE: 46.0, Species.PIG: 0.88, Species.KOMODO: 0.65,
 }
-const MODEL_YAW: Dictionary[int, float] = {Species.HORSE: 90.0, Species.HORSE_STANDING: 90.0}
+const MODEL_YAW: Dictionary[int, float] = {Species.HORSE: 180.0, Species.HORSE_STANDING: 180.0}
 const NAMES: Dictionary[int, String] = {
 	Species.DOG: "Village Dog", Species.CAT: "Village Cat", Species.COW: "Village Cow",
 	Species.BULL: "Village Bull", Species.HORSE: "Maratha Horse", Species.HORSE_STANDING: "Tabela Horse",
@@ -57,6 +57,7 @@ func _ready() -> void:
 	_origin = global_position
 	_target = _origin + Vector3(randf_range(-1.5, 1.5), 0.0, randf_range(-1.5, 1.5))
 	collision_layer = 2; collision_mask = 1; add_to_group("animals")
+	if species in [Species.HORSE, Species.HORSE_STANDING]: add_to_group("mountable_horse")
 	display_name = String(NAMES.get(species, "Animal"))
 	_add_collider()
 	if not _try_load_external(): _build_placeholder()
@@ -83,6 +84,7 @@ func _try_load_external() -> bool:
 	var s: float = float(MODEL_SCALES.get(species, 1.0))
 	_base_scale = Vector3(s, s, s); _model_anchor.scale = _base_scale
 	_model_anchor.rotation_degrees.y = float(MODEL_YAW.get(species, 0.0))
+	if species in [Species.HORSE, Species.HORSE_STANDING]: _model_anchor.position.z = 1.54
 	add_child(_model_anchor)
 	_polish_materials(_model_anchor)
 	_ext_player = _model_anchor.find_child("AnimationPlayer", true, false) as AnimationPlayer
@@ -179,3 +181,9 @@ func _play_ext(is_idle: bool) -> void:
 			if anim != null and anim.loop_mode == Animation.LOOP_NONE: anim.loop_mode = Animation.LOOP_LINEAR
 			if _ext_player.current_animation != c: _ext_player.play(c)
 			return
+
+
+func set_mounted_state(is_mounted: bool, wpos: Vector3 = Vector3.ZERO, yaw_rad: float = 0.0) -> void:
+	visible = not is_mounted; collision_layer = 0 if is_mounted else 2; set_physics_process(not is_mounted)
+	if not is_mounted and wpos != Vector3.ZERO:
+		global_position = wpos; _origin = wpos; _target = wpos; rotation.y = yaw_rad; _pause_time = 2.5

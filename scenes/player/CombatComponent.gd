@@ -1,7 +1,7 @@
 class_name CombatComponent
 extends Node
 
-const DeathHandlerScript = preload("res://scenes/player/CombatDeathHandler.gd")
+const CombatFeedbackScript = preload("res://scenes/player/CombatFeedback.gd")
 const AudioBank = preload("res://scenes/shared/AudioBank.gd")
 
 signal defeated
@@ -67,9 +67,10 @@ func can_damage(target: CombatComponent) -> bool:
 func _unhandled_input(event: InputEvent) -> void:
 	if not player_controlled:
 		return
-	if event.is_action_pressed("attack_heavy"):
-		animation_requested.emit(&"heavy_combo" if weapon_drawn else &"knee_fly")
-	elif event.is_action_pressed("attack_punch"):
+	var hm: Node = get_parent().get_node_or_null("HorseMount")
+	if hm != null and bool(hm.get("is_mounted")):
+		return
+	if event.is_action_pressed("attack_punch"):
 		animation_requested.emit(&"punch_combo")
 	elif event.is_action_pressed("attack_knee"):
 		animation_requested.emit(&"knee_fly")
@@ -88,20 +89,20 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_released("parry_block"):
 		blocking = false
 
-func attack() -> void:
+func attack(heavy: bool = false) -> void:
 	if _now() < _attack_ready_at or health <= 0.0 or posture_broken:
 		return
-	var sweep: bool = weapon_dandpatta
-	if stamina < (28.0 if sweep else 8.0):
+	var sweep: bool = weapon_dandpatta or heavy
+	if stamina < (24.0 if sweep else 8.0):
 		return
-	stamina -= 28.0 if sweep else 8.0
+	stamina -= 24.0 if sweep else 8.0
 	if _now() > _combo_reset_at:
 		combo_step = 0
-	combo_step = combo_step % 3 + 1
+	combo_step = 3 if heavy else (combo_step % 3 + 1)
 	_combo_reset_at = _now() + 0.9
-	animation_requested.emit(_attack_animation())
-	AudioBank.play_one_shot(get_parent() as Node3D, "CombatSlashAudio", PackedStringArray(["combat/sword_slash"]), 18.0, 0.10)
-	_attack_ready_at = _now() + (0.85 if sweep else 0.42)
+	animation_requested.emit(&"heavy_combo" if heavy and weapon_drawn else _attack_animation())
+	AudioBank.play_one_shot(get_parent() as Node3D, "CombatSlashAudio", PackedStringArray(["combat/sword_slash", "combat/sword_slash_2"]), 18.0, 0.10)
+	_attack_ready_at = _now() + (0.68 if sweep else 0.42)
 	var candidates: Array[Dictionary] = []
 	var owner_body: Node3D = get_parent() as Node3D
 	var visual: Node3D = owner_body.get_node_or_null("Visual") as Node3D
@@ -114,17 +115,18 @@ func attack() -> void:
 		var offset: Vector3 = target_body.global_position - owner_body.global_position
 		offset.y = 0.0
 		var dist: float = offset.length()
-		if dist > (attack_range * 1.7 if sweep else attack_range): continue
+		if dist > (attack_range * 1.55 if weapon_dandpatta else attack_range): continue
 		var facing: float = forward_dir.normalized().dot(offset.normalized()) if dist > 0.05 else 1.0
-		if not sweep and facing < -0.2: continue
+		if not weapon_dandpatta and facing < -0.2: continue
 		candidates.append({"target": target, "dist": dist})
 	candidates.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["dist"]) < float(b["dist"]))
 	for entry: Dictionary in candidates:
 		var target: CombatComponent = entry["target"] as CombatComponent
 		var damage: float = sweep_damage if sweep else light_damage + float(combo_step - 1) * 4.0
+		var imp: float = posture_damage * (1.45 if sweep else 1.0)
 		if target.posture_broken: damage *= 1.5
-		target.receive_attack(self, damage, posture_damage)
-		if not sweep: break
+		target.receive_attack(self, damage, imp)
+		if not weapon_dandpatta: break
 	publish_stats()
 
 func attack_target(target: CombatComponent) -> void:
@@ -136,21 +138,33 @@ func receive_attack(attacker: CombatComponent, damage: float, impact: float) -> 
 			var c: CombatComponent = n.get_node_or_null("CombatComponent") as CombatComponent
 			if is_instance_valid(c): c.player_targeted = false
 		player_targeted = true
-	var forward: Vector3 = -(get_parent() as Node3D).global_transform.basis.z
-	var toward_attacker: Vector3 = ((attacker.get_parent() as Node3D).global_position - (get_parent() as Node3D).global_position).normalized()
+	var body: Node3D = get_parent() as Node3D
+	var att_body: Node3D = attacker.get_parent() as Node3D
+	var forward: Vector3 = -body.global_transform.basis.z
+	var toward_attacker: Vector3 = (att_body.global_position - body.global_position).normalized()
 	var directional_block: bool = blocking and forward.dot(toward_attacker) > 0.25
 	if directional_block and _now() <= _parry_until:
-		_spawn_parry_sparks(); AudioBank.play_one_shot(get_parent() as Node3D, "CombatParryAudio", PackedStringArray(["combat/parry_clang"]), 18.0, 0.06)
-		attacker.break_posture(); attacker.animation_requested.emit(&"impact"); _trigger_hitstop(); publish_stats(); return
+		CombatFeedbackScript.spawn_parry_sparks(body)
+		CombatFeedbackScript.spawn_floating_indicator(body, "PARRY!", Color(1.0, 0.88, 0.25), -toward_attacker, 1.3)
+		CombatFeedbackScript.spawn_floating_indicator(att_body, "STAGGERED!", Color(1.0, 0.48, 0.18), toward_attacker, 1.2)
+		AudioBank.play_one_shot(body, "CombatParryAudio", PackedStringArray(["combat/parry_clang"]), 18.0, 0.06)
+		attacker.break_posture(); attacker.animation_requested.emit(&"impact")
+		CombatFeedbackScript.trigger_hitstop(get_tree(), 0.06, 0.08)
+		CombatFeedbackScript.pulse_player_shake(get_tree(), 0.14, 0.18)
+		publish_stats(); return
 	if directional_block: damage *= 0.25; impact *= 0.4
-	AudioBank.play_one_shot(get_parent() as Node3D, "CombatHitAudio", PackedStringArray(["combat/hit_impact"]), 18.0, 0.10)
+	var is_heavy: bool = impact >= 32.0 or attacker.weapon_dandpatta or attacker.combo_step == 3
+	AudioBank.play_one_shot(body, "CombatHitAudio", PackedStringArray(["combat/hit_impact", "combat/hit_impact_2"]), 18.0, 0.10)
+	CombatFeedbackScript.on_hit_landed(body, att_body, damage, is_heavy, directional_block, attacker.player_controlled or player_controlled)
 	health = maxf(health - damage, 0.0)
 	if health < 0.5: health = 0.0
 	posture = maxf(posture - impact, 0.0)
-	if posture <= 0.0 and health > 0.0: posture_broken = true
+	if posture <= 0.0 and health > 0.0 and not posture_broken:
+		posture_broken = true
+		CombatFeedbackScript.spawn_floating_indicator(body, "STAGGERED!", Color(1.0, 0.45, 0.18), -toward_attacker, 1.18)
 	if health <= 0.0:
-		get_parent().remove_from_group("combatant"); publish_stats()
-		if allegiance == "E" or faction == 1: Events.enemy_defeated.emit(get_parent())
+		body.remove_from_group("combatant"); publish_stats()
+		if allegiance == "E" or faction == 1: Events.enemy_defeated.emit(body)
 		defeated.emit(); return
 	animation_requested.emit(&"impact"); publish_stats()
 	if posture_broken:
@@ -165,14 +179,6 @@ func break_posture() -> void:
 	if is_instance_valid(self):
 		posture = max_posture * 0.5; posture_broken = false; publish_stats()
 
-func _spawn_parry_sparks() -> void:
-	DeathHandlerScript.spawn_parry_sparks(get_parent() as Node3D)
-func _trigger_hitstop() -> void:
-	_hitstop_id += 1
-	var id: int = _hitstop_id
-	Engine.time_scale = 0.1
-	await get_tree().create_timer(0.08, true, false, true).timeout
-	if id == _hitstop_id: Engine.time_scale = 1.0
 func publish_stats() -> void:
 	Events.combat_stats_changed.emit(get_parent(), health, posture, stamina)
 	if player_controlled:

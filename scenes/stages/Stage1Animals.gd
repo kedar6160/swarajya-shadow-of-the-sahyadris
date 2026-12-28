@@ -50,3 +50,8 @@ func _spawn_animal(parent_node: Node3D, cfg: Dictionary, data: Object) -> void:
 	animal.position = local_pos
 	animal.rotation_degrees.y = float(cfg.get("yaw", 0.0))
 	parent_node.add_child(animal)
+	if cfg["species"] == AnimalScript.Species.HORSE:
+		var lbl := Label3D.new()
+		lbl.text = "Maratha Horse\n[E] Mount Horse"; lbl.position.y = 2.3; lbl.font_size = 24
+		lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED; lbl.no_depth_test = true
+		lbl.modulate = Color(0.95, 0.88, 0.50); animal.add_child(lbl)

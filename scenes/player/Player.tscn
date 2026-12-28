@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://scenes/player/PlayerController.gd" id="1_player"]
 [ext_resource type="Script" path="res://scenes/player/CombatComponent.gd" id="2_combat"]
@@ -8,6 +8,8 @@
 [ext_resource type="Script" path="res://scenes/shared/EquipmentComponent.gd" id="6_equipment"]
 [ext_resource type="Script" path="res://scenes/player/PlayerFallSafety.gd" id="7_fall"]
 [ext_resource type="Script" path="res://scenes/player/MashalSystem.gd" id="8_mashal"]
+[ext_resource type="Script" path="res://scenes/player/HorseMount.gd" id="9_horse"]
+[ext_resource type="Script" path="res://scenes/player/CombatFeedback.gd" id="10_feedback"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_player"]
 radius = 0.32
@@ -87,3 +89,9 @@ script = ExtResource("7_fall")
 
 [node name="MashalSystem" type="Node" parent="."]
 script = ExtResource("8_mashal")
+
+[node name="HorseMount" type="Node3D" parent="."]
+script = ExtResource("9_horse")
+
+[node name="CombatFeedback" type="Node" parent="."]
+script = ExtResource("10_feedback")

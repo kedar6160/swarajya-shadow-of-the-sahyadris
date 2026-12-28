@@ -59,6 +59,9 @@ func set_active_quest(quest_id: String) -> void:
 func complete_quest(quest_id: String) -> void:
 	completed_quests[quest_id] = true
 	_publish_story()
+	var ss: Node = get_node_or_null("/root/SaveSystem")
+	if ss != null:
+		ss.call("save_progress", get_tree())
 
 
 func is_quest_completed(quest_id: String) -> bool:

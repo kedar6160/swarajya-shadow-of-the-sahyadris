@@ -24,6 +24,7 @@ var is_crouching: bool = false
 @onready var ledge_ray: RayCast3D = $LedgeRay
 @onready var animation_driver: PlayerAnimationDriver = $AnimationTree
 @onready var combat_component: CombatComponent = $CombatComponent
+@onready var horse_mount: Node3D = $HorseMount
 
 enum PlayerState { GROUND, CROUCH, CLIMB, DODGE, ATTACK, PARRY }
 
@@ -58,14 +59,16 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and (not _cursor_released or Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED):
 		_target_camera_yaw -= event.relative.x * mouse_sensitivity
 		_target_camera_pitch = clamp(_target_camera_pitch - event.relative.y * mouse_sensitivity, deg_to_rad(-70.0), deg_to_rad(35.0))
-	if event.is_action_pressed("dodge_roll") and state != PlayerState.CLIMB and stamina >= 20.0:
+	var mounted: bool = is_instance_valid(horse_mount) and horse_mount.is_mounted
+	if event.is_action_pressed("dodge_roll") and not mounted and state != PlayerState.CLIMB and stamina >= 20.0:
 		_start_dodge()
-	if event.is_action_pressed("attack_light") and state == PlayerState.GROUND:
+	if (event.is_action_pressed("attack_light") or event.is_action_pressed("attack_heavy")) and not mounted and state == PlayerState.GROUND:
 		model_root.rotation.y = camera_pivot.rotation.y
-		combat_component.attack(); state = PlayerState.ATTACK
-		await get_tree().create_timer(0.35).timeout
+		var is_heavy: bool = event.is_action_pressed("attack_heavy")
+		combat_component.attack(is_heavy); state = PlayerState.ATTACK
+		await get_tree().create_timer(0.50 if is_heavy else 0.35).timeout
 		if state == PlayerState.ATTACK: state = PlayerState.GROUND
-	if event.is_action_pressed("parry_block") and state == PlayerState.GROUND:
+	if event.is_action_pressed("parry_block") and not mounted and state == PlayerState.GROUND:
 		model_root.rotation.y = camera_pivot.rotation.y; state = PlayerState.PARRY; animation_driver.set_state(&"combat_idle")
 	if event.is_action_released("parry_block") and state == PlayerState.PARRY:
 		state = PlayerState.GROUND
@@ -76,6 +79,8 @@ func _unhandled_input(event: InputEvent) -> void:
 func _physics_process(delta: float) -> void:
 	camera_pivot.rotation.y = lerp_angle(camera_pivot.rotation.y, _target_camera_yaw, 1.0 - exp(-camera_damping * delta))
 	camera_pivot.rotation.x = lerp(camera_pivot.rotation.x, _target_camera_pitch, 1.0 - exp(-camera_damping * delta))
+	if is_instance_valid(horse_mount) and horse_mount.is_mounted:
+		horse_mount.process_riding(delta); stamina = minf(stamina + 14.0 * delta, 100.0); combat_component.sync_stamina(stamina); return
 	if state == PlayerState.DODGE or state == PlayerState.CLIMB:
 		if state == PlayerState.DODGE: _process_dodge(delta)
 		else: _process_climb(delta)

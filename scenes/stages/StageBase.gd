@@ -97,6 +97,9 @@ func _create_player() -> void:
 		terrain.set("collision_target", player); terrain.set("clipmap_target", player)
 		if stage_id == &"stage1":
 			player.add_child(preload("res://scenes/stages/Stage1MapBoundary.gd").new())
+	var ss: Node = get_node_or_null("/root/SaveSystem")
+	if ss != null:
+		ss.call_deferred("apply_pending_restore", self)
 func _create_hud() -> void:
 	var hud: CanvasLayer = HUD_SCENE.instantiate()
 	add_child(hud)
