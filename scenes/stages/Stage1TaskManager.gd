@@ -29,7 +29,7 @@ func _ready() -> void:
 
 func _spawn_lohar() -> void:
 	if _terrain_data == null or not ResourceLoader.exists(LOHAR_RIG): return
-	var h: float = _terrain_data.call("get_height", to_global(Vector3(-12.2, 0.0, -5.8)))
+	var h: float = _terrain_data.call("get_height", to_global(Vector3(-13.6, 0.0, -4.5)))
 	if not is_finite(h): return
 	var npc: Villager = VILLAGER_SCENE.instantiate() as Villager
 	npc.name = "Ironsmith_Lohar"; npc.npc_id = "NM_VIL_R3_01"
@@ -37,10 +37,10 @@ func _spawn_lohar() -> void:
 	npc.model_tint = Color(0.84, 0.75, 0.65); npc.behavior = Villager.Behavior.IDLE
 	npc.idle_states = [&"idle", &"talking", &"look"]
 	npc.proximity_lines = PackedStringArray(["Need steel? Step to my forge!", "A sharp blade saves a warrior's life."])
-	npc.position = Vector3(-12.2, h - global_position.y + 0.05, -5.8)
+	npc.position = Vector3(-13.6, h - global_position.y + 0.05, -4.5)
 	var visual: PlayerModelLoader = npc.get_node("Visual") as PlayerModelLoader
 	visual.animation_states = [&"idle", &"look", &"talking", &"talking_2", &"walk", &"terrified", &"impact", &"death_1", &"death_2"]
-	visual.rotation_degrees.y = 135.0
+	visual.rotation_degrees.y = 90.0
 	add_child(npc)
 	npc.display_name = "Lohar (Ironsmith)"
 	var combat: Node = npc.get_node_or_null("CombatComponent")

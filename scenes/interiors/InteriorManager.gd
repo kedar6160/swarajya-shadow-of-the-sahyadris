@@ -10,8 +10,8 @@ const KEEP_NODES: PackedStringArray = [
 ]
 const DOORS: Array[Dictionary] = [
 	{"name": "FarmhouseDoor", "pos": Vector3(-23, 0, 56.8), "room": "Ragho's Farmhouse", "scene": "res://scenes/interiors/FarmhouseInterior.tscn", "prompt": "[E] Enter Farmhouse", "zone": "Ragho's Farm & Farmhouse", "exit_off": Vector3(0, 0, -1.6)},
-	{"name": "PatilWadaDoor", "pos": Vector3(-20, 0, -8.5), "room": "Patil Wada", "scene": "res://scenes/interiors/PatilWadaInterior.tscn", "prompt": "[E] Enter Patil Wada", "zone": "Village", "exit_off": Vector3(0, 0, 1.6)},
-	{"name": "GothaDoor", "pos": Vector3(-36.5, 0, 34.0), "room": "Gotha Cowshed", "scene": "res://scenes/interiors/GothaInterior.tscn", "prompt": "[E] Enter Gotha", "zone": "Tabela / Gotha", "exit_off": Vector3(0.4, 0, 1.5)},
+	{"name": "PatilWadaDoor", "pos": Vector3(-14, 0, -16.8), "room": "Patil Wada", "scene": "res://scenes/interiors/PatilWadaInterior.tscn", "prompt": "[E] Enter Patil Wada", "zone": "Village", "exit_off": Vector3(0, 0, 1.6)},
+	{"name": "GothaDoor", "pos": Vector3(-34.5, 0, 38.0), "room": "Gotha Cowshed", "scene": "res://scenes/interiors/GothaInterior.tscn", "prompt": "[E] Enter Gotha", "zone": "Tabela / Gotha", "exit_off": Vector3(0.4, 0, 1.5)},
 ]
 
 var _slot: Node3D

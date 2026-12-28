@@ -27,7 +27,7 @@ func _setup() -> void:
 		for n: Node in dressing.get_children():
 			if String(n.get("display_name")).contains("Bhajiwali"):
 				_bhajiwali = n as Node3D; break
-	var spots: Array[Vector3] = [Vector3(-22.0, 0.0, 2.0), Vector3(25.0, 0.0, -16.0)]
+	var spots: Array[Vector3] = [Vector3(-21.5, 0.0, 3.0), Vector3(8.0, 0.0, -28.0)]
 	for i: int in range(spots.size()):
 		var pt := Node3D.new(); pt.name = "SabjiCustomer_%d" % (i + 1); add_child(pt)
 		var wp: Vector3 = _stage.to_global(spots[i])
@@ -38,7 +38,7 @@ func _setup() -> void:
 		lbl.no_depth_test = true; lbl.modulate = Color(0.58, 0.96, 0.45); lbl.visible = false; pt.add_child(lbl)
 		_delivery_points.append(pt)
 	_trough_spot = Node3D.new(); _trough_spot.name = "TabelaTroughCare"; add_child(_trough_spot)
-	var tw: Vector3 = _stage.to_global(Vector3(-38.0, 0.0, 27.5))
+	var tw: Vector3 = _stage.to_global(Vector3(-36.0, 0.0, 31.5))
 	var th: float = data.call("get_height", tw) if data != null else tw.y
 	_trough_spot.global_position = Vector3(tw.x, (th if is_finite(th) else tw.y) + 0.1, tw.z)
 	var tlbl := Label3D.new(); tlbl.text = "Tabela Care\n[E] Feed & Water Cattle"

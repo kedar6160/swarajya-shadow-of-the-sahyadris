@@ -28,7 +28,7 @@ size = Vector3(52, 300, 48)
 size = Vector3(24, 300, 28)
 
 [sub_resource type="BoxShape3D" id="ZoneVillage"]
-size = Vector3(76, 300, 58)
+size = Vector3(74, 300, 74)
 
 [sub_resource type="BoxShape3D" id="ZoneForest"]
 size = Vector3(190, 300, 220)
@@ -74,7 +74,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 8)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, 62)
 
 [node name="TabelaAnchor" type="Marker3D" parent="Anchors"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38, 0, 30)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36, 0, 34)
 
 [node name="DenseForestAnchor" type="Marker3D" parent="Anchors" unique_id=1696315701]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 144, 0, -26)
@@ -106,7 +106,7 @@ collision_layer = 0
 shape = SubResource("ZoneTabela")
 
 [node name="Zone_Village" type="Area3D" parent="Zones" unique_id=2062990375]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 30, -1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 30, -8)
 collision_layer = 0
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Zones/Zone_Village" unique_id=1090797801]
@@ -163,7 +163,7 @@ script = ExtResource("12_animals")
 [node name="DayNight" type="Node3D" parent="." unique_id=1942100301]
 script = ExtResource("14_daynight")
 time_of_day = 8.5
-day_duration_seconds = 360.0
+day_duration_seconds = 1800.0
 
 [node name="SpatialAudio" type="Node3D" parent="." unique_id=1942100302]
 script = ExtResource("15_audio")

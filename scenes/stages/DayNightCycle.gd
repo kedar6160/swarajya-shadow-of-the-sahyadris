@@ -14,7 +14,7 @@ const KEYS: Array[Dictionary] = [
 const DEBUG_HOURS: Array[float] = [8.5, 14.0, 18.2, 22.5]
 
 @export_range(0.0, 24.0, 0.05) var time_of_day: float = 8.5
-@export var day_duration_seconds: float = 360.0
+@export var day_duration_seconds: float = 1800.0
 @export var cycle_enabled: bool = true
 
 var _is_night: bool = false
@@ -126,9 +126,9 @@ func _spawn_torches() -> void:
 	var terrain: Node = stage.get_node_or_null("Terrain3D") if stage != null else null
 	var data: Object = terrain.get("data") if terrain != null else null
 	var spots: Array[Dictionary] = [
-		{"name": "PatilsWadaTorch", "pos": stage.to_global(Vector3(-15.5, 0, -10.5))},
-		{"name": "LoharForgeTorch", "pos": stage.to_global(Vector3(-13.8, 0, -5.8))},
-		{"name": "BhajiwaliStallTorch", "pos": stage.to_global(Vector3(6.8, 0, 10.5))},
+		{"name": "PatilsWadaTorch", "pos": stage.to_global(Vector3(-9.5, 0, -18.5))},
+		{"name": "LoharForgeTorch", "pos": stage.to_global(Vector3(-13.8, 0, -3.5))},
+		{"name": "BhajiwaliStallTorch", "pos": stage.to_global(Vector3(7.6, 0, 9.2))},
 	]
 	var ruins: Marker3D = stage.get_node_or_null("Anchors/RuinsAnchor") as Marker3D
 	if ruins != null: spots.append({"name": "OldTempleRuinTorch", "pos": ruins.global_position + Vector3(-3.2, 0.8, 2.2)})

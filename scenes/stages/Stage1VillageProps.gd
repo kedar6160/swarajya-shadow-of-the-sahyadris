@@ -40,12 +40,13 @@ func _build_farm_and_tabela(mats: Dictionary) -> void:
 	_spawn_model("RaghosFarmhouse", Vector3(-23, 0, 62), HOUSE_PATH, Vector3.ONE * 8.2, 180.0, 2.28, Vector3(6.2, 4.2, 7.6))
 	var fence_root := Node3D.new(); fence_root.name = "FarmFences"; add_child(fence_root)
 	for x: int in range(-28, 3, 6):
-		for z: float in [50.0, 74.0]:
-			if z < 55.0 and x >= -16 and x <= -4: continue
+		for z: float in [50.0, 75.0]:
+			if z < 55.0 and x >= -16 and x <= 0: continue
 			var p: Node3D = Builder.grounded(fence_root, _data, self, "FarmPost", Vector3(x, 0, z))
 			if p != null:
 				Builder.box(p, Vector3(0.24, 1.3, 0.24), Vector3(0, 0.65, 0), mats["wood"])
-				Builder.box(p, Vector3(5.6, 0.14, 0.14), Vector3(2.8, 0.85, 0), mats["wood"])
+				if x + 6 <= 2 and not (z < 55.0 and x + 6 >= -16 and x <= 0):
+					Builder.box(p, Vector3(5.6, 0.14, 0.14), Vector3(2.9, 0.85, 0), mats["wood"])
 	var plots: Array[Vector3] = [Vector3(-10, 0, 56), Vector3(-7, 0, 63), Vector3(-11, 0, 70)]
 	for i: int in range(plots.size()):
 		var plot: Node3D = Builder.grounded(self, _data, self, "CropPlot%d" % (i + 1), plots[i], 8.0 * float(i))
@@ -54,14 +55,14 @@ func _build_farm_and_tabela(mats: Dictionary) -> void:
 		for cx: float in [-1.15, 0.0, 1.15]:
 			_spawn_raw(plot, BRUSH_GRASS_PATH, Vector3(cx, 0.55, -0.45), Vector3.ONE * 0.62, float(i * 40))
 			_spawn_raw(plot, FLOWER_PATH, Vector3(cx, 0.24, 0.55), Vector3.ONE * 0.14, float(i * 60))
-	Builder.build_tabela_shed(self, _data, self, Vector3(-38, 0, 30), mats, 22.0)
+	Builder.build_tabela_shed(self, _data, self, Vector3(-36, 0, 34), mats, 20.0)
 
 
 func _build_market_and_houses(mats: Dictionary) -> void:
-	_spawn_model("VillageHouseWest", Vector3(-38, 0, -6), HOUSE_PATH, Vector3.ONE * 7.6, 90.0, 2.10, Vector3(5.8, 4.0, 7.0))
-	_spawn_model("VillageHouseEast", Vector3(32, 0, 17), HOUSE_PATH, Vector3.ONE * 7.6, -90.0, 2.10, Vector3(5.8, 4.0, 7.0))
-	_spawn_model("PotteryShop", Vector3(20, 0, 14), POTTERY_PATH, Vector3.ONE * 1.25, -110.0, 0.0, Vector3(5.6, 3.8, 4.2))
-	for cfg: Array in [["SpiceStall", Vector3(15.5, 0, 5.5), -75.0], ["ClothStall", Vector3(20.0, 0, -3.5), -95.0]]:
+	_spawn_model("VillageHouseWest", Vector3(-31, 0, -24), HOUSE_PATH, Vector3.ONE * 7.6, 0.0, 2.10, Vector3(5.8, 4.0, 7.0))
+	_spawn_model("VillageHouseEast", Vector3(20.5, 0, 34), HOUSE_PATH, Vector3.ONE * 7.6, -90.0, 2.10, Vector3(5.8, 4.0, 7.0))
+	_spawn_model("PotteryShop", Vector3(10.5, 0, 32.5), POTTERY_PATH, Vector3.ONE * 1.25, -65.0, 0.0, Vector3(5.6, 3.8, 4.2))
+	for cfg: Array in [["SpiceStall", Vector3(6.8, 0, 17.0), -90.0], ["ClothStall", Vector3(6.8, 0, 24.5), -90.0]]:
 		var stall: Node3D = Builder.grounded(self, _data, self, String(cfg[0]), cfg[1] as Vector3, float(cfg[2]))
 		if stall == null: continue
 		Builder.box(stall, Vector3(2.8, 0.9, 1.3), Vector3(0, 0.45, 0), mats["wood"])
@@ -73,21 +74,23 @@ func _build_market_and_houses(mats: Dictionary) -> void:
 
 
 func _build_nature() -> void:
-	for cfg: Array in [["BanyanVillage", Vector3(2, 0, -28), 15.0], ["BanyanTrail", Vector3(36, 0, 30), -40.0]]:
+	for cfg: Array in [["BanyanVillage", Vector3(-1, 0, -34), 15.0], ["BanyanTrail", Vector3(28, 0, 24), -40.0]]:
 		_spawn_model(String(cfg[0]), cfg[1] as Vector3, BANYAN_PATH, Vector3.ONE * 4.6, float(cfg[2]), 3.0, Vector3(1.8, 6.0, 1.8), true)
 	var anim_spots: Array[Vector3] = [
-		Vector3(-34, 0, 54), Vector3(-2, 0, 74), Vector3(-44, 0, 14), Vector3(36, 0, -14),
-		Vector3(46, 0, 6), Vector3(72, 0, -8), Vector3(315, 0, -48), Vector3(356, 0, -64),
+		Vector3(-34, 0, 54), Vector3(-2, 0, 74), Vector3(-44, 0, 14), Vector3(32, 0, -28),
+		Vector3(44, 0, -6), Vector3(72, 0, -8), Vector3(315, 0, -48), Vector3(356, 0, -64),
 	]
 	for i: int in range(anim_spots.size()):
 		_spawn_model("AnimTree_%d" % i, anim_spots[i], ANIM_TREE_PATH, Vector3.ONE * 0.068, float(i * 47), 0.04, Vector3(1.4, 5.2, 1.4), true, "MorphBake")
 	var rng := RandomNumberGenerator.new(); rng.seed = 1674
 	for i: int in range(12):
-		var gx: float = rng.randf_range(-42.0, 44.0); var gz: float = rng.randf_range(-30.0, 76.0)
+		var gx: float = rng.randf_range(-38.0, 22.0); var gz: float = rng.randf_range(-40.0, 74.0)
+		if gz > -12.0 and gz < 18.0 and gx > 8.0: gx = rng.randf_range(-38.0, -18.0)
+		if absf(gx) < 7.0 and gz > -24.0 and gz < 34.0: gz = rng.randf_range(38.0, 72.0)
 		_spawn_model("YardGrass_%d" % i, Vector3(gx, 0, gz), YARD_GRASS_PATH, Vector3.ONE * 0.12, rng.randf_range(0.0, 360.0), 0.08, Vector3.ZERO)
-		_spawn_model("Brush_%d" % i, Vector3(gx + 2.2, 0, gz - 1.8), BRUSH_GRASS_PATH, Vector3.ONE * 0.50, rng.randf_range(0.0, 360.0), 0.22, Vector3.ZERO)
+		_spawn_model("Brush_%d" % i, Vector3(gx + 1.8, 0, gz - 1.4), BRUSH_GRASS_PATH, Vector3.ONE * 0.50, rng.randf_range(0.0, 360.0), 0.22, Vector3.ZERO)
 		if i < 8:
-			_spawn_model("FlowerBed_%d" % i, Vector3(gx - 1.5, 0, gz + 2.4), FLOWER_PATH, Vector3.ONE * 0.20, rng.randf_range(0.0, 360.0), 0.0, Vector3.ZERO)
+			_spawn_model("FlowerBed_%d" % i, Vector3(gx - 1.4, 0, gz + 1.6), FLOWER_PATH, Vector3.ONE * 0.20, rng.randf_range(0.0, 360.0), 0.0, Vector3.ZERO)
 
 
 func _build_fort_cannons() -> void:

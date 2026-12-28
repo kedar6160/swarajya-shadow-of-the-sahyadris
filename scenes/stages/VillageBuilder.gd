@@ -105,15 +105,18 @@ static func build_bullock_cart(parent: Node3D, data: Object, ref: Node3D, pos: V
 			var is_indian: bool = model_path == new_cart
 			inst.scale = Vector3.ONE * (0.42 if is_indian else 1.55)
 			if is_indian: inst.position.y = 0.12
+			var cart_tex_path: String = "res://assets/environment/buildings/indian_bull_cart/textures/indian_bull_cart_diffuse.png"
+			var cart_tex: Texture2D = load(cart_tex_path) as Texture2D if is_indian and ResourceLoader.exists(cart_tex_path) else null
 			for node: Node in inst.find_children("*", "MeshInstance3D", true, false):
 				var mi: MeshInstance3D = node as MeshInstance3D
 				if mi == null or mi.mesh == null: continue
 				for s: int in range(mi.mesh.get_surface_count()):
 					var m: Material = mi.get_active_material(s)
-					if m is StandardMaterial3D:
-						var std: StandardMaterial3D = (m as StandardMaterial3D).duplicate() as StandardMaterial3D
-						std.roughness = maxf(std.roughness, 0.85); std.metallic_specular = 0.12
-						mi.set_surface_override_material(s, std)
+					var std: StandardMaterial3D = (m as StandardMaterial3D).duplicate() as StandardMaterial3D if m is StandardMaterial3D else StandardMaterial3D.new()
+					if is_indian and std.albedo_texture == null and cart_tex != null:
+						std.albedo_texture = cart_tex; std.albedo_color = Color.WHITE
+					std.roughness = maxf(std.roughness, 0.85); std.metallic_specular = 0.12
+					mi.set_surface_override_material(s, std)
 			cart.add_child(inst)
 			var col_body := StaticBody3D.new(); var cs := CollisionShape3D.new(); var bx := BoxShape3D.new()
 			bx.size = Vector3(1.5, 1.3, 4.4) if is_indian else Vector3(1.15, 1.0, 2.75)

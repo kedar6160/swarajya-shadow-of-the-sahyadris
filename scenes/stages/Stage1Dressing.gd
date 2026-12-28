@@ -3,18 +3,18 @@ extends Node3D
 const VILLAGER_SCENE: PackedScene = preload("res://scenes/villagers/Villager.tscn")
 const VILLAGER_SCRIPT: GDScript = preload("res://scenes/stages/Stage1Villager.gd")
 const MARKET_LOOP: Array[Vector3] = [
-	Vector3(-4, 0, 2), Vector3(4, 0, 5), Vector3(8.5, 0, 7.5),
-	Vector3(2, 0, -9), Vector3(-10, 0, -3),
+	Vector3(-3, 0, 4), Vector3(3.8, 0, 9.5), Vector3(4.2, 0, 20),
+	Vector3(0, 0, -10), Vector3(-10, 0, -6),
 ]
 const VILLAGERS: Array[Dictionary] = [
-	{"id": "NM_VIL_R3_01", "model": "NM_VIL_R0_01", "pos": Vector3(-6, 0, 3), "yaw": -90.0, "talk": 0.0, "poses": [&"idle", &"talking", &"look"]},
-	{"id": "NM_VIL_R0_02", "model": "NM_VIL_R0_02", "pos": Vector3(-4, 0, 3), "yaw": 90.0, "talk": 2.0, "wander": true, "poses": [&"idle", &"talking_2", &"praying"]},
-	{"id": "NF_VIL_R0_01", "model": "NF_VIL_R0_01", "pos": Vector3(-6, 0, -4), "yaw": -90.0, "talk": 1.0, "wander": true, "poses": [&"idle", &"talking", &"telling_secret"]},
-	{"id": "NF_VIL_R0_02", "model": "NF_VIL_R0_02", "pos": Vector3(-4, 0, -4), "yaw": 90.0, "talk": 3.0, "poses": [&"idle", &"praying", &"talking_2"]},
-	{"id": "NM_VIL_R0_01", "model": "NM_VIL_R0_01", "pos": Vector3(3, 0, 2), "yaw": -90.0, "talk": 2.0, "wander": true, "poses": [&"idle", &"talking", &"happy_walk"]},
-	{"id": "NF_VIL_R0_01", "model": "NF_VIL_R0_01", "pos": Vector3(8.5, 0, 12.1), "yaw": 180.0, "talk": 0.5, "vendor": true, "poses": [&"talking", &"idle", &"look"]},
-	{"id": "NM_VIL_R0_02", "model": "NM_VIL_R0_02", "pos": Vector3(14, 0, 10), "wander": true, "offset": 2, "poses": [&"idle", &"talking", &"look"]},
-	{"id": "NF_VIL_R0_02", "model": "NF_VIL_R0_02", "pos": Vector3(12, 0, 13), "wander": true, "offset": 4, "poses": [&"idle", &"telling_secret", &"talking_2"]},
+	{"id": "NM_VIL_R3_01", "model": "NM_VIL_R0_01", "pos": Vector3(-10, 0, -15), "yaw": 160.0, "talk": 0.0, "poses": [&"idle", &"talking", &"look"]},
+	{"id": "NM_VIL_R0_02", "model": "NM_VIL_R0_02", "pos": Vector3(-7.5, 0, -14.5), "yaw": -90.0, "talk": 2.0, "wander": true, "poses": [&"idle", &"talking_2", &"praying"]},
+	{"id": "NF_VIL_R0_01", "model": "NF_VIL_R0_01", "pos": Vector3(-5, 0, 4), "yaw": -90.0, "talk": 1.0, "wander": true, "poses": [&"idle", &"talking", &"telling_secret"]},
+	{"id": "NF_VIL_R0_02", "model": "NF_VIL_R0_02", "pos": Vector3(-3, 0, 4), "yaw": 90.0, "talk": 3.0, "poses": [&"idle", &"praying", &"talking_2"]},
+	{"id": "NM_VIL_R0_01", "model": "NM_VIL_R0_01", "pos": Vector3(2.5, 0, 6), "yaw": -90.0, "talk": 2.0, "wander": true, "poses": [&"idle", &"talking", &"happy_walk"]},
+	{"id": "NF_VIL_R0_01", "model": "NF_VIL_R0_01", "pos": Vector3(8.3, 0, 9.5), "yaw": -90.0, "talk": 0.5, "vendor": true, "poses": [&"talking", &"idle", &"look"]},
+	{"id": "NM_VIL_R0_02", "model": "NM_VIL_R0_02", "pos": Vector3(4.2, 0, 17.0), "wander": true, "offset": 2, "poses": [&"idle", &"talking", &"look"]},
+	{"id": "NF_VIL_R0_02", "model": "NF_VIL_R0_02", "pos": Vector3(4.2, 0, 24.5), "wander": true, "offset": 4, "poses": [&"idle", &"telling_secret", &"talking_2"]},
 ]
 
 

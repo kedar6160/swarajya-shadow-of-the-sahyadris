@@ -3,10 +3,10 @@ extends Node3D
 const GUARD_SCENE: PackedScene = preload("res://scenes/enemies/Guard.tscn")
 const VILLAGE_GUARD: GDScript = preload("res://scenes/stages/Stage1VillageGuard.gd")
 const GUARDS: Array[Dictionary] = [
-	{"id": "FM_INF_R0_01", "model": "FM_GRD_R1_V1", "pos": Vector3(-8, 0, -20), "yaw": 0.0, "patrol": []},
+	{"id": "FM_INF_R0_01", "model": "FM_GRD_R1_V1", "pos": Vector3(-2, 0, -24), "yaw": 0.0, "patrol": []},
 	{"id": "FM_INF_R4_01", "model": "FM_GRD_R1_V2", "pos": Vector3(40, 0, -20), "yaw": -90.0, "patrol": []},
-	{"id": "EM_GRD_R0_01", "model": "EM_GRD_R1_V1", "pos": Vector3(20, 0, 15), "yaw": 45.0, "patrol": [Vector3(10, 0, 9), Vector3(-2, 0, -2), Vector3(6, 0, 5), Vector3(20, 0, 15)]},
-	{"id": "EM_INF_R1_01", "model": "EM_GRD_R1_V2", "pos": Vector3(21, 0, 10), "yaw": 90.0, "patrol": [Vector3(12, 0, 4), Vector3(0, 0, 7), Vector3(14, 0, 13), Vector3(21, 0, 10)]},
+	{"id": "EM_GRD_R0_01", "model": "EM_GRD_R1_V1", "pos": Vector3(16, 0, 44), "yaw": 45.0, "patrol": [Vector3(10, 0, 20), Vector3(-2, 0, 0), Vector3(6, 0, 8), Vector3(16, 0, 44)]},
+	{"id": "EM_INF_R1_01", "model": "EM_GRD_R1_V2", "pos": Vector3(22, 0, 42), "yaw": 90.0, "patrol": [Vector3(12, 0, 6), Vector3(0, 0, 10), Vector3(14, 0, 26), Vector3(22, 0, 42)]},
 ]
 
 

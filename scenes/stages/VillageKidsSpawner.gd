@@ -5,8 +5,8 @@ const VILLAGER_SCRIPT: GDScript = preload("res://scenes/stages/Stage1Villager.gd
 const KIDS: Array[Dictionary] = [
 	{"id": "NF_VIL_R0_01", "name": "Village Girl", "model": "NF_CHD_R0_01", "walk": &"child_walk", "pos": Vector3(-16.0, 0, 5.5), "spd": 1.40, "poses": [&"talking", &"idle", &"praying"], "line": "Come race us around the cottages!"},
 	{"id": "NM_VIL_R0_01", "name": "Village Boy", "model": "NM_CHD_R0_01", "walk": &"happy_walk", "pos": Vector3(2.0, 0, 9.5), "spd": 1.48, "poses": [&"talking_2", &"idle", &"silly_dance"], "line": "I want to wield a Talwar like Sardar!"},
-	{"id": "NF_VIL_R0_01", "name": "Village Girl", "model": "NF_CHD_R0_01", "walk": &"child_walk", "pos": Vector3(-9.0, 0, -9.0), "spd": 1.35, "poses": [&"telling_secret", &"talking", &"idle"], "line": "Have you visited the temple ruins yet?"},
-	{"id": "NM_VIL_R0_01", "name": "Village Boy", "model": "NM_CHD_R0_01", "walk": &"happy_walk", "pos": Vector3(13.5, 0, 4.0), "spd": 1.45, "poses": [&"idle", &"talking_2", &"silly_dance"], "line": "Watch out for the Adilshahi scouts!"},
+	{"id": "NF_VIL_R0_01", "name": "Village Girl", "model": "NF_CHD_R0_01", "walk": &"child_walk", "pos": Vector3(-6.0, 0, -8.0), "spd": 1.35, "poses": [&"telling_secret", &"talking", &"idle"], "line": "Have you visited the temple ruins yet?"},
+	{"id": "NM_VIL_R0_01", "name": "Village Boy", "model": "NM_CHD_R0_01", "walk": &"happy_walk", "pos": Vector3(4.0, 0, -4.0), "spd": 1.45, "poses": [&"idle", &"talking_2", &"silly_dance"], "line": "Watch out for the Adilshahi scouts!"},
 ]
 
 
